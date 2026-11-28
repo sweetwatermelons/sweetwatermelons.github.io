@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevSidecar 使用指南 | GitHub 加速 · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 20px; padding-top: 40px; overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 900px; width: 100%;
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 50px;
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
+  .title { font-size: 3.2rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 15px; text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8); }
+  .title .emoji { font-size: 3.2rem; display: inline-block; }
+  .title .zh { font-size: 2.2rem; font-weight: 700; color: #0284c7; }
+  .underline { width: 50%; height: 4px; background: linear-gradient(90deg, transparent 0%, #ffb6c1 50%, transparent 100%); border-radius: 2px; margin-top: 15px; box-shadow: 0 0 12px rgba(255, 182, 193, 0.5); }
+
+  .subtitle {
+    margin-top: 16px; color: #0369a1; font-size: 1.02rem; text-align: center; line-height: 1.9; max-width: 640px;
+  }
+  .subtitle b { color: #0f172a; }
+
+  /* 主内容卡片 */
+  .main-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    margin-bottom: 30px;
+  }
+
+  /* 选项卡 */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 30px;
+  }
+
+  .tab-btn {
+    padding: 14px 28px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #64748b;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: -2px;
+  }
+
+  .tab-btn:hover { color: #38bdf8; }
+
+  .tab-btn.active {
+    color: #0284c7;
+    border-bottom-color: #38bdf8;
+  }
+
+  /* 选项卡内容 */
+  .tab-content {
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+    color: #334155;
+    line-height: 1.8;
+  }
+
+  .tab-content.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Markdown 渲染风格 */
+  .tab-content p { margin-bottom: 16px; font-size: 1.05rem; }
+  .tab-content ol, .tab-content ul { margin-left: 20px; margin-bottom: 20px; }
+  .tab-content li { margin-bottom: 10px; font-size: 1.05rem; }
+  .tab-content h4 {
+    font-size: 1.12rem; font-weight: 800; color: #0f172a;
+    margin: 26px 0 12px; padding-left: 12px; border-left: 4px solid #7dd3fc; line-height: 1.4;
+  }
+  .tab-content h4:first-child { margin-top: 0; }
+
+  .tab-content a { color: #0284c7; text-decoration: none; font-weight: 600; transition: color 0.2s; }
+  .tab-content a:hover { color: #38bdf8; text-decoration: underline; }
+
+  code {
+    background: #f1f5f9;
+    color: #0c4a6e;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.94em;
+    word-break: break-all;
+  }
+
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .code-block code { font-family: inherit; white-space: pre; background: none; color: inherit; padding: 0; }
+
+  .code-lang {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-family: 'PingFang SC', sans-serif;
+    user-select: none;
+  }
+
+  /* 提示框 */
+  .alert-box {
+    background: #f0f9ff;
+    border-left: 4px solid #38bdf8;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 20px;
+    color: #0c4a6e;
+  }
+  .alert-box p:last-child { margin-bottom: 0; }
+  .alert-box.warn { background: #fff7ed; border-left-color: #fb923c; color: #7c2d12; }
+  .alert-box.danger { background: #fef2f2; border-left-color: #ef4444; color: #7f1d1d; }
+  .alert-box .tag { font-weight: 800; margin-right: 6px; }
+
+  /* 分割线 */
+  .divider {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+    margin: 40px 0;
+  }
+
+  /* 通用部分标题 */
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 5px;
+    height: 24px;
+    background: #38bdf8;
+    border-radius: 3px;
+  }
+
+  /* 表格 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  th, td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 1rem;
+    color: #334155;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f1f5f9; }
+
+  /* 三步速览 */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 16px;
+    transition: all 0.3s;
+  }
+  .step-card:hover { border-color: #7dd3fc; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.15); transform: translateY(-2px); }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #38bdf8; color: #fff; font-weight: 800; font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .step-card h5 { font-size: 1.02rem; color: #0f172a; margin-bottom: 6px; font-weight: 800; }
+  .step-card p { font-size: 0.92rem; color: #64748b; line-height: 1.6; margin: 0; }
+
+  /* 翻译/终端风格容器 */
+  .translation-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .translation-box .highlight {
+    color: #16a34a;
+    font-weight: bold;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0284c7;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    margin-top: 20px;
+  }
+
+  .back-link:hover {
+    color: #ffffff;
+    background: #38bdf8;
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .back-link svg {
+    width: 18px;
+    height: 18px;
+    fill: #38bdf8;
+    transition: fill 0.3s;
+  }
+
+  .back-link:hover svg { fill: #ffffff; }
+
+  .btn-row { display: flex; flex-wrap: wrap; justify-content: center; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; text-align: center; line-height: 1.9; }
+  .footer-text a { color: #0284c7; text-decoration: none; font-weight: 600; }
+  .footer-text a:hover { color: #38bdf8; text-decoration: underline; }
+
+  /* 下载区块 */
+  .download-card {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    margin-bottom: 26px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(3, 105, 161, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    position: relative;
+    overflow: hidden;
+  }
+  .download-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #38bdf8, #0284c7, #38bdf8);
+  }
+
+  .dl-status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.05rem; font-weight: 800; color: #16a34a;
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    padding: 7px 18px; border-radius: 30px; margin-bottom: 18px;
+  }
+  .dl-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: dlPulse 2s infinite;
+  }
+  @keyframes dlPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+    70%  { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  .dl-title { font-size: 1.35rem; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+  .dl-meta { font-size: 0.92rem; color: #64748b; margin-bottom: 22px; letter-spacing: 0.2px; }
+  .dl-meta b { color: #0284c7; }
+
+  .dl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 1.15rem; font-weight: 800; color: #ffffff;
+    text-decoration: none;
+    padding: 15px 46px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.32);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .dl-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(2, 132, 199, 0.42);
+  }
+  .dl-btn:active { transform: translateY(-1px); }
+  .dl-btn svg { width: 20px; height: 20px; fill: #ffffff; }
+
+  /* 可自主选择加速代理线路 */
+  .dl-line-label {
+    font-size: 0.86rem; color: #64748b; font-weight: 700;
+    margin: 0 auto 10px; max-width: 660px; text-align: left;
+  }
+  .dl-line-label b { color: #0284c7; }
+  .dl-lines {
+    display: flex; flex-direction: column; gap: 10px;
+    max-width: 660px; margin: 0 auto 22px; text-align: left;
+  }
+  .dl-line {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px;
+    background: #f8fafc; cursor: pointer; transition: all 0.25s;
+  }
+  .dl-line:hover { border-color: #7dd3fc; background: #f0f9ff; }
+  .dl-line.active { border-color: #38bdf8; background: #f0f9ff; box-shadow: 0 6px 16px rgba(56, 189, 248, 0.15); }
+  .dl-radio {
+    width: 16px; height: 16px; border-radius: 50%; border: 2px solid #cbd5e1;
+    flex: 0 0 auto; position: relative; transition: border-color 0.25s;
+  }
+  .dl-line.active .dl-radio { border-color: #0284c7; }
+  .dl-line.active .dl-radio::after {
+    content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #0284c7;
+  }
+  .dl-line-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .dl-line-name { font-size: 0.95rem; font-weight: 800; color: #0f172a; }
+  .dl-line-name em { font-style: normal; font-size: 0.74rem; font-weight: 700; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1px 7px; border-radius: 8px; margin-left: 6px; }
+  .dl-line-url {
+    font-family: 'Courier New', monospace; font-size: 0.78rem; color: #64748b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dl-copy {
+    border: 1px solid #bae6fd; background: #fff; color: #0284c7;
+    font-weight: 700; font-size: 0.82rem; padding: 6px 14px; border-radius: 20px;
+    cursor: pointer; flex: 0 0 auto; transition: all 0.2s; font-family: inherit;
+  }
+  .dl-copy:hover { background: #38bdf8; color: #fff; border-color: #38bdf8; }
+  .dl-copy.ok { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+  .dl-sub { font-size: 0.84rem; color: #94a3b8; margin-top: 16px; }
+  .dl-sub a { color: #0284c7; text-decoration: none; font-weight: 600; }
+  .dl-sub a:hover { text-decoration: underline; }
+
+
+  /* 免责声明弹窗 */
+  .disc-mask {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999;
+  }
+  .disc-mask.show { display: flex; }
+
+  .disc-modal {
+    background: #ffffff; width: 100%; max-width: 560px; max-height: 86vh;
+    border-radius: 20px; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    animation: discIn 0.28s ease-out;
+  }
+  @keyframes discIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .disc-head {
+    padding: 22px 58px 14px 24px; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center;
+  }
+  .disc-head h3 { font-size: 1.15rem; color: #7f1d1d; font-weight: 900; }
+
+  .disc-close {
+    position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+    border: none; border-radius: 50%; background: #f1f5f9; color: #64748b;
+    font-size: 1.25rem; line-height: 1; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', sans-serif;
+  }
+  .disc-close:hover { background: #fee2e2; color: #dc2626; }
+
+  .disc-body {
+    padding: 20px 24px; overflow-y: auto; color: #334155;
+    font-size: 0.96rem; line-height: 1.85;
+  }
+  .disc-body p { margin-bottom: 10px; }
+  .disc-body ol { margin: 0 0 10px 20px; }
+  .disc-body li { margin-bottom: 8px; }
+  .disc-body .em { color: #b91c1c; font-weight: 800; }
+
+  .disc-foot { padding: 16px 24px 20px; border-top: 1px solid #e2e8f0; }
+  .disc-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  .disc-next {
+    width: 100%; padding: 14px 18px; border: none; border-radius: 14px;
+    font-size: 1.02rem; font-weight: 800; cursor: pointer; transition: all 0.25s;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    font-family: inherit;
+  }
+  .disc-next:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(2, 132, 199, 0.36); }
+  .disc-next:disabled {
+    background: #e2e8f0; color: #94a3b8; cursor: not-allowed; box-shadow: none;
+  }
+
+  .disc-cancel {
+    width: 100%; padding: 12px 18px; border-radius: 14px; cursor: pointer;
+    background: #ffffff; border: 1px solid #e2e8f0; color: #64748b;
+    font-size: 0.98rem; font-weight: 700; transition: all 0.2s; font-family: inherit;
+  }
+  .disc-cancel:hover { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .download-card { padding: 26px 18px 24px; border-radius: 20px; }
+    .dl-title { font-size: 1.15rem; }
+    .dl-btn { width: 100%; font-size: 1.05rem; padding: 14px 20px; }
+    .title { font-size: 2.2rem; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .title .emoji { font-size: 2.2rem; }
+    .title .zh { font-size: 1.6rem; }
+    .main-card { padding: 24px 20px; }
+    .tab-btn { padding: 12px 20px; font-size: 1rem; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    th, td { padding: 12px 14px; font-size: 0.9rem; }
+    .translation-box { font-size: 0.85rem; padding: 16px; }
+    .steps-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="title-wrap">
+      <h1 class="title">
+        <span class="emoji">🚀</span>
+        <span class="zh">DevSidecar 使用指南</span>
+      </h1>
+      <div class="underline"></div>
+      <p class="subtitle">一个装完就安静待在托盘的 <b>GitHub 加速器</b>：网页秒开、<code>git clone</code> 不再卡、Release 下载不再断。<br>本页整合<b>基础下载与配置</b>与<b>进阶安装配置</b>两份指南，按标签页切换即可。</p>
+    </div>
+
+    <!-- 下载区块 -->
+    <div class="download-card" id="download">
+      <div class="dl-status"><span class="dl-dot"></span>获取直链成功</div>
+      <div class="dl-title">DevSidecar 安装包 · Windows x64</div>
+      <div class="dl-meta">版本 <b id="dl-ver">v2.3.5</b> · 大小 <b id="dl-size">107.3 MB</b> · 官方 GitHub 直链</div>
+
+      <div class="dl-line-label">可自主选择加速代理链接（点选切换，<b>复制</b>即可粘到浏览器/下载器）</div>
+      <div class="dl-lines" id="dl-lines">
+        <div class="dl-line active" data-prefix="https://gh-proxy.com/" data-on="1">
+          <span class="dl-radio"></span>
+          <span class="dl-line-main">
+            <span class="dl-line-name">gh-proxy 加速线路<em>推荐</em></span>
+            <span class="dl-line-url">https://gh-proxy.com/https://github.com/docmirror/dev-sidecar/releases/download/v2.3.5/DevSidecar-2.3.5-windows-x86_64.exe</span>
+          </span>
+          <button class="dl-copy" type="button">复制</button>
+        </div>
+        <div class="dl-line" data-prefix="" data-on="0">
+          <span class="dl-radio"></span>
+          <span class="dl-line-main">
+            <span class="dl-line-name">官方直连（GitHub 原地址）</span>
+            <span class="dl-line-url">https://github.com/docmirror/dev-sidecar/releases/download/v2.3.5/DevSidecar-2.3.5-windows-x86_64.exe</span>
+          </span>
+          <button class="dl-copy" type="button">复制</button>
+        </div>
+      </div>
+      <a class="dl-btn" id="dl-btn"
+         href="https://gh-proxy.com/https://github.com/docmirror/dev-sidecar/releases/download/v2.3.5/DevSidecar-2.3.5-windows-x86_64.exe"
+         target="_blank" rel="noopener" id="dl-link">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+        下载 DevSidecar
+      </a>
+      <div class="dl-sub">加速线路不生效时可切「官方直连」再试；ARM64 / macOS / Linux 设备请到 <a href="https://github.com/docmirror/dev-sidecar/releases" target="_blank" rel="noopener">Releases 页面</a> 选择对应安装包</div>
+    </div>
+
+    <div class="main-card">
+      <!-- 选项卡切换 -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'basic')">基础用法</button>
+        <button class="tab-btn" onclick="switchTab(event, 'adv')">进阶用法</button>
+      </div>
+
+      <!-- ========== 基础用法 ========== -->
+      <div id="basic" class="tab-content active">
+        <div class="alert-box">
+          <p>本页以 <b id="doc-ver">DevSidecar v2.3.5</b> 为例。整个流程只有三步：<b>装软件 → 装根证书 → 保持默认模式</b>。证书那一步是所有加速生效的前提，务必别跳过。</p>
+        </div>
+
+        <h4>第一步：下载与安装</h4>
+        <ol>
+          <li>点击页面上方的 <a href="#download">「下载 DevSidecar」</a> 按钮获取安装包；也可以照旧在网页里点击「直接下载」，或复制代理链接到浏览器打开。</li>
+          <li>
+            处理 Edge 的「通常不会下载」提示：下载 <code>.exe</code> 时右上角可能弹出
+            <code>通常不会下载 DevSidecar-×.×.×-x86_64.exe</code>。
+            这是 Edge 内置的 <b>Microsoft Defender SmartScreen</b> 在起作用——DevSidecar 属于小众开源工具，没有购买商业代码签名证书，微软云端信誉库对它认知度不够，所以触发拦截。这不代表文件有毒，只是浏览器不认识它。
+            <ul style="margin-top: 8px;">
+              <li>按 <code>Ctrl + J</code> 打开下载列表，找到被拦截的文件。</li>
+              <li>点击文件旁边的 <b>「…」</b>（更多操作）。</li>
+              <li>选择 <b>「保留」</b>。</li>
+              <li>如果还有下一层菜单，继续点 <b>「显示更多」</b> → <b>「仍然保留」</b>。</li>
+            </ul>
+          </li>
+          <li>处理 Windows 的「已保护你的电脑」提示：双击安装包时可能弹窗，同样是缺少签名。点击 <b>「更多信息」</b>，再点 <b>「仍要运行」</b>。</li>
+          <li>按常规软件安装步骤完成即可。
+            <div class="alert-box" style="margin: 12px 0 0;">
+              <p><span class="tag">注意</span>安装界面里的 <code>删除已有的 .dev-sidecar 目录，丢弃旧配置与证书</code> 复选框，可自选是否勾选。</p>
+            </div>
+          </li>
+        </ol>
+
+        <h4>第二步：首次打开与安装证书（关键）</h4>
+        <p>安装完成后，从桌面或开始菜单打开 DevSidecar。</p>
+        <ol>
+          <li><b>跟随弹窗安装根证书：</b>第一次打开时，软件大概率会自动弹窗提示安装根证书，直接点击「去安装」跟着走。</li>
+          <li><b>手动安装（如果没弹窗）：</b>在软件界面里找「安装根证书」按钮（通常位于主页面<b>右上角</b>或设置里），点击后按提示操作。</li>
+          <li><b>去安装证书：</b>点击「安装根证书」后会弹出界面，点击其中的 <b>「点击去安装」</b> 按钮，按照文字及图示完成根证书安装。</li>
+        </ol>
+
+        <h4>第三步：确认模式与测试</h4>
+        <ol>
+          <li><b>保持默认模式：</b>软件默认就是「默认模式」，功能最全，能加速 GitHub 网页、<code>git clone</code> 和 Release 下载，前提是证书已装好。</li>
+          <li><b>测试效果：</b>保持 DevSidecar 开着（可能自动最小化到托盘），去浏览器打开 GitHub 或 <code>clone</code> 一个仓库，感受速度。</li>
+        </ol>
+
+        <div class="alert-box">
+          <p><span class="tag">温馨提示</span>默认情况下同时按下 <b>Alt + S</b> 可快速打开主窗口 / 将主窗口隐藏到托盘（并未关闭该软件）。</p>
+        </div>
+      </div>
+
+      <!-- ========== 进阶用法 ========== -->
+      <div id="adv" class="tab-content">
+        <div class="alert-box warn">
+          <p><span class="tag">前提</span>请确保已阅读并完成<b>基础安装配置使用指南</b>的全部要求，再继续下面的操作。</p>
+        </div>
+        <div class="alert-box danger">
+          <p><span class="tag">声明</span>进行以下操作的所有后果由用户自己承担。</p>
+        </div>
+
+        <h4>1、打开并修改配置文件</h4>
+        <p>配置文件地址：</p>
+        <div class="code-block">
+          <span class="code-lang">path</span>
+          <code>C:\Users\你的用户名\.dev-sidecar\setting.json</code>
+        </div>
+        <p>文件默认内容如下：</p>
+        <div class="code-block">
+          <span class="code-lang">json</span>
+          <code>{
+  "overwall": false,
+  "installTime": "xxxx-xx-xx xx:xx:xx.xxx",
+  "rootCa": {
+    "setuped": true,
+    "desc": "根证书已安装",
+    "setupTime": "xxxx-xx-xx xx:xx:xx.xxx"
+  }
+}</code>
+        </div>
+        <p>请将第二行的 <code>"overwall": false,</code> 中的 <code>false</code> 改成 <code>true</code>。完整 JSON 文件如下：</p>
+        <div class="code-block">
+          <span class="code-lang">json</span>
+          <code>{
+  "overwall": true,
+  "installTime": "xxxx-xx-xx xx:xx:xx.xxx",
+  "rootCa": {
+    "setuped": true,
+    "desc": "根证书已安装",
+    "setupTime": "xxxx-xx-xx xx:xx:xx.xxx"
+  }
+}</code>
+        </div>
+        <p>保存后<b>重启 Dev-Sidecar</b>。</p>
+
+        <h4>2、开启「增强模式」按钮</h4>
+        <p>重启 Dev-Sidecar 后，界面上的三个按钮状态会发生变化，此时即可切换到 <b>增强模式</b>。</p>
+        <div class="alert-box warn">
+          <p>增强模式的本质是一个<b>简化版本</b>（具体内容不再展开）。</p>
+        </div>
+
+        <h4>3、剩余功能请自主探索</h4>
+        <p>其余功能可能涉及到敏感内容，请自行判断与探索。</p>
+
+        <div class="alert-box danger">
+          <p><span class="tag">务必遵守</span>使用时请勿触犯相关网络安全法规！！！</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 三步速览（固定显示） -->
+      <div class="section-title">三分钟速览</div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h5>下载安装</h5>
+          <p>点「直接下载」，遇到 SmartScreen 拦截就「保留 → 显示更多 → 仍然保留」，安装包弹「已保护你的电脑」点「仍要运行」。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h5>装根证书</h5>
+          <p>首次打开跟随弹窗点「去安装」；没弹窗就从主界面右上角「安装根证书」→「点击去安装」。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h5>保持默认模式</h5>
+          <p>证书装好后默认模式即功能最全，软件留在托盘即可加速 GitHub 网页、git clone 与 Release 下载。</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- 表格部分（固定显示） -->
+      <div class="section-title">现象与处理对照表</div>
+      <table>
+        <thead>
+          <tr>
+            <th>现象</th>
+            <th>原因</th>
+            <th>处理方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Edge 提示「通常不会下载 ×.×.×-x86_64.exe」</td>
+            <td>SmartScreen 云端信誉不足，开源工具无商业代码签名</td>
+            <td>Ctrl + J → 文件旁「…」→「保留」→「显示更多」→「仍然保留」</td>
+          </tr>
+          <tr>
+            <td>双击安装包弹「Windows 已保护你的电脑」</td>
+            <td>同上，缺少代码签名</td>
+            <td>「更多信息」→「仍要运行」</td>
+          </tr>
+          <tr>
+            <td>界面里找不到装证书的弹窗</td>
+            <td>首次启动提示未触发</td>
+            <td>主界面右上角「安装根证书」→「点击去安装」</td>
+          </tr>
+          <tr>
+            <td>GitHub 反而打不开</td>
+            <td>免费代理服务使用人数众多，线路被挤占</td>
+            <td>属正常现象，可稍后再试；有时退出 DevSidecar 访问会更流畅</td>
+          </tr>
+          <tr>
+            <td>装完反而上不了网</td>
+            <td>与 Watt Toolkit（Steam++）等代理/加速软件抢系统代理</td>
+            <td>先关掉其它加速软件，或把 Watt Toolkit 切成 hosts 模式</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="divider"></div>
+
+      <!-- 注意事项（固定显示） -->
+      <div class="section-title">⚠️ 注意事项</div>
+      <div class="alert-box warn">
+        <p><span class="tag">软件冲突</span>如果你同时开着 <b>Watt Toolkit（Steam++）</b>或其他代理/加速软件，建议先关掉它们，或把 Watt Toolkit 切成 hosts 模式。DevSidecar 启动会接管系统代理，两个软件同时抢会冲突导致上不了网。</p>
+      </div>
+      <div class="alert-box">
+        <p><span class="tag">GitHub 反而打不开</span>属于正常现象。免费代理服务会有很多人「白嫖」，导致 GitHub 反而打不开，有时退出 DevSidecar 访问的会更流畅一点。</p>
+      </div>
+      <div class="alert-box danger">
+        <p><span class="tag">合规</span>本工具仅用于改善开发资源访问速度，进阶功能请自行判断风险，使用时请勿触犯相关网络安全法规。</p>
+      </div>
+
+    </div>
+
+    <!-- 返回按钮 -->
+    <div class="btn-row">
+      <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        返回小工具
+      </a>
+      <a href="https://sweetwatermelons.github.io/" class="back-link" style="margin-left: 10px;">
+        返回首页
+      </a>
+    </div>
+
+    <div class="footer-text">
+      sweet🍉的小站 · DevSidecar 下载与配置指南 · 官方仓库：<a href="https://github.com/docmirror/dev-sidecar" target="_blank">https://github.com/docmirror/dev-sidecar</a>
+    </div>
+  </div>
+
+  <!-- 进阶用法免责声明弹窗 -->
+  <div class="disc-mask" id="discMask">
+    <div class="disc-modal" role="dialog" aria-modal="true" aria-labelledby="discTitle">
+      <button class="disc-close" id="discClose" aria-label="关闭">&times;</button>
+      <div class="disc-head"><h3 id="discTitle">⚠️ 进阶用法免责声明</h3></div>
+      <div class="disc-body">
+        <p>「进阶用法」涉及修改 DevSidecar 配置文件、开启增强模式等非默认功能。请在阅读以下条款后再决定是否继续：</p>
+        <ol>
+          <li>本页仅为技术资料整理，不构成任何使用建议；所有操作均由你本人自主决定并执行。</li>
+          <li><span class="em">因使用进阶功能产生的一切后果（包括但不限于账号被限制或封禁、网络异常、数据或设备损坏），作者与本站概不负责。</span></li>
+          <li><span class="em">严禁将本工具及本页内容用于任何违法用途；使用者造成的违法行为，作者概不负责，全部责任由使用者自行承担。</span></li>
+          <li>请遵守你所在国家 / 地区的法律法规及网络服务提供商的用户协议，使用时请勿触犯相关网络安全法规。</li>
+          <li>点击继续即表示你已充分理解上述风险，并自愿承担全部后果。</li>
+        </ol>
+      </div>
+      <div class="disc-foot">
+        <div class="disc-actions">
+          <button class="disc-next" id="discNext" disabled>请阅读免责声明（10s）</button>
+          <button class="disc-cancel" id="discCancel">取消，返回</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 进阶用法：免责声明门禁 =====
+    var advAgreed = false;      // 同意后本次浏览不再重复弹出
+    var discTimer = null;
+    var pendingBtn = null;
+
+    function applyTab(btn, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      var box = document.getElementById(tabId);
+      if (box) box.classList.add('active');
+    }
+
+    function openDisclaimer(btn) {
+      pendingBtn = btn;
+      var mask = document.getElementById('discMask');
+      var next = document.getElementById('discNext');
+      var left = 10;
+      next.disabled = true;
+      next.textContent = '请阅读免责声明（10s）';
+      mask.classList.add('show');
+      mask.querySelector('.disc-body').scrollTop = 0;
+      clearInterval(discTimer);
+      discTimer = setInterval(function () {
+        left--;
+        if (left > 0) {
+          next.textContent = '请阅读免责声明（' + left + 's）';
+        } else {
+          clearInterval(discTimer);
+          next.disabled = false;
+          next.textContent = '我已阅读并同意，下一步';
+        }
+      }, 1000);
+    }
+
+    function closeDisclaimer() {
+      clearInterval(discTimer);
+      var mask = document.getElementById('discMask');
+      if (mask) mask.classList.remove('show');
+    }
+
+    function switchTab(event, tabId) {
+      var btn = event.target.closest ? event.target.closest('.tab-btn') : event.target;
+      // 进阶用法必须先通过免责声明
+      if (tabId === 'adv' && !advAgreed) {
+        openDisclaimer(btn);
+        return;
+      }
+      applyTab(btn, tabId);
+    }
+
+    document.getElementById('discNext').addEventListener('click', function () {
+      advAgreed = true;
+      closeDisclaimer();
+      applyTab(pendingBtn || document.querySelectorAll('.tab-btn')[1], 'adv');
+    });
+    document.getElementById('discCancel').addEventListener('click', closeDisclaimer);
+    document.getElementById('discClose').addEventListener('click', closeDisclaimer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDisclaimer();
+    });
+
+    // 下载线路：可自主切换加速代理 / 官方直连，静默同步最新版本
+    (function () {
+      var RAW = 'https://github.com/docmirror/dev-sidecar/releases/download/v2.3.5/DevSidecar-2.3.5-windows-x86_64.exe';
+      var btn = document.getElementById('dl-btn');
+      var lineBox = document.getElementById('dl-lines');
+      if (!lineBox) return;
+      var lines = [].slice.call(lineBox.querySelectorAll('.dl-line'));
+
+      function current() {
+        var on = lines.filter(function (l) { return l.getAttribute('data-on') === '1'; })[0];
+        return on || lines[0];
+      }
+      function render() {
+        lines.forEach(function (l) {
+          var url = (l.getAttribute('data-prefix') || '') + RAW;
+          l.setAttribute('data-full', url);
+          var s = l.querySelector('.dl-line-url');
+          s.textContent = url;
+          s.title = url;
+          l.classList.toggle('active', l.getAttribute('data-on') === '1');
+        });
+        if (btn) btn.href = current().getAttribute('data-full');
+      }
+      function copyText(t, cb) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(cb, function () { legacy(t, cb); });
+        } else { legacy(t, cb); }
+      }
+      function legacy(t, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); cb(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      lines.forEach(function (l) {
+        l.addEventListener('click', function (e) {
+          if (e.target.classList.contains('dl-copy')) return;
+          lines.forEach(function (x) { x.setAttribute('data-on', '0'); });
+          l.setAttribute('data-on', '1');
+          render();
+        });
+        var cp = l.querySelector('.dl-copy');
+        cp.addEventListener('click', function (e) {
+          e.stopPropagation();
+          copyText(l.getAttribute('data-full'), function () {
+            cp.textContent = '已复制';
+            cp.classList.add('ok');
+            setTimeout(function () { cp.textContent = '复制'; cp.classList.remove('ok'); }, 1500);
+          });
+        });
+      });
+      render();
+
+      if (window.fetch) {
+        fetch('https://api.github.com/repos/docmirror/dev-sidecar/releases/latest?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.tag_name) return;
+            var a = (d.assets || []).filter(function (x) {
+              return /windows-x86_64\.exe$/i.test(x.name);
+            })[0];
+            if (!a) return;
+            RAW = a.browser_download_url;
+            var ver = document.getElementById('dl-ver');
+            var size = document.getElementById('dl-size');
+            if (ver) ver.textContent = d.tag_name;
+            var dv = document.getElementById('doc-ver');
+            if (dv) dv.textContent = 'DevSidecar ' + d.tag_name;
+            if (size && a.size) size.textContent = (a.size / 1048576).toFixed(1) + ' MB';
+            render();
+          })
+          .catch(function () {});
+      }
+    })();
+  </script>
+
+</body>
+</html>
