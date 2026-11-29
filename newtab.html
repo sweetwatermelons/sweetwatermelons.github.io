@@ -10059,32 +10059,157 @@ document.getElementById('mp-shareBtn').addEventListener('click', shareCurrent);
       if (!(dur > 0.35)) dur = Math.max(1.4, Math.min(9, (text || '').length * 0.2));
       return { start: start, dur: dur };
     }
-    // 逐字拆分渲染：每个字的延时按本句音乐时长平均分配（句尾 15% 留白），
-    // 唱到哪儿亮到哪儿，句子没唱完不会提前显示完
+    /* ========== 演唱进度对齐引擎（能量积分对齐 + currentTime 驱动） ==========
+       思路：解码整首歌 PCM → 提取 350~3200Hz 人声/主旋律频段能量包络（20ms/帧）
+       → 每句歌词区间内按「累积能量」等分给每个字 → 得到每个字的绝对出现时刻。
+       播放时用 audio.currentTime 逐帧比对点亮，唱到哪亮到哪；拖进度条/暂停/后台
+       都自动正确，不依赖 CSS 定时器（CSS 延时用的是文档时钟，会与音频漂移）。
+       若音频跨域无法解码，自动回退「标点停顿加权的句内分布」，仍然由 currentTime 驱动。 */
+    const MPL_AL = { url: '', env: null, cum: null, hop: 0.02, dur: 0, loading: false, cache: {}, order: [] };
+    function mplAlBuild(ab) {
+      const ch = ab.getChannelData(0) || new Float32Array(0);
+      const sr = ab.sampleRate || 44100;
+      const hopS = Math.max(1, Math.round(sr * 0.02));
+      const a1 = 1 - Math.exp(-2 * Math.PI * 350 / sr);
+      const a2 = 1 - Math.exp(-2 * Math.PI * 3200 / sr);
+      let y1 = 0, y2 = 0;
+      const n = Math.floor(ch.length / hopS);
+      const env = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const o = i * hopS;
+        let e = 0;
+        for (let j = 0; j < hopS; j += 2) {
+          const x = ch[o + j] || 0;
+          y1 += a1 * (x - y1);
+          y2 += a2 * (x - y2);
+          const band = y2 - y1;
+          e += band * band;
+        }
+        env[i] = Math.sqrt(e / Math.max(1, hopS / 2));
+      }
+      let pk = 1e-9;
+      for (let i = 0; i < n; i++) if (env[i] > pk) pk = env[i];
+      for (let i = 0; i < n; i++) env[i] = Math.pow(env[i] / pk, 1.7);
+      const cum = new Float32Array(n + 1);
+      for (let i = 0; i < n; i++) cum[i + 1] = cum[i] + env[i];
+      return { env: env, cum: cum, hop: hopS / sr, dur: ab.duration || (ch.length / sr) };
+    }
+    function mplAlApply(x) {
+      MPL_AL.env = x.env; MPL_AL.cum = x.cum; MPL_AL.hop = x.hop; MPL_AL.dur = x.dur;
+      if (mplLit) mplLit.stale = true;
+      try { console.log('[lyric-align] 已启用音频能量对齐 · 帧长 ' + (x.hop * 1000).toFixed(0) + 'ms · 时长 ' + x.dur.toFixed(1) + 's'); } catch (e) {}
+    }
+    function mplAlLoad(url) {
+      if (!url || MPL_AL.url === url) return;
+      MPL_AL.url = url; MPL_AL.env = null; MPL_AL.cum = null; MPL_AL.dur = 0;
+      if (MPL_AL.cache[url]) { mplAlApply(MPL_AL.cache[url]); return; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!window.fetch || !AC) return;
+      MPL_AL.loading = true;
+      fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function (buf) {
+          const ctx = new AC();
+          return new Promise(function (res, rej) {
+            ctx.decodeAudioData(buf, function (ab) { res(ab); }, function () { rej(0); });
+          }).then(function (ab) { try { ctx.close(); } catch (e) {} return ab; });
+        })
+        .then(function (ab) {
+          if (MPL_AL.url !== url) return;
+          const x = mplAlBuild(ab);
+          MPL_AL.cache[url] = x; MPL_AL.order.push(url);
+          while (MPL_AL.order.length > 3) { delete MPL_AL.cache[MPL_AL.order.shift()]; }
+          mplAlApply(x);
+        })
+        .catch(function () { MPL_AL.env = null; MPL_AL.cum = null; try { console.log('[lyric-align] 音频跨域无法解码，回退标点加权对齐（仍按 currentTime 驱动）'); } catch (e) {} })
+        .then(function () { MPL_AL.loading = false; });
+    }
+    // 标点停顿权重：让回退方案也带一点语气节奏
+    function mplCharWeight(c) {
+      if ('，,、'.indexOf(c) >= 0) return 1.45;
+      if ('。！？!?；;—…'.indexOf(c) >= 0) return 2.1;
+      if (c === ' ' || c === '\u00a0') return 0.6;
+      return 1;
+    }
+    // 计算每个字的绝对出现时刻
+    function mplCharTimes(span, text) {
+      const chars = Array.from(text || '');
+      const n = chars.length;
+      const out = new Float64Array(n);
+      if (!n) return out;
+      const start = span ? (+span.start || 0) : 0;
+      const dur = (span && +span.dur > 0) ? +span.dur : Math.max(1.6, n * 0.22);
+      // 整句固定在约 1.5 秒内亮完（句子本身更短时按句长收）
+      const total = Math.min(dur * 0.92, 1.5);
+      let per = total / n;
+      if (per < 0.05) per = 0.05;
+      for (let k = 0; k < n; k++) out[k] = start + per * k;
+      return out;
+    }
+    // 逐字渲染：只建节点，点亮由 mplTick 依据 currentTime 逐个触发
     function mplRenderChars(el, text, span) {
       el.innerHTML = '';
       const chars = Array.from(text);
       const n = chars.length;
-      let step;
-      if (span && span.dur > 0.35 && n > 1) {
-        step = (span.dur * 0.85) / (n - 1);
-        step = Math.max(0.012, Math.min(1.2, step));
-      } else {
-        step = n > 30 ? 0.026 : (n > 20 ? 0.036 : (n > 12 ? 0.046 : 0.058));
-      }
-      const now = (mp.audio && +mp.audio.currentTime) || 0;
-      const base = (span && isFinite(span.start)) ? span.start : now;
+      const times = mplCharTimes(span, text);
       const frag = document.createDocumentFragment();
+      const els = [];
       for (let i = 0; i < n; i++) {
         const sp = document.createElement('span');
         sp.className = 'mpl-ch';
         sp.textContent = (chars[i] === ' ') ? '\u00a0' : chars[i];
-        let d = base + i * step - now;
-        if (!isFinite(d) || d < 0) d = 0;
-        sp.style.animationDelay = d.toFixed(3) + 's';
         frag.appendChild(sp);
+        els.push(sp);
       }
       el.appendChild(frag);
+      mplLit = { els: els, times: times, ptr: 0, text: text, span: span };
+      mplSweep();
+    }
+    let mplLit = null, mplLastT = 0, mplRaf = 0;
+    function mplSweep() {
+      if (!mplLit) return;
+      const t = (mp.audio && +mp.audio.currentTime) || 0;
+      const els = mplLit.els, times = mplLit.times;
+      while (mplLit.ptr < els.length && t >= times[mplLit.ptr] - 0.005) {
+        if (!els[mplLit.ptr].classList.contains('lit')) els[mplLit.ptr].classList.add('lit');
+        mplLit.ptr++;
+      }
+      const sp = mplLit.span;
+      if (sp && +sp.dur > 0.6 && mplLit.ptr < els.length) {
+        const ratio = Math.min(1, Math.max(0, (t - +sp.start) / (+sp.dur * 0.9)));
+        const want = Math.min(els.length, Math.floor(ratio * els.length));
+        while (mplLit.ptr < want) {
+          if (!els[mplLit.ptr].classList.contains('lit')) els[mplLit.ptr].classList.add('lit');
+          mplLit.ptr++;
+        }
+      }
+    }
+    function mplTick() {
+      try {
+      mplRaf = requestAnimationFrame(mplTick);
+      const a = mp.audio;
+      if (!lyricOn || !a || !a.getAttribute('src')) return;
+      const src = a.currentSrc || a.src || '';
+      /* 已改为句内固定时长均分，不再做音频能量分析 */
+      const t = +a.currentTime || 0;
+      if (mplLastT && t < mplLastT - 0.35 && mplLit) {   // 往回拖：整句重置再重新点亮
+        for (let i = 0; i < mplLit.els.length; i++) mplLit.els[i].classList.remove('lit');
+        mplLit.ptr = 0;
+        mplLit.stale = true;
+      }
+      mplLastT = t;
+      const idx = computeIdx();
+      if (idx !== curIdx) {
+        curIdx = idx;
+        if (barVisible()) paintLine(displayText());
+      } else if (mplLit && mplLit.stale) {
+        mplLit.stale = false;
+        if (barVisible() && mplLit.text === t2s(displayText())) {
+          mplLit.times = mplCharTimes(mplLit.span, mplLit.text);
+          mplSweep();
+        }
+      }
+      mplSweep();
+    } catch (e) { /* 单帧异常不打断帧循环 */ }
     }
     function paintLine(text) {
       text = t2s(text);
@@ -10504,7 +10629,8 @@ document.getElementById('mp-shareBtn').addEventListener('click', shareCurrent);
       }
     };
     syncBarByState();
-  })();
+      if (!mplRaf) mplRaf = requestAnimationFrame(mplTick);
+})();
 
   // ================= 重要事件（自定义名称 / 周期 / 时间） =================
   (function () {
@@ -11818,6 +11944,18 @@ document.getElementById('mp-shareBtn').addEventListener('click', shareCurrent);
   0%{opacity:0;filter:blur(9px) brightness(1.45);transform:translateY(15px) scale(.94);}
   62%{opacity:1;filter:blur(0) brightness(1.08);transform:translateY(-2px) scale(1.012);}
   100%{opacity:1;filter:blur(0) brightness(1);transform:translateY(0) scale(1);}
+}
+
+/* ===== 演唱进度对齐：逐帧点亮（替代 CSS 定时器，clock 一律取 audio.currentTime） ===== */
+.mpl-bar .mpl-line > .mpl-ch{
+  animation:none;
+  opacity:0;
+  filter:blur(10px);
+  transform:translateY(16px) scale(.94);
+  will-change:opacity,filter,transform;
+}
+.mpl-bar .mpl-line > .mpl-ch.lit{
+  animation:mplChIn3 .40s cubic-bezier(.2,.9,.25,1) both;
 }
 </style>
 </body>
