@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terraria · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #1a2a3a 0%, #14212e 50%, #0f1722 100%);
+    background-image: 
+      radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(74, 222, 128, 0.1) 0%, transparent 40%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 20px; overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 像素网格背景 */
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  /* 游戏图标 */
+  .game-icon {
+    font-size: 5.5rem;
+    margin-bottom: 15px;
+    animation: bounce 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.4));
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
+  .title {
+    font-size: 3.2rem; font-weight: 900;
+    color: #a7f3d0; /* 薄荷绿 */
+    text-align: center;
+    text-shadow: 
+      0 0 10px rgba(74, 222, 128, 0.5),
+      0 4px 15px rgba(0, 0, 0, 0.5);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: #94a3b8;
+    letter-spacing: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #4ade80 50%, transparent 100%);
+    border-radius: 2px; margin-top: 18px;
+    box-shadow: 0 0 14px rgba(74, 222, 128, 0.5);
+  }
+
+  /* 介绍卡片 */
+  .intro-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(167, 243, 208, 0.2);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .intro-card p {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .intro-card p:last-child { margin-bottom: 0; }
+  .intro-card .highlight { color: #a7f3d0; font-weight: 700; }
+
+  .tag-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    background: rgba(74, 222, 128, 0.15);
+    color: #a7f3d0;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+  }
+
+  /* 按钮组 */
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+    margin-bottom: 36px;
+  }
+
+  /* 主下载按钮 */
+  .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 32px;
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+    color: #064e3b; /* 深绿色文字 */
+    font-size: 1.35rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow:
+      0 6px 0 #16a34a,
+      0 12px 28px rgba(34, 197, 94, 0.4);
+  }
+  .btn-download:hover {
+    transform: translateY(-4px);
+    background: linear-gradient(180deg, #6ee7b7 0%, #4ade80 100%);
+    box-shadow:
+      0 10px 0 #16a34a,
+      0 18px 38px rgba(34, 197, 94, 0.55);
+  }
+  .btn-download:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 #16a34a,
+      0 6px 14px rgba(34, 197, 94, 0.3);
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .back-link:hover {
+    color: #0f172a;
+    background: #a7f3d0;
+    border-color: #a7f3d0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(167, 243, 208, 0.3);
+  }
+  .back-link svg {
+    width: 18px; height: 18px;
+    fill: currentColor;
+    transition: fill 0.3s;
+  }
+
+  .footer-text {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 40px;
+  }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.9rem; }
+    .intro-card { padding: 22px 20px; }
+    .intro-card p { font-size: 0.92rem; }
+    .btn-download { padding: 20px 24px; font-size: 1.15rem; }
+    .game-icon { font-size: 4rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="game-icon">🌳</div>
+
+    <div class="title-wrap">
+      <h1 class="title">Terraria</h1>
+      <div class="subtitle">— 泰拉瑞亚 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="intro-card">
+      <div class="tag-container">
+        <span class="tag">沙盒</span>
+        <span class="tag">冒险</span>
+        <span class="tag">建造</span>
+      </div>
+      <p>
+        <span class="highlight">《泰拉瑞亚》</span>是一款高自由度的沙盒生存游戏。在随机生成的广阔世界中，你可以挖掘地下宝藏、建造宏伟基地、挑战强大的Boss，体验无尽的探索与创造乐趣。
+      </p>
+      <p>
+        游戏拥有丰富的物品系统与多样的生态群系，无论独自冒险还是与朋友联机，都能发现新的惊喜。
+      </p>
+      <p>
+        💾 下载安装包后运行即可开始你的泰拉瑞亚冒险之旅。
+      </p>
+    </div>
+
+    <div class="btn-group">
+      <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/Terraria/Terraria.exe" class="btn-download">
+        ⬇️ 下载安装包
+      </a>
+    </div>
+
+    <a href="https://sweetwatermelons.github.io/games.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回游戏专区
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · Terraria</div>
+  </div>
+
+</body>
+</html>
