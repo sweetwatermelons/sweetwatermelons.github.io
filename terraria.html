@@ -3,31 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Terraria · sweet🍉的小站</title>
+<title>Terraria · 泰拉瑞亚· sweet🍉的小站</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  /* 引入像素字体以增强游戏感 */
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: linear-gradient(135deg, #1a2a3a 0%, #14212e 50%, #0f1722 100%);
-    background-image: 
-      radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
-      radial-gradient(circle at 80% 70%, rgba(74, 222, 128, 0.1) 0%, transparent 40%);
+    /* 泰拉瑞亚风格的天空与地下渐变 */
+    background: linear-gradient(to bottom, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
     min-height: 100vh;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
     padding: 20px; overflow-x: hidden;
     position: relative;
   }
 
-  /* 像素网格背景 */
+  /* 添加星星背景 */
   body::before {
     content: '';
     position: absolute;
     inset: 0;
     background-image: 
-      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 20px 20px;
+      radial-gradient(1px 1px at 10% 20%, white, transparent),
+      radial-gradient(1px 1px at 40% 10%, white, transparent),
+      radial-gradient(2px 2px at 70% 30%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1px 1px at 90% 15%, white, transparent),
+      radial-gradient(1.5px 1.5px at 20% 60%, rgba(255,255,255,0.6), transparent);
+    background-size: 200px 200px;
     pointer-events: none;
     z-index: 0;
   }
@@ -38,208 +42,249 @@
     position: relative; z-index: 2;
   }
 
-  /* 游戏图标 */
-  .game-icon {
-    font-size: 5.5rem;
-    margin-bottom: 15px;
-    animation: bounce 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px rgba(74, 222, 128, 0.4));
-  }
-
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-12px) scale(1.05); }
-  }
-
-  /* 标题区 */
-  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
-  .title {
-    font-size: 3.2rem; font-weight: 900;
-    color: #a7f3d0; /* 薄荷绿 */
+  /* 游戏标志区 */
+  .logo-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
     text-align: center;
-    text-shadow: 
-      0 0 10px rgba(74, 222, 128, 0.5),
-      0 4px 15px rgba(0, 0, 0, 0.5);
-    margin-bottom: 8px;
-    letter-spacing: 2px;
-  }
-  .subtitle {
-    font-size: 1.05rem;
-    color: #94a3b8;
-    letter-spacing: 3px;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .underline {
-    width: 50%; height: 4px;
-    background: linear-gradient(90deg, transparent 0%, #4ade80 50%, transparent 100%);
-    border-radius: 2px; margin-top: 18px;
-    box-shadow: 0 0 14px rgba(74, 222, 128, 0.5);
   }
 
-  /* 介绍卡片 */
-  .intro-card {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(167, 243, 208, 0.2);
-    border-radius: 20px;
-    padding: 28px 32px;
-    margin-bottom: 32px;
-    width: 100%;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  .title {
+    font-family: 'VT323', monospace;
+    font-size: 5rem;
+    font-weight: normal;
+    color: #facc15; /* 泰拉瑞亚经典的黄色 */
+    text-shadow: 
+      3px 3px 0 #78350f, 
+      6px 6px 0 #000;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 10px;
   }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #6ee7b7; /* 松石绿 */
+    letter-spacing: 4px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  /* 介绍卡片 - 模仿游戏UI的木框/石框 */
+  .intro-card {
+    background: #1e293b;
+    border: 4px solid #475569;
+    border-radius: 8px;
+    padding: 24px 30px;
+    margin-bottom: 40px;
+    width: 100%;
+    box-shadow: 
+      inset 0 0 0 2px #0f172a,
+      0 10px 25px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* 卡片四个角的装饰 */
+  .intro-card::before, .intro-card::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    background: #94a3b8;
+    border: 2px solid #0f172a;
+  }
+  .intro-card::before { top: -6px; left: -6px; }
+  .intro-card::after { bottom: -6px; right: -6px; }
 
   .intro-card p {
     font-size: 1rem;
-    line-height: 1.9;
+    line-height: 1.8;
     color: #cbd5e1;
     margin-bottom: 12px;
   }
   .intro-card p:last-child { margin-bottom: 0; }
-  .intro-card .highlight { color: #a7f3d0; font-weight: 700; }
+  .intro-card .highlight { color: #6ee7b7; font-weight: bold; }
 
-  .tag-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-
-  .tag {
-    background: rgba(74, 222, 128, 0.15);
-    color: #a7f3d0;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    border: 1px solid rgba(74, 222, 128, 0.3);
-  }
-
-  /* 按钮组 */
-  .btn-group {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 440px;
-    margin-bottom: 36px;
-  }
-
-  /* 主下载按钮 */
-  .btn-download {
+  /* 原版风格按钮 */
+  .download-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding: 24px 32px;
-    background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
-    color: #064e3b; /* 深绿色文字 */
-    font-size: 1.35rem;
-    font-weight: 800;
+    gap: 15px;
+    padding: 20px 40px;
+    background: #10b981; /* 泰拉瑞亚绿 */
+    border: 3px solid #047857;
+    border-radius: 6px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #ffffff;
     text-decoration: none;
-    border-radius: 16px;
-    border: none;
+    text-shadow: 2px 2px 0 #064e3b;
+    box-shadow: 
+      inset -3px -3px 0 rgba(0,0,0,0.3),
+      inset 3px 3px 0 rgba(255,255,255,0.3),
+      0 8px 0 #047857,
+      0 12px 15px rgba(0,0,0,0.5);
+    transition: all 0.1s;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    box-shadow:
-      0 6px 0 #16a34a,
-      0 12px 28px rgba(34, 197, 94, 0.4);
-  }
-  .btn-download:hover {
-    transform: translateY(-4px);
-    background: linear-gradient(180deg, #6ee7b7 0%, #4ade80 100%);
-    box-shadow:
-      0 10px 0 #16a34a,
-      0 18px 38px rgba(34, 197, 94, 0.55);
-  }
-  .btn-download:active {
-    transform: translateY(4px);
-    box-shadow:
-      0 2px 0 #16a34a,
-      0 6px 14px rgba(34, 197, 94, 0.3);
+    margin-bottom: 40px;
   }
 
-  /* 返回按钮 */
+  .download-btn:hover {
+    background: #34d399;
+    transform: translateY(2px);
+    box-shadow: 
+      inset -3px -3px 0 rgba(0,0,0,0.3),
+      inset 3px 3px 0 rgba(255,255,255,0.4),
+      0 6px 0 #047857,
+      0 10px 15px rgba(0,0,0,0.5);
+  }
+
+  .download-btn:active {
+    transform: translateY(8px);
+    box-shadow: 
+      inset -3px -3px 0 rgba(0,0,0,0.3),
+      inset 3px 3px 0 rgba(255,255,255,0.2),
+      0 0px 0 #047857,
+      0 2px 5px rgba(0,0,0,0.5);
+  }
+
+  .download-btn .icon {
+    font-size: 1.5rem;
+  }
+
+  /* 返回按钮 - 石头材质 */
   .back-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     font-size: 1rem;
-    font-weight: 700;
-    color: #94a3b8;
+    font-weight: bold;
+    color: #e2e8f0;
     text-decoration: none;
     padding: 12px 28px;
-    border-radius: 30px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    background: #64748b;
+    border: 3px solid #334155;
+    border-radius: 6px;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.2),
+      0 6px 0 #334155,
+      0 8px 10px rgba(0,0,0,0.4);
+    transition: all 0.1s;
   }
+
   .back-link:hover {
-    color: #0f172a;
-    background: #a7f3d0;
-    border-color: #a7f3d0;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(167, 243, 208, 0.3);
+    background: #94a3b8;
+    transform: translateY(2px);
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.3),
+      0 4px 0 #334155,
+      0 6px 10px rgba(0,0,0,0.4);
   }
-  .back-link svg {
-    width: 18px; height: 18px;
-    fill: currentColor;
-    transition: fill 0.3s;
+
+  .back-link:active {
+    transform: translateY(6px);
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.2),
+      0 0px 0 #334155,
+      0 2px 5px rgba(0,0,0,0.4);
   }
 
   .footer-text {
     color: #64748b;
     font-size: 13px;
-    margin-top: 40px;
+    margin-top: 30px;
+    font-family: monospace;
+  }
+
+  /* 地面装饰 */
+  .ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background-color: #451a03;
+    background-image: 
+      linear-gradient(90deg, #78350f 2px, transparent 2px),
+      linear-gradient(#78350f 2px, transparent 2px);
+    background-size: 20px 20px;
+    border-top: 4px solid #047857;
+    z-index: 1;
+  }
+
+  /* 像素树装饰 */
+  .tree {
+    position: absolute;
+    bottom: 40px;
+    left: 10%;
+    width: 40px;
+    height: 120px;
+    z-index: 1;
+    opacity: 0.6;
+  }
+  .tree::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 14px;
+    width: 12px; height: 60px;
+    background: #451a03;
+  }
+  .tree::after {
+    content: '';
+    position: absolute;
+    bottom: 40px; left: 0;
+    width: 40px; height: 50px;
+    background: #065f46;
+    border-radius: 50%;
   }
 
   /* 手机端适配 */
   @media (max-width: 860px) {
-    .title { font-size: 2.2rem; }
+    .title { font-size: 3.5rem; }
     .subtitle { font-size: 0.9rem; }
-    .intro-card { padding: 22px 20px; }
-    .intro-card p { font-size: 0.92rem; }
-    .btn-download { padding: 20px 24px; font-size: 1.15rem; }
-    .game-icon { font-size: 4rem; }
+    .intro-card { padding: 20px 20px; }
+    .download-btn { padding: 16px 24px; font-size: 1.15rem; }
+    .tree { display: none; }
   }
 </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="game-icon">🌳</div>
+  <!-- 底部装饰 -->
+  <div class="ground"></div>
+  <div class="tree"></div>
 
-    <div class="title-wrap">
-      <h1 class="title">Terraria</h1>
+  <div class="container">
+    <div class="logo-area">
+      <h1 class="title">TERRARIA</h1>
       <div class="subtitle">— 泰拉瑞亚 —</div>
-      <div class="underline"></div>
     </div>
 
     <div class="intro-card">
-      <div class="tag-container">
-        <span class="tag">沙盒</span>
-        <span class="tag">冒险</span>
-        <span class="tag">建造</span>
-      </div>
       <p>
-        <span class="highlight">《泰拉瑞亚》</span>是一款高自由度的沙盒生存游戏。在随机生成的广阔世界中，你可以挖掘地下宝藏、建造宏伟基地、挑战强大的Boss，体验无尽的探索与创造乐趣。
+        <span class="highlight">《泰拉瑞亚》</span>是一款高自由度的沙盒生存游戏。拿起你的镐子，在随机生成的广阔世界中挖掘地下宝藏、建造宏伟基地、挑战强大的Boss吧！
       </p>
       <p>
-        游戏拥有丰富的物品系统与多样的生态群系，无论独自冒险还是与朋友联机，都能发现新的惊喜。
+        无论是独自探险，还是与好友联机，这片充满未知与奇迹的土地都在等你来探索。
       </p>
       <p>
-        💾 下载安装包后运行即可开始你的泰拉瑞亚冒险之旅。
+        💾 点击下方按钮下载安装包，即刻开始冒险。
       </p>
     </div>
 
-    <div class="btn-group">
-      <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/Terraria/Terraria.exe" class="btn-download">
-        ⬇️ 下载安装包
-      </a>
-    </div>
+    <!-- 下载按钮 -->
+    <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/Terraria/Terraria.exe" class="download-btn">
+      <span class="icon">⬇️</span> 下载游戏安装包
+    </a>
 
+    <!-- 返回按钮 -->
     <a href="https://sweetwatermelons.github.io/games.html" class="back-link">
-      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
       返回游戏专区
     </a>
 
