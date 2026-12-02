@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wise Disk Cleaner · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 20px; overflow-x: hidden;
+    position: relative;
+  }
+
+  .container {
+    max-width: 680px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  /* 图标 */
+  .app-icon {
+    font-size: 5rem;
+    margin-bottom: 15px;
+    animation: bounce 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(20, 184, 166, 0.3));
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
+  .title {
+    font-size: 3rem; font-weight: 900;
+    color: #0f172a;
+    text-align: center;
+    text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: #0d9488;
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #14b8a6 50%, transparent 100%);
+    border-radius: 2px; margin-top: 18px;
+    box-shadow: 0 0 14px rgba(20, 184, 166, 0.4);
+  }
+
+  /* 介绍卡片 */
+  .intro-card {
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(13, 148, 136, 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .intro-card p {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+  .intro-card p:last-child { margin-bottom: 0; }
+  .intro-card .highlight { color: #0d9488; font-weight: 700; }
+
+  /* 下载按钮 */
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 26px 48px;
+    background: linear-gradient(180deg, #14b8a6 0%, #0d9488 100%);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 8px 0 #0f766e;
+    margin-bottom: 36px;
+    white-space: nowrap;
+  }
+  .download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 0 #0f766e;
+  }
+  .download-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #0f766e;
+  }
+  .download-btn svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0d9488;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(13, 148, 136, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.2s ease;
+    margin-top: 10px;
+  }
+
+  .back-link:hover {
+    color: #ffffff;
+    background: #14b8a6;
+    transform: translateY(-2px);
+  }
+
+  .back-link svg {
+    width: 18px;
+    height: 18px;
+    fill: #14b8a6;
+    transition: fill 0.2s;
+  }
+
+  .back-link:hover svg { fill: #ffffff; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.9rem; }
+    .intro-card { padding: 22px 20px; }
+    .intro-card p { font-size: 0.95rem; }
+    .download-btn { padding: 20px 32px; font-size: 1.2rem; border-radius: 16px; }
+    .download-btn svg { width: 24px; height: 24px; }
+    .app-icon { font-size: 4rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="app-icon">🧹</div>
+
+    <div class="title-wrap">
+      <h1 class="title">Wise Disk Cleaner</h1>
+      <div class="subtitle">— 轻巧好用的磁盘清理工具 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="intro-card">
+      <p>
+        <span class="highlight">Wise Disk Cleaner</span> 是一款免费且轻巧的磁盘清理工具。它可以快速扫描并安全地清理电脑中的无用文件、系统缓存、浏览器记录以及各种垃圾文件，释放宝贵的磁盘空间。
+      </p>
+      <p>
+        软件还内置了“磁盘碎片整理”和“系统瘦身”功能，界面简洁易用，能让你的旧电脑重焕生机。
+      </p>
+      <p>
+        点击下方按钮，前往官方获取最新版本的安装包。
+      </p>
+    </div>
+
+    <!-- 下载按钮 -->
+    <a href="https://www.wisecleaner.com/index.php?r=download-product/latest-version&product=wise-disk-cleaner" target="_blank" class="download-btn">
+      <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      官方下载安装包
+    </a>
+
+    <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回小工具
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · Wise Disk Cleaner</div>
+  </div>
+
+</body>
+</html>
