@@ -1095,6 +1095,76 @@
             .celebration-text .sub { font-size: 14px; }
             .help-tip .help-popup { min-width: 180px; right: -30px; font-size: 11px; padding: 10px 12px; }
         }
+        /* ===== 底部链接按钮 ===== */
+        .page-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 24px 0 6px;
+            width: 100%;
+        }
+        .footer-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 18px;
+            border-radius: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--card-shadow);
+            transition: all .3s ease;
+        }
+        .footer-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .footer-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+        .repo-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 20px;
+            background: #ffffff;
+            color: #333333 !important;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: all .2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+        }
+        .repo-btn:hover {
+            background: var(--gold);
+            color: #1a1a2e !important;
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 215, 0, .25);
+        }
+        [data-theme="dark"] .repo-btn {
+            background: var(--input-bg);
+            color: var(--text-primary) !important;
+            border-color: var(--border-color);
+        }
+        [data-theme="dark"] .repo-btn:hover {
+            background: var(--gold);
+            color: #1a1a2e !important;
+        }
+        @media (max-width: 520px) {
+            .page-footer { gap: 10px; }
+            .footer-btn, .repo-btn { flex: 1 1 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
@@ -1236,6 +1306,14 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- ===== 底部链接按钮 ===== -->
+    <div class="page-footer">
+        <a href="https://sweetwatermelons.github.io/" target="_blank" rel="noopener" class="footer-btn">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> 返回首页
+        </a>
+        <a href="https://github.com/sweetwatermelons/sweetwatermelons.github.io" target="_blank" rel="noopener" class="repo-btn">点击进入仓库</a>
     </div>
 </div>
 
@@ -1604,15 +1682,21 @@
     // ============================================
     function getWheelItems() {
         const items = [];
-        for (const p of prizes) {
-            const prob = parseFloat(p.prob) || 0;
+        let used = 0;
+        for (let i = 0; i < prizes.length; i++) {
+            const prob = parseFloat(prizes[i].prob) || 0;
             if (prob > 0.01) {
-                items.push({ name: p.name, prob: prob });
+                items.push({ name: prizes[i].name, prob: prob, idx: i, isThankYou: false });
+                used += prob;
             }
         }
-        const total = getTotalProb();
-        if (items.length > 0 && total < 100) {
-            items.push({ name: thankYouName, prob: 100 - total });
+        if (items.length > 0 && used < 99.999) {
+            items.push({
+                name: thankYouName,
+                prob: Math.max(0.001, 100 - used),
+                idx: -1,
+                isThankYou: true
+            });
         }
         return items;
     }
@@ -1644,11 +1728,11 @@
     // ============================================
     // 绘制转盘
     // ============================================
-    function drawWheel(angle) {
+    function drawWheel(angle, snapshot) {
         const cx = 300,
             cy = 300,
             r = 280;
-        const items = getWheelItems();
+        const items = snapshot || getWheelItems();
         const count = items.length;
 
         ctx.clearRect(0, 0, 600, 600);
@@ -1681,12 +1765,13 @@
             ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, r, startAngle, endAngle);
             ctx.closePath();
-            const isThankYou = items[i].name === thankYouName;
+            const isThankYou = items[i].isThankYou;
 
             if (isThankYou) {
                 ctx.fillStyle = isLight ? 'rgba(200,200,200,0.40)' : 'rgba(255,255,255,0.05)';
             } else {
-                ctx.fillStyle = colors[i % colors.length];
+                const colorIdx = items[i].idx >= 0 ? items[i].idx : i;
+                ctx.fillStyle = colors[colorIdx % colors.length];
             }
             ctx.fill();
 
@@ -1752,22 +1837,21 @@
     // ============================================
     // 获取中奖索引
     // ============================================
-    function getWinnerIndex(angle) {
-        const items = getWheelItems();
+    function getWinnerIndex(angle, snapshot) {
+        const items = snapshot || getWheelItems();
         const count = items.length;
         if (count === 0) return -1;
 
+        const TAU = 2 * Math.PI;
         const pointerAngle = -Math.PI / 2;
-        let rel = (pointerAngle - angle) % (2 * Math.PI);
-        while (rel < 0) rel += 2 * Math.PI;
+        let rel = (pointerAngle - angle) % TAU;
+        while (rel < 0) rel += TAU;
 
         let cumulative = 0;
         for (let i = 0; i < count; i++) {
-            const prob = items[i].prob;
-            if (prob <= 0.01) continue;
-            const slice = (prob / 100) * 2 * Math.PI;
+            const slice = (items[i].prob / 100) * TAU;
             cumulative += slice;
-            if (rel <= cumulative) {
+            if (rel < cumulative) {
                 return i;
             }
         }
@@ -1784,6 +1868,12 @@
         const total = getTotalProb();
         if (total <= 0) {
             return { error: '概率必须 > 0' };
+        }
+
+        // 快照：动画期间修改奖项也不会让结果错乱
+        const items = getWheelItems();
+        if (items.length === 0) {
+            return { error: '请先添加奖项' };
         }
 
         const spins = 5 + Math.random() * 5;
@@ -1803,21 +1893,21 @@
                 const current = startAngle + (endAngle - startAngle) * eased;
 
                 currentAngle = current;
-                drawWheel(current);
+                drawWheel(current, items);
 
                 if (progress < 1) {
                     playTickThrottled();
                     requestAnimationFrame(animate);
                 } else {
-                    currentAngle = endAngle;
-                    drawWheel(currentAngle);
+                    // 角度归一化到 [0, 2π)，避免多次抽奖后数值无限增大丢精度
+                    const TAU = 2 * Math.PI;
+                    currentAngle = ((endAngle % TAU) + TAU) % TAU;
+                    drawWheel(currentAngle, items);
 
-                    const idx = getWinnerIndex(currentAngle);
-                    const items = getWheelItems();
+                    const idx = getWinnerIndex(currentAngle, items);
                     if (idx >= 0 && idx < items.length) {
                         const winner = items[idx];
-                        const isThankYou = winner.name === thankYouName;
-                        resolve({ winner: winner.name, isThankYou: isThankYou });
+                        resolve({ winner: winner.name, isThankYou: !!winner.isThankYou });
                     } else {
                         resolve({ error: '请重试' });
                     }
@@ -1831,7 +1921,7 @@
     // 抽奖
     // ============================================
     async function spin() {
-        if (isSpinning) return;
+        if (isSpinning || isAutoSpinning) return;
 
         if (prizes.length === 0) {
             document.getElementById('resultText').innerHTML = '⚠️ 请先添加奖项！';
@@ -1927,7 +2017,14 @@
     // 自动抽奖
     // ============================================
     async function startAutoSpin() {
-        if (isAutoSpinning) return;
+        if (isAutoSpinning) {
+            // 再次点击 = 停止（原实现直接 return，导致「停止」按钮失效）
+            isAutoSpinning = false;
+            const b = document.getElementById('autoBtn');
+            if (b) b.textContent = '⏹ 停止中...';
+            return;
+        }
+        if (isSpinning) return;
         if (prizes.length === 0) {
             document.getElementById('resultText').innerHTML = '⚠️ 请先添加奖项！';
             return;
@@ -1954,7 +2051,9 @@
         const results = [];
 
         while (remaining > 0 && isAutoSpinning) {
+            isSpinning = true; // 锁住动画：停止后到本次动画结束之间，单抽/再次自动都会被拦截
             const result = await doSingleSpin();
+            isSpinning = false;
             if (result.error) {
                 document.getElementById('resultText').innerHTML = '⚠️ ' + result.error;
                 break;
@@ -1977,7 +2076,9 @@
             }
         }
 
+        const stopped = remaining > 0;
         isAutoSpinning = false;
+        isSpinning = false;
         btn.textContent = '▶ 开始';
         document.getElementById('spinBtn').disabled = false;
 
@@ -1985,7 +2086,7 @@
             const last = results[results.length - 1];
             const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             document.getElementById('resultText').innerHTML =
-                `✅ 自动抽奖完成！共 ${results.length} 次，最后一次：` +
+                (stopped ? `⏹ 已停止，本次共抽 ${results.length} 次，最后一次：` : `✅ 自动抽奖完成！共 ${results.length} 次，最后一次：`) +
                 (last.isThankYou ?
                     `😊 <span class="winner thankyou" style="${isLight ? 'color:rgba(0,0,0,0.65);-webkit-text-fill-color:rgba(0,0,0,0.65);' : ''}">${last.winner}</span>` :
                     `🎉 <span class="winner">${last.winner}</span>`);
@@ -2114,10 +2215,18 @@
                 }
                 if (confirm(`导入将覆盖当前所有数据（${prizes.length}个奖项，${history.length}条记录），确定继续吗？`)) {
                     prizes = data.prizes;
-                    history = data.history || [];
-                    historyCounter = data.historyCounter || 0;
+                    history = Array.isArray(data.history) ? data.history : [];
+                    historyCounter = parseInt(data.historyCounter) || 0;
+                    // 历史编号兜底：导入的计数器小于已有记录最大编号时，按最大值续接，避免编号重复
+                    if (history.length) {
+                        const maxNo = history.reduce((m, r) => Math.max(m, parseInt(r.no) || 0), 0);
+                        if (historyCounter < maxNo) historyCounter = maxNo;
+                    }
                     deletedStack = data.deletedStack || [];
-                    if (data.currentAngle !== undefined) currentAngle = data.currentAngle;
+                    if (data.currentAngle !== undefined && isFinite(data.currentAngle)) {
+                        const TAU = 2 * Math.PI;
+                        currentAngle = ((Number(data.currentAngle) % TAU) + TAU) % TAU;
+                    }
                     if (data.thankYouName) thankYouName = data.thankYouName;
 
                     clampTotalProb();
@@ -2186,14 +2295,15 @@
         document.getElementById('totalProbDisplay').textContent = total.toFixed(1);
 
         const statusEl = document.getElementById('probStatus');
-        if (total > 100) {
+        const nearFull = Math.abs(total - 100) < 0.05;
+        if (total > 100 && !nearFull) {
             statusEl.className = 'warning';
             statusEl.textContent = '⚠️ 超过100%！';
-        } else if (total < 100 && count > 0) {
-            const remain = (100 - total).toFixed(1);
+        } else if (!nearFull && total < 100 && count > 0) {
+            const remain = Math.max(0, 100 - total).toFixed(1);
             statusEl.className = 'success';
             statusEl.textContent = `✅ 剩余${remain}%为「感谢参与」`;
-        } else if (total === 100 && count > 0) {
+        } else if (nearFull && count > 0) {
             statusEl.className = 'success';
             statusEl.textContent = '✅ 已满100%';
         } else {
@@ -2409,11 +2519,13 @@
     // 键盘快捷键
     // ============================================
     document.addEventListener('keydown', function(e) {
-        if ((e.key === ' ' || e.key === 'Space') && !e.target.matches('input, button')) {
+        const t = e.target && typeof e.target.matches === 'function' ? e.target : null;
+        const inField = !!(t && t.matches('input, textarea, select, button, [contenteditable="true"]'));
+        if ((e.key === ' ' || e.key === 'Space') && !inField) {
             e.preventDefault();
             spin();
         }
-        if (e.key === 'Enter' && e.target.matches('#newPrizeInput')) {
+        if (e.key === 'Enter' && t && t.matches('#newPrizeInput')) {
             e.preventDefault();
             addPrize();
         }
@@ -2426,7 +2538,7 @@
             if (panelOpen) togglePanel();
         }
         if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-            if (e.target.matches('input')) return;
+            if (inField) return;
             e.preventDefault();
             undoDelete();
         }
@@ -2436,12 +2548,21 @@
     // 初始化
     // ============================================
     const hasSaved = loadFromStorage();
-    if (!hasSaved || prizes.length === 0) {
+    if (!hasSaved) {
         prizes = [];
         history = [];
         historyCounter = 0;
         deletedStack = [];
         currentAngle = 0;
+    } else {
+        // 有存档但奖项为空时，只清奖项与暂存，保留抽奖记录与角度，避免历史被误清
+        if (!Array.isArray(prizes)) prizes = [];
+        if (!Array.isArray(history)) history = [];
+        if (!Array.isArray(deletedStack)) deletedStack = [];
+        if (typeof currentAngle !== 'number' || !isFinite(currentAngle)) currentAngle = 0;
+        if (!historyCounter) {
+            historyCounter = history.reduce((m, r) => Math.max(m, parseInt(r.no) || 0), 0);
+        }
     }
 
     renderPrizeList();
@@ -2466,7 +2587,10 @@
         resizeTimer = setTimeout(() => drawWheel(currentAngle), 100);
     });
 
-    canvas.addEventListener('click', spin);
+    canvas.addEventListener('click', function() {
+        if (isSpinning || isAutoSpinning) return;
+        spin();
+    });
 </script>
 </body>
 </html>
