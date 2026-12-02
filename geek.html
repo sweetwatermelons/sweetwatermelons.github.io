@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geek Uninstaller · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 20px; overflow-x: hidden;
+    position: relative;
+  }
+
+  .container {
+    max-width: 680px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 2;
+  }
+
+  /* 图标 */
+  .app-icon {
+    font-size: 5rem;
+    margin-bottom: 15px;
+    animation: bounce 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.3));
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
+  .title {
+    font-size: 3rem; font-weight: 900;
+    color: #0f172a;
+    text-align: center;
+    text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: #16a34a;
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #22c55e 50%, transparent 100%);
+    border-radius: 2px; margin-top: 18px;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
+  }
+
+  /* 介绍卡片 */
+  .intro-card {
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(22, 163, 74, 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .intro-card p {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+  .intro-card p:last-child { margin-bottom: 0; }
+  .intro-card .highlight { color: #16a34a; font-weight: 700; }
+
+  /* 按钮组 */
+  .btn-group {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 36px;
+  }
+
+  /* 统一的下载按钮 */
+  .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    padding: 20px 15px;
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 6px 0 #15803d;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #15803d;
+  }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #15803d;
+  }
+
+  .btn .format {
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-top: 4px;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #16a34a;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.2s ease;
+    margin-top: 10px;
+  }
+
+  .back-link:hover {
+    color: #ffffff;
+    background: #22c55e;
+    transform: translateY(-2px);
+  }
+
+  .back-link svg {
+    width: 18px;
+    height: 18px;
+    fill: #22c55e;
+    transition: fill 0.2s;
+  }
+
+  .back-link:hover svg { fill: #ffffff; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.9rem; }
+    .intro-card { padding: 22px 20px; }
+    .intro-card p { font-size: 0.95rem; }
+    .btn-group { flex-direction: column; }
+    .btn { padding: 18px 20px; font-size: 1.1rem; border-radius: 12px; }
+    .app-icon { font-size: 4rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="app-icon">🧹</div>
+
+    <div class="title-wrap">
+      <h1 class="title">Geek Uninstaller</h1>
+      <div class="subtitle">— 极简强制卸载工具 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="intro-card">
+      <p>
+        <span class="highlight">Geek Uninstaller</span> 是一款高效、小巧且免费的卸载工具。它不仅能快速卸载软件，还能在你正常卸载程序后，深度扫描并清理残留的文件、文件夹以及注册表项，保持你的电脑清爽干净。
+      </p>
+      <p>
+        软件为单文件绿色版，下载后解压即可直接使用，无需安装。
+      </p>
+      <p>
+        请根据你的偏好，下载对应的压缩包格式（推荐使用 Zip 格式）。
+      </p>
+    </div>
+
+    <div class="btn-group">
+      <!-- Zip 格式下载 -->
+      <a href="https://geekuninstaller.com/geek.zip" class="btn">
+        ⬇️ 下载 Zip 版
+        <span class="format">推荐使用</span>
+      </a>
+
+      <!-- 7Z 格式下载 -->
+      <a href="https://geekuninstaller.com/geek.7z" class="btn">
+        📦 下载 7Z 版
+        <span class="format">需解压工具</span>
+      </a>
+    </div>
+
+    <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回小工具
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · Geek Uninstaller</div>
+  </div>
+
+</body>
+</html>
