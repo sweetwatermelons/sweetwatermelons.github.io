@@ -136,12 +136,32 @@
     justify-content: center;
     border-radius: 50%;
     font-size: 1rem;
+    flex-shrink: 0;
   }
 
   .step-desc {
     font-size: 0.95rem;
     color: #94a3b8;
     line-height: 1.6;
+  }
+
+  /* 提示框 */
+  .alert-box {
+    background: rgba(234, 179, 8, 0.1);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+    border-left: 4px solid #eab308;
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #fef08a;
+    line-height: 1.6;
+    margin-top: 5px;
+  }
+
+  .alert-box strong {
+    color: #facc15;
+    display: block;
+    margin-bottom: 4px;
   }
 
   /* 按钮通用样式 */
@@ -369,6 +389,15 @@
         <div class="step-desc">
           游戏运行必须依赖的环境。您可以选择下载“离线安装包”或“在线安装包”（任选其一即可）。
         </div>
+        
+        <!-- 新增：无需安装的提示 -->
+        <div class="alert-box">
+          <strong>⚠️ 安装提示：</strong>
+          如果安装时弹出以下提示，则代表您的系统已自带该环境，<strong>无需安装</strong>，直接进行第三步即可：<br>
+          1. “Microsoft .NET Framework 4 已是此操作系统的一部分。不需要安装.NET Framework 4 可再发行组件包。”<br>
+          2. “已在此计算机上安装相同或更高版本的.NET Framework 4。”
+        </div>
+
         <div class="btn-group-small">
           <a href="https://download.microsoft.com/download/9/5/a/95a9616b-7a37-4af6-bc36-d6ea96c8daae/dotNetFx40_Full_x86_x64.exe" class="btn btn-small">
             离线安装包
