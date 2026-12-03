@@ -1,3 +1,4 @@
+<!-- tools.html -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -37,7 +38,7 @@
     align-items: center;
     width: 100%;
     max-width: 500px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
     position: relative;
   }
 
@@ -73,6 +74,37 @@
   }
 
   .search-input:focus ~ .search-icon { fill: #38bdf8; }
+
+  /* 安全声明提示 */
+  .notice-card {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-left: 4px solid #38bdf8;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+    color: #475569;
+    line-height: 1.6;
+    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.05);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .notice-card .icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: -2px;
+  }
+
+  .notice-card strong {
+    color: #0284c7;
+    font-weight: 700;
+  }
 
   /* 工具列表 */
   .tool-list {
@@ -129,17 +161,48 @@
     line-height: 1.5;
   }
 
-  .tool-btn .main-text {
+  /* 标题和标签容器 */
+  .title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .main-text {
     font-size: 1.15rem;
     font-weight: 700;
     color: inherit;
   }
 
-  .tool-btn .sub-text {
+  /* 标签通用样式 */
+  .tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* 标签颜色分类 */
+  .tag-soft { background: #e0f2fe; color: #0284c7; }      /* 软件 - 浅蓝 */
+  .tag-web { background: #dcfce7; color: #16a34a; }       /* 在线工具 - 浅绿 */
+  .tag-open { background: #fef08a; color: #a16207; }      /* 开源 - 浅黄 */
+  .tag-resource { background: #f3e8ff; color: #9333ea; }  /* 资源 - 浅紫 */
+  .tag-tech { background: #ffedd5; color: #ea580c; }      /* 技术 - 浅橙 */
+  .tag-sys { background: #f1f5f9; color: #475569; }       /* 系统 - 浅灰 */
+  .tag-efficient { background: #ccfbf1; color: #0f766e; } /* 效率 - 浅青 */
+  .tag-dev { background: #e0e7ff; color: #4338ca; }       /* 开发 - 浅靛 */
+  .tag-vm { background: #fee2e2; color: #dc2626; }        /* 虚拟机 - 浅红 */
+
+  .sub-text {
     font-size: 0.85rem;
     font-weight: 500;
     color: #64748b;
     white-space: normal;
+    margin-top: 2px;
   }
 
   .tool-btn:hover .sub-text {
@@ -206,10 +269,11 @@
     .tool-list { max-width: 100%; gap: 18px; }
     .tool-btn { padding: 18px 22px; border-radius: 18px; }
     .tool-btn .emoji { font-size: 1.7rem; }
-    .tool-btn .main-text { font-size: 1.05rem; }
-    .tool-btn .sub-text { font-size: 0.8rem; }
+    .main-text { font-size: 1.05rem; }
+    .sub-text { font-size: 0.8rem; }
     .search-input { padding: 12px 16px 12px 42px; font-size: 0.95rem; }
     .search-icon { left: 14px; width: 18px; height: 18px; }
+    .notice-card { padding: 14px 16px; font-size: 0.85rem; }
   }
 </style>
 </head>
@@ -228,86 +292,147 @@
     <!-- 搜索框 -->
     <div class="search-area">
       <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      <input type="text" class="search-input" id="searchInput" placeholder="搜索工具名称...">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索工具名称或标签...">
+    </div>
+
+    <!-- 安全声明提示 -->
+    <div class="notice-card">
+      <span class="icon">🛡️</span>
+      <div>
+        <strong>安全提示：</strong>本专栏推荐的软件均为经过筛选的优质软件。所提供的下载链接均直接指向<strong>官方源</strong>或官方发布渠道，旨在为您提供安全、纯净的下载体验。请放心使用。
+      </div>
     </div>
 
     <!-- 工具列表 -->
     <div class="tool-list">
       <!-- Windows ISO 镜像 -->
-      <a href="https://www.wps.cn/" target="_blank" class="tool-btn" data-name="Windows 各版本ISO镜像">
+      <a href="https://www.wps.cn/" target="_blank" class="tool-btn" data-name="Windows 各版本ISO镜像" data-tags="资源 系统">
         <span class="emoji">💿</span>
         <span class="text">
-          <span class="main-text">Windows 各版本ISO镜像</span>
+          <span class="title-row">
+            <span class="main-text">Windows 各版本ISO镜像</span>
+            <span class="tag tag-resource">资源</span>
+            <span class="tag tag-sys">系统</span>
+          </span>
           <span class="sub-text">需打开并登录WPS云盘下载</span>
         </span>
       </a>
 
       <!-- Microsoft 激活脚本 |MAS -->
-      <a href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" target="_blank" class="tool-btn" data-name="Microsoft 激活脚本 |MAS">
+      <a href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" target="_blank" class="tool-btn" data-name="Microsoft 激活脚本 |MAS" data-tags="开源 脚本 系统">
         <span class="emoji">🔑</span>
         <span class="text">
-          <span class="main-text">Microsoft 激活脚本 |MAS</span>
+          <span class="title-row">
+            <span class="main-text">Microsoft 激活脚本 |MAS</span>
+            <span class="tag tag-open">开源</span>
+            <span class="tag tag-soft">脚本</span>
+            <span class="tag tag-sys">系统</span>
+          </span>
           <span class="sub-text">开源 Windows / Office 激活工具</span>
         </span>
       </a>
 
+      <!-- VMware Workstation -->
+      <a href="https://sweetwatermelons.github.io/vmware.html" target="_blank" class="tool-btn" data-name="VMware Workstation" data-tags="软件 技术 虚拟机">
+        <span class="emoji">🖥️</span>
+        <span class="text">
+          <span class="title-row">
+            <span class="main-text">VMware Workstation</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-tech">技术</span>
+            <span class="tag tag-vm">虚拟机</span>
+          </span>
+          <span class="sub-text">专业的桌面虚拟机软件</span>
+        </span>
+      </a>
+
       <!-- 在线Markdown编辑器 -->
-      <a href="https://sweetwatermelons.github.io/markdowneditor.html" target="_blank" class="tool-btn" data-name="在线Markdown编辑器">
+      <a href="https://sweetwatermelons.github.io/markdowneditor.html" target="_blank" class="tool-btn" data-name="在线Markdown编辑器" data-tags="在线工具 效率">
         <span class="emoji">📝</span>
         <span class="text">
-          <span class="main-text">在线Markdown编辑器</span>
+          <span class="title-row">
+            <span class="main-text">在线Markdown编辑器</span>
+            <span class="tag tag-web">在线工具</span>
+            <span class="tag tag-efficient">效率</span>
+          </span>
           <span class="sub-text">轻量、快速的网页端 Markdown 编辑工具</span>
         </span>
       </a>
 
       <!-- Dev-Sidecar -->
-      <a href="https://sweetwatermelons.github.io/dev-sidecar.html" target="_blank" class="tool-btn" data-name="Dev-Sidecar">
+      <a href="https://sweetwatermelons.github.io/dev-sidecar.html" target="_blank" class="tool-btn" data-name="Dev-Sidecar" data-tags="软件 开源 开发 效率">
         <span class="emoji">🚀</span>
         <span class="text">
-          <span class="main-text">Dev-Sidecar</span>
+          <span class="title-row">
+            <span class="main-text">Dev-Sidecar</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-open">开源</span>
+            <span class="tag tag-dev">开发</span>
+            <span class="tag tag-efficient">效率</span>
+          </span>
           <span class="sub-text">开发者边车，加速 GitHub 等网络访问</span>
         </span>
       </a>
 
       <!-- NeatDownloadManager -->
-      <a href="https://sweetwatermelons.github.io/neatdownloadmanager.html" target="_blank" class="tool-btn" data-name="NeatDownloadManager">
+      <a href="https://sweetwatermelons.github.io/neatdownloadmanager.html" target="_blank" class="tool-btn" data-name="NeatDownloadManager" data-tags="软件 效率 下载">
         <span class="emoji">⚡</span>
         <span class="text">
-          <span class="main-text">NeatDownloadManager</span>
+          <span class="title-row">
+            <span class="main-text">NeatDownloadManager</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-efficient">效率</span>
+            <span class="tag tag-soft">下载</span>
+          </span>
           <span class="sub-text">轻量级极速下载器 (NDM)</span>
         </span>
       </a>
 
       <!-- Everything -->
-      <a href="https://sweetwatermelons.github.io/everything.html" target="_blank" class="tool-btn" data-name="Everything">
+      <a href="https://sweetwatermelons.github.io/everything.html" target="_blank" class="tool-btn" data-name="Everything" data-tags="软件 效率 搜索">
         <span class="emoji">🔍</span>
         <span class="text">
-          <span class="main-text">Everything 搜索工具</span>
+          <span class="title-row">
+            <span class="main-text">Everything 搜索工具</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-efficient">效率</span>
+            <span class="tag tag-soft">搜索</span>
+          </span>
           <span class="sub-text">极速本地文件搜索神器</span>
         </span>
       </a>
 
       <!-- Geek Uninstaller -->
-      <a href="https://sweetwatermelons.github.io/geek.html" target="_blank" class="tool-btn" data-name="Geek Uninstaller">
+      <a href="https://sweetwatermelons.github.io/geek.html" target="_blank" class="tool-btn" data-name="Geek Uninstaller" data-tags="软件 清理 系统">
         <span class="emoji">🧹</span>
         <span class="text">
-          <span class="main-text">Geek Uninstaller</span>
+          <span class="title-row">
+            <span class="main-text">Geek Uninstaller</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-sys">系统</span>
+            <span class="tag tag-soft">清理</span>
+          </span>
           <span class="sub-text">极简强制卸载工具，深度清理残留</span>
         </span>
       </a>
 
       <!-- Wise Disk Cleaner -->
-      <a href="https://sweetwatermelons.github.io/wisediskcleaner.html" target="_blank" class="tool-btn" data-name="Wise Disk Cleaner">
+      <a href="https://sweetwatermelons.github.io/wisediskcleaner.html" target="_blank" class="tool-btn" data-name="Wise Disk Cleaner" data-tags="软件 清理 系统">
         <span class="emoji">✨</span>
         <span class="text">
-          <span class="main-text">Wise Disk Cleaner</span>
+          <span class="title-row">
+            <span class="main-text">Wise Disk Cleaner</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-sys">系统</span>
+            <span class="tag tag-soft">清理</span>
+          </span>
           <span class="sub-text">轻巧好用的磁盘清理工具</span>
         </span>
       </a>
     </div>
 
     <!-- 无搜索结果提示 -->
-    <div class="no-result" id="noResult">😢 没有找到匹配的工具，试试其他关键词吧~</div>
+    <div class="no-result" id="noResult">😢 没有找到匹配的工具，试试其他关键词或标签吧~</div>
 
     <!-- 返回首页 -->
     <a href="https://sweetwatermelons.github.io/" class="back-link">
@@ -329,8 +454,18 @@
         let totalVisible = 0;
 
         toolButtons.forEach(btn => {
-          const name = (btn.getAttribute('data-name') || btn.textContent).toLowerCase();
-          if (keyword === '' || name.includes(keyword)) {
+          // 获取工具名称
+          const name = (btn.getAttribute('data-name') || '').toLowerCase();
+          
+          // 获取按钮内所有可见标签的文字内容拼接
+          const tagsNodes = btn.querySelectorAll('.tag');
+          let tagsText = '';
+          tagsNodes.forEach(tag => {
+            tagsText += tag.textContent.toLowerCase() + ' ';
+          });
+
+          // 匹配名称或标签
+          if (keyword === '' || name.includes(keyword) || tagsText.includes(keyword)) {
             btn.style.display = '';
             totalVisible++;
           } else {
