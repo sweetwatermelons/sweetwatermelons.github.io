@@ -38,7 +38,7 @@
     align-items: center;
     width: 100%;
     max-width: 500px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
     position: relative;
   }
 
@@ -74,6 +74,51 @@
   }
 
   .search-input:focus ~ .search-icon { fill: #38bdf8; }
+
+  /* 统一声明卡片 */
+  .notice-card {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 35px;
+    box-shadow: 0 8px 25px rgba(3, 105, 161, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .notice-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.95rem;
+    color: #334155;
+    line-height: 1.7;
+  }
+
+  .notice-item .icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: -2px;
+  }
+
+  .notice-item strong {
+    color: #0284c7;
+    font-weight: 700;
+  }
+
+  /* 承诺部分特殊高亮 */
+  .notice-item.promise {
+    padding-top: 16px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .notice-item.promise strong {
+    color: #16a34a; /* 绿色更显安全和承诺 */
+  }
 
   /* 分类区块 */
   .category {
@@ -229,6 +274,8 @@
     .category-title { font-size: 1.15rem; }
     .search-input { padding: 12px 16px 12px 42px; font-size: 0.95rem; }
     .search-icon { left: 14px; width: 18px; height: 18px; }
+    .notice-card { padding: 16px 18px; gap: 12px; }
+    .notice-item { font-size: 0.85rem; }
   }
 </style>
 </head>
@@ -248,6 +295,24 @@
     <div class="search-area">
       <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
       <input type="text" class="search-input" id="searchInput" placeholder="搜索游戏名称...">
+    </div>
+
+    <!-- 统一声明卡片 -->
+    <div class="notice-card">
+      <!-- 第一条：温馨提示 -->
+      <div class="notice-item">
+        <span class="icon">📢</span>
+        <div>
+          <strong>二次打包说明：</strong>本专区部分游戏并非由官方直接发布，而是由本站制作者（sweet🍉）在官方原版基础上二次打包整合后制作的安装程序。所有内容仅供个人学习交流，建议支持正版。
+        </div>
+      </div>
+      <!-- 第二条：制作者承诺 -->
+      <div class="notice-item promise">
+        <span class="icon">🛡️</span>
+        <div>
+          <strong>制作者承诺：</strong>本人郑重承诺，后续在制作及打包任何游戏或软件安装包时，绝不会往程序内添加任何恶意代码、后门、流氓推广或弹窗广告。所有打包仅为了整合运行环境方便大家使用，请大家放心下载。
+        </div>
+      </div>
     </div>
 
     <!-- 分类：塔防策略 -->
