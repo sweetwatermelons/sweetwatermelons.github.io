@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Terraria · 泰拉瑞亚 · sweet🍉的小站</title>
+<title>Terraria · 泰拉瑞亚</title>
 <style>
   /* 引入像素字体以增强游戏感 */
   @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
@@ -16,7 +16,7 @@
     min-height: 100vh;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    padding: 20px; overflow-x: hidden;
+    padding: 40px 20px; overflow-x: hidden;
     position: relative;
   }
 
@@ -78,80 +78,176 @@
     border: 4px solid #475569;
     border-radius: 8px;
     padding: 24px 30px;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
     width: 100%;
     box-shadow: 
       inset 0 0 0 2px #0f172a,
       0 10px 25px rgba(0,0,0,0.5);
     position: relative;
+    text-align: center;
   }
-
-  /* 卡片四个角的装饰 */
-  .intro-card::before, .intro-card::after {
-    content: '';
-    position: absolute;
-    width: 12px; height: 12px;
-    background: #94a3b8;
-    border: 2px solid #0f172a;
-  }
-  .intro-card::before { top: -6px; left: -6px; }
-  .intro-card::after { bottom: -6px; right: -6px; }
 
   .intro-card p {
     font-size: 1rem;
     line-height: 1.8;
     color: #cbd5e1;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .intro-card p:last-child { margin-bottom: 0; }
   .intro-card .highlight { color: #6ee7b7; font-weight: bold; }
 
-  /* 原版风格按钮 */
-  .download-btn {
+  /* 步骤容器 */
+  .step-container {
+    width: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    padding: 20px 40px;
-    background: #10b981; /* 泰拉瑞亚绿 */
-    border: 3px solid #047857;
-    border-radius: 6px;
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: #ffffff;
-    text-decoration: none;
-    text-shadow: 2px 2px 0 #064e3b;
-    box-shadow: 
-      inset -3px -3px 0 rgba(0,0,0,0.3),
-      inset 3px 3px 0 rgba(255,255,255,0.3),
-      0 8px 0 #047857,
-      0 12px 15px rgba(0,0,0,0.5);
-    transition: all 0.1s;
-    cursor: pointer;
+    flex-direction: column;
+    gap: 24px;
     margin-bottom: 40px;
   }
 
-  .download-btn:hover {
+  /* 单个步骤卡片 */
+  .step-card {
+    background: rgba(30, 41, 59, 0.9);
+    border-left: 6px solid #10b981;
+    border-radius: 8px;
+    padding: 20px 24px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #f8fafc;
+  }
+
+  .step-number {
+    background: #10b981;
+    color: #064e3b;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1rem;
+  }
+
+  .step-desc {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  /* 按钮通用样式 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 24px;
+    background: #10b981;
+    border: 2px solid #047857;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #ffffff;
+    text-decoration: none;
+    text-shadow: 1px 1px 0 #064e3b;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.3),
+      0 4px 0 #047857;
+    transition: all 0.1s;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn:hover {
     background: #34d399;
     transform: translateY(2px);
     box-shadow: 
-      inset -3px -3px 0 rgba(0,0,0,0.3),
-      inset 3px 3px 0 rgba(255,255,255,0.4),
-      0 6px 0 #047857,
-      0 10px 15px rgba(0,0,0,0.5);
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.4),
+      0 2px 0 #047857;
   }
 
-  .download-btn:active {
-    transform: translateY(8px);
+  .btn:active {
+    transform: translateY(4px);
     box-shadow: 
-      inset -3px -3px 0 rgba(0,0,0,0.3),
-      inset 3px 3px 0 rgba(255,255,255,0.2),
-      0 0px 0 #047857,
-      0 2px 5px rgba(0,0,0,0.5);
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.2),
+      0 0px 0 #047857;
   }
 
-  .download-btn .icon {
-    font-size: 1.5rem;
+  /* 小按钮组（用于 .NET Framework） */
+  .btn-group-small {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .btn-small {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    background: #475569;
+    border-color: #334155;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.2),
+      0 3px 0 #334155;
+  }
+
+  .btn-small:hover {
+    background: #64748b;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.3),
+      0 1px 0 #334155;
+  }
+
+  .btn-small:active {
+    transform: translateY(3px);
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.3),
+      inset 2px 2px 0 rgba(255,255,255,0.2),
+      0 0px 0 #334155;
+  }
+
+  /* 主下载按钮 - 游戏本体 */
+  .btn-main-game {
+    background: #eab308; /* 亮金色 */
+    border-color: #a16207;
+    color: #422006;
+    text-shadow: none;
+    font-size: 1.3rem;
+    padding: 18px 24px;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.2),
+      inset 2px 2px 0 rgba(255,255,255,0.5),
+      0 5px 0 #a16207;
+  }
+
+  .btn-main-game:hover {
+    background: #facc15;
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.2),
+      inset 2px 2px 0 rgba(255,255,255,0.6),
+      0 3px 0 #a16207;
+  }
+
+  .btn-main-game:active {
+    transform: translateY(5px);
+    box-shadow: 
+      inset -2px -2px 0 rgba(0,0,0,0.2),
+      inset 2px 2px 0 rgba(255,255,255,0.4),
+      0 0px 0 #a16207;
   }
 
   /* 返回按钮 - 石头材质 */
@@ -165,13 +261,12 @@
     text-decoration: none;
     padding: 12px 28px;
     background: #64748b;
-    border: 3px solid #334155;
+    border: 2px solid #334155;
     border-radius: 6px;
     box-shadow: 
       inset -2px -2px 0 rgba(0,0,0,0.3),
       inset 2px 2px 0 rgba(255,255,255,0.2),
-      0 6px 0 #334155,
-      0 8px 10px rgba(0,0,0,0.4);
+      0 4px 0 #334155;
     transition: all 0.1s;
   }
 
@@ -181,17 +276,15 @@
     box-shadow: 
       inset -2px -2px 0 rgba(0,0,0,0.3),
       inset 2px 2px 0 rgba(255,255,255,0.3),
-      0 4px 0 #334155,
-      0 6px 10px rgba(0,0,0,0.4);
+      0 2px 0 #334155;
   }
 
   .back-link:active {
-    transform: translateY(6px);
+    transform: translateY(4px);
     box-shadow: 
       inset -2px -2px 0 rgba(0,0,0,0.3),
       inset 2px 2px 0 rgba(255,255,255,0.2),
-      0 0px 0 #334155,
-      0 2px 5px rgba(0,0,0,0.4);
+      0 0px 0 #334155;
   }
 
   .footer-text {
@@ -203,7 +296,7 @@
 
   /* 地面装饰 */
   .ground {
-    position: absolute;
+    position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
@@ -215,41 +308,18 @@
     background-size: 20px 20px;
     border-top: 4px solid #047857;
     z-index: 1;
-  }
-
-  /* 像素树装饰 */
-  .tree {
-    position: absolute;
-    bottom: 40px;
-    left: 10%;
-    width: 40px;
-    height: 120px;
-    z-index: 1;
-    opacity: 0.6;
-  }
-  .tree::before {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 14px;
-    width: 12px; height: 60px;
-    background: #451a03;
-  }
-  .tree::after {
-    content: '';
-    position: absolute;
-    bottom: 40px; left: 0;
-    width: 40px; height: 50px;
-    background: #065f46;
-    border-radius: 50%;
+    pointer-events: none;
   }
 
   /* 手机端适配 */
-  @media (max-width: 860px) {
+  @media (max-width: 600px) {
     .title { font-size: 3.5rem; }
     .subtitle { font-size: 0.9rem; }
-    .intro-card { padding: 20px 20px; }
-    .download-btn { padding: 16px 24px; font-size: 1.15rem; }
-    .tree { display: none; }
+    .intro-card { padding: 16px 20px; }
+    .step-card { padding: 16px; }
+    .btn-group-small { flex-direction: column; }
+    .btn { font-size: 1rem; padding: 12px 16px; }
+    .btn-main-game { font-size: 1.15rem; }
   }
 </style>
 </head>
@@ -257,7 +327,6 @@
 
   <!-- 底部装饰 -->
   <div class="ground"></div>
-  <div class="tree"></div>
 
   <div class="container">
     <div class="logo-area">
@@ -267,20 +336,64 @@
 
     <div class="intro-card">
       <p>
-        <span class="highlight">《泰拉瑞亚》</span>是一款高自由度的沙盒生存游戏。拿起你的镐子，在随机生成的广阔世界中挖掘地下宝藏、建造宏伟基地、挑战强大的Boss吧！
+        <span class="highlight">《泰拉瑞亚》</span>是一款高自由度的沙盒生存游戏。
       </p>
       <p>
-        无论是独自探险，还是与好友联机，这片充满未知与奇迹的土地都在等你来探索。
-      </p>
-      <p>
-        💾 点击下方按钮下载安装包，即刻开始冒险。
+        由于游戏运行需要依赖微软的运行库，请按照以下 <strong>1 → 2 → 3</strong> 的步骤依次完成安装，以免报错。
       </p>
     </div>
 
-    <!-- 下载按钮 -->
-    <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/Terraria/Terraria.exe" class="download-btn">
-      <span class="icon">⬇️</span> 下载游戏安装包
-    </a>
+    <!-- 安装步骤区 -->
+    <div class="step-container">
+      
+      <!-- 第一步 -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-number">1</span>
+          安装 Microsoft XNA Framework
+        </div>
+        <div class="step-desc">
+          这是运行泰拉瑞亚必需的底层图形框架。如果您的电脑已经安装过，可以跳过此步。
+        </div>
+        <a href="https://download.microsoft.com/download/a/c/2/ac2c903b-e6e8-42c2-9fd7-bebac362a930/xnafx40_redist.msi" class="btn">
+          ⬇️ 下载 XNA Framework
+        </a>
+      </div>
+
+      <!-- 第二步 -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-number">2</span>
+          安装 Microsoft .NET Framework
+        </div>
+        <div class="step-desc">
+          游戏运行必须依赖的环境。您可以选择下载“离线安装包”或“在线安装包”（任选其一即可）。
+        </div>
+        <div class="btn-group-small">
+          <a href="https://download.microsoft.com/download/9/5/a/95a9616b-7a37-4af6-bc36-d6ea96c8daae/dotNetFx40_Full_x86_x64.exe" class="btn btn-small">
+            离线安装包
+          </a>
+          <a href="https://download.microsoft.com/download/1/b/e/1be39e79-7e39-46a3-96ff-047f95396215/dotNetFx40_Full_setup.exe" class="btn btn-small">
+            在线安装包
+          </a>
+        </div>
+      </div>
+
+      <!-- 第三步 -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-number">3</span>
+          下载泰拉瑞亚游戏本体
+        </div>
+        <div class="step-desc">
+          完成以上两步环境安装后，即可下载游戏安装包，开始你的冒险！
+        </div>
+        <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/Terraria/Terraria.exe" class="btn btn-main-game">
+          🎮 下载游戏安装包
+        </a>
+      </div>
+
+    </div>
 
     <!-- 返回按钮 -->
     <a href="https://sweetwatermelons.github.io/games.html" class="back-link">
