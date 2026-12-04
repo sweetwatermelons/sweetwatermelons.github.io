@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Everything 搜索工具 · sweet🍉的小站</title>
+<title>Everything · sweet🍉的小站</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
 
@@ -26,10 +26,9 @@
 
   /* 图标 */
   .app-icon {
-    font-size: 5rem;
-    margin-bottom: 15px;
-    animation: bounce 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.4));
+    width: 80px;   /* 限制宽度 */
+    height: 80px;  /* 限制高度 */
+    object-fit: contain; /* 保证图片不变形 */
   }
 
   @keyframes bounce {
@@ -165,7 +164,7 @@
 <body>
 
   <div class="container">
-    <div class="app-icon">🔍</div>
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a40d882de.ico" class="app-icon" alt="IconGroup101.ico">
 
     <div class="title-wrap">
       <h1 class="title">Everything</h1>
