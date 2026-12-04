@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VMware Workstation · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background-color: #000000;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 40px 20px; overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 760px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* 顶部图标 */
+  .app-icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 35px; text-align: center; }
+  .title {
+    font-size: 3rem; font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 30px rgba(56, 189, 248, 0.6);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    color: #38bdf8;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #0ea5e9 50%, transparent 100%);
+    border-radius: 2px; margin-top: 20px;
+    box-shadow: 0 0 25px #0ea5e9;
+  }
+
+  /* 内容卡片 */
+  .content-card {
+    background: #0f172a;
+    border: 2px solid #1e293b;
+    border-radius: 20px;
+    padding: 35px;
+    width: 100%;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+    margin-bottom: 30px;
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 6px;
+    height: 20px;
+    background: #38bdf8;
+    border-radius: 3px;
+    box-shadow: 0 0 10px #38bdf8;
+  }
+
+  .content-card p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+  }
+  .content-card p:last-child { margin-bottom: 0; }
+  
+  .content-card .highlight {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+
+  /* 超详细说明书样式 */
+  .guide-section {
+    margin-top: 30px;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 24px 28px;
+    border-left: 4px solid #38bdf8;
+  }
+
+  .guide-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guide-step {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #334155;
+  }
+  .guide-step:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .step-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .step-num {
+    background: #38bdf8;
+    color: #0f172a;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .guide-step ul {
+    list-style: none;
+    padding-left: 8px;
+  }
+  .guide-step li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    line-height: 1.7;
+  }
+  .guide-step li::before {
+    content: '▹';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #38bdf8;
+    font-weight: bold;
+  }
+
+  .guide-step strong {
+    color: #ffffff;
+  }
+
+  /* ISO 镜像按钮 */
+  .iso-btn {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 16px 20px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin-bottom: 16px;
+  }
+
+  .iso-btn:hover {
+    border-color: #38bdf8;
+    background: #1e293b;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .iso-btn .iso-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-left: 10px;
+  }
+
+  .iso-btn .iso-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .iso-btn .iso-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+
+  .iso-btn .iso-sub {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  /* 下载按钮区 */
+  .download-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 30px;
+  }
+
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    background: linear-gradient(90deg, #0369a1 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 0 #082f49, 0 12px 25px rgba(14, 165, 233, 0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #082f49, 0 18px 30px rgba(14, 165, 233, 0.6);
+    background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+  }
+  .btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #082f49, 0 5px 15px rgba(14, 165, 233, 0.4);
+  }
+  
+  .btn-primary .btn-text-area {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-primary .lang-text {
+    font-size: 0.95rem;
+    color: #bae6fd;
+    font-weight: 600;
+  }
+
+  .btn-primary .badge {
+    background: #ffffff;
+    color: #0369a1;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 14px;
+    border: 2px solid #334155;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-secondary:hover {
+    background: #334155;
+    border-color: #475569;
+    transform: translateY(-2px);
+  }
+  .btn-secondary:active {
+    transform: translateY(0);
+  }
+  .btn-secondary .old-ver-text {
+    font-size: 0.9rem; 
+    color: #94a3b8;
+  }
+
+  /* 提示问号 */
+  .tooltip-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+  }
+  
+  .tooltip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 900;
+    font-family: Arial, sans-serif;
+    transition: transform 0.2s;
+  }
+
+  .tooltip-container:hover .tooltip-icon {
+    transform: scale(1.15);
+  }
+
+  .tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    width: 280px;
+    background-color: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: absolute;
+    z-index: 10;
+    bottom: 140%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    border: 1px solid #334155;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: normal;
+    pointer-events: none;
+  }
+
+  .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: #1e293b transparent transparent transparent;
+  }
+
+  .tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #1e293b;
+    border: 2px solid #334155;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+  }
+  .back-link:hover {
+    background: #334155;
+    border-color: #475569;
+    transform: translateY(-2px);
+  }
+  .back-link svg { width: 18px; height: 18px; fill: currentColor; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.95rem; }
+    .content-card { padding: 24px 20px; }
+    .btn-primary { padding: 16px 20px; font-size: 1.1rem; flex-direction: column; gap: 12px; align-items: flex-start; }
+    .btn-secondary { padding: 16px 20px; font-size: 1rem; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .app-icon { width: 60px; height: 60px; }
+    
+    .iso-btn { padding: 12px 16px; gap: 12px; }
+    .iso-btn .iso-icon { width: 28px; height: 28px; margin-left: 0; }
+    .iso-btn .iso-title { font-size: 1.05rem; }
+    .iso-btn .iso-sub { font-size: 0.85rem; }
+    
+    .guide-section { padding: 20px 18px; }
+
+    .tooltip-text {
+      width: 220px;
+      left: 0;
+      transform: translateX(-20%) translateY(10px);
+    }
+    .tooltip-container:hover .tooltip-text {
+      transform: translateX(-20%) translateY(0);
+    }
+    .tooltip-text::after {
+      left: 25%;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 顶部图标 -->
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b129c13b7fc5.ico" alt="VMware" class="app-icon">
+
+    <div class="title-wrap">
+      <h1 class="title">VMware Workstation</h1>
+      <div class="subtitle">— 专业的桌面虚拟机软件 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="content-card">
+      <!-- 详细介绍 -->
+      <div class="section-title">软件介绍</div>
+      <p>
+        <span class="highlight">VMware Workstation</span> 是一款全球知名的桌面级虚拟机软件。它允许你在一台物理计算机上同时运行多个独立的操作系统（如 Windows、Linux、macOS 等），而无需重启电脑。
+      </p>
+      <p>
+        它非常适合开发者测试跨平台软件、IT 人员搭建测试环境、或是普通用户想要体验不同系统却又不想破坏现有电脑数据的需求。得益于其强大的虚拟化技术，虚拟系统内的任何崩溃或病毒感染都不会影响你真实的物理机。
+      </p>
+
+      <!-- 超详细说明书 -->
+      <div class="guide-section">
+        <div class="guide-title">📖 使用说明书</div>
+        
+        <div class="guide-step">
+          <div class="step-heading"><span class="step-num">1</span> 安装软件与准备镜像</div>
+          <ul>
+            <li>点击页面下方的下载按钮，将安装包下载到本地。</li>
+            <li>双击运行安装包，一路点击“下一步”完成安装。<strong>安装完成后建议重启一次电脑。</strong></li>
+            <li>在下方下载你需要的系统镜像文件（<strong>.iso</strong> 格式），这就是虚拟机的“系统光盘”。</li>
+          </ul>
+        </div>
+
+        <!-- Windows 镜像 -->
+        <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" class="iso-btn">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b129da9eba1a.png" alt="Windows ISO" class="iso-icon">
+          <div class="iso-text">
+            <span class="iso-title">Windows ISO镜像</span>
+            <span class="iso-sub">需打开并登录WPS云盘下载</span>
+          </div>
+        </a>
+
+        <!-- Linux 镜像 -->
+        <a href="https://www.kdocs.cn/join/gkcvz3s" target="_blank" class="iso-btn">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b129e2284e74.png" alt="Linux ISO" class="iso-icon">
+          <div class="iso-text">
+            <span class="iso-title">Linux ISO镜像</span>
+            <span class="iso-sub">需打开并登录WPS云盘下载</span>
+          </div>
+        </a>
+
+        <div class="guide-step" style="margin-top: 24px;">
+          <div class="step-heading"><span class="step-num">2</span> 创建新的虚拟机</div>
+          <ul>
+            <li>打开 VMware 软件，点击主页的<strong>“创建新的虚拟机”</strong>。</li>
+            <li>在弹出的向导中，选择<strong>“典型（推荐）”</strong>，点击下一步。</li>
+            <li>选择<strong>“安装程序光盘映像文件(iso)”</strong>，点击“浏览”，找到你刚才下载的 `.iso` 镜像文件。</li>
+            <li>填写你的“全名”、“用户名”和“密码”（仅针对 Windows 系统，Linux 稍后设置）。</li>
+            <li>为虚拟机命名，并选择它要安装在你电脑的哪个硬盘文件夹里（建议选剩余空间大于 50GB 的盘）。</li>
+            <li>设置<strong>“最大磁盘大小”</strong>，通常默认 60GB 即可，选择“将虚拟磁盘存储为单个文件”。</li>
+            <li>点击<strong>“自定义硬件”</strong>，根据你电脑的配置分配内存（建议给 4GB 以上）和 CPU 核心数，然后点击“完成”。</li>
+          </ul>
+        </div>
+
+        <div class="guide-step">
+          <div class="step-heading"><span class="step-num">3</span> 启动与系统安装</div>
+          <ul>
+            <li>点击绿三角<strong>“开启此虚拟机”</strong>，VMware 会自动从镜像文件引导开机。</li>
+            <li>接下来的流程和你重装实体电脑系统完全一样，跟着屏幕上的提示（如选择语言、分区、下一步等）操作即可。</li>
+            <li>提示：如果在开机时弹出“按任意键从 CD 或 DVD 启动”，请迅速在键盘上按一下空格或回车键。</li>
+          </ul>
+        </div>
+
+        <div class="guide-step">
+          <div class="step-heading"><span class="step-num">4</span> 网络配置与主机交互</div>
+          <ul>
+            <li>安装完成后，你可以自由上网。默认的 <strong>NAT 模式</strong> 下，虚拟机可以直接共享你电脑的 Wi-Fi 或宽带网络。</li>
+            <li>要实现真实电脑与虚拟机之间<strong>复制粘贴文字、拖拽文件</strong>，请在虚拟机顶部菜单栏点击“虚拟机” -> “安装 VMware Tools”。</li>
+            <li>在虚拟机系统内打开我的电脑，双击光驱运行 VMware Tools 安装程序，安装并重启后，就可以无缝复制粘贴啦！</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- 下载区域 -->
+      <div class="download-section">
+        <!-- 按钮 1：推荐版本 + 语言包提示 -->
+        <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/sweetwatermelons.github.io/releases/download/vmware/VMware.Workstation.Pro.26h1.zip" class="btn-primary">
+          <div class="btn-text-area">
+            <span>下载 VMware Workstation 26H1</span>
+            <span class="lang-text">（附语言包）</span>
+            <!-- 问号提示 -->
+            <div class="tooltip-container">
+              <span class="tooltip-icon">?</span>
+              <div class="tooltip-text">
+                官方未提供中文软件页面，语言包可以帮助你将界面变为简体中文，本压缩包内附带使用教程。
+              </div>
+            </div>
+          </div>
+          <span class="badge">🏷️ 推荐</span>
+        </a>
+
+        <!-- 按钮 2：旧版本 -->
+        <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/sweetwatermelons.github.io/releases/download/vmware/VMware-workstation-full-17.6.4-24832109.exe" class="btn-secondary">
+          <span>下载 VMware Workstation 17</span>
+          <span class="old-ver-text">旧版本</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回小工具
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · VMware Workstation</div>
+  </div>
+
+</body>
+</html>
