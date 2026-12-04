@@ -26,10 +26,9 @@
 
   /* 图标 */
   .app-icon {
-    font-size: 5rem;
-    margin-bottom: 15px;
-    animation: bounce 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.3));
+    width: 80px;   /* 限制宽度 */
+    height: 80px;  /* 限制高度 */
+    object-fit: contain; /* 保证图片不变形 */
   }
 
   @keyframes bounce {
@@ -179,7 +178,7 @@
 <body>
 
   <div class="container">
-    <div class="app-icon">🧹</div>
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a44a5ef69.ico" class="app-icon" alt="IconGroup140.ico">
 
     <div class="title-wrap">
       <h1 class="title">Geek Uninstaller</h1>
