@@ -144,13 +144,21 @@
     box-shadow: 0 14px 32px rgba(56, 189, 248, 0.35);
   }
 
-  .tool-btn .emoji {
+  /* 图标样式 */
+  .tool-btn .emoji, 
+  .tool-btn .icon-img {
     font-size: 2rem;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
     transition: transform 0.3s;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .tool-btn:hover .emoji {
+  .tool-btn:hover .icon-img {
     transform: scale(1.15) rotate(6deg);
   }
 
@@ -159,6 +167,7 @@
     flex-direction: column;
     gap: 4px;
     line-height: 1.5;
+    width: 100%;
   }
 
   /* 标题和标签容器 */
@@ -187,15 +196,15 @@
   }
 
   /* 标签颜色分类 */
-  .tag-soft { background: #e0f2fe; color: #0284c7; }      /* 软件 - 浅蓝 */
-  .tag-web { background: #dcfce7; color: #16a34a; }       /* 在线工具 - 浅绿 */
-  .tag-open { background: #fef08a; color: #a16207; }      /* 开源 - 浅黄 */
-  .tag-resource { background: #f3e8ff; color: #9333ea; }  /* 资源 - 浅紫 */
-  .tag-tech { background: #ffedd5; color: #ea580c; }      /* 技术 - 浅橙 */
-  .tag-sys { background: #f1f5f9; color: #475569; }       /* 系统 - 浅灰 */
-  .tag-efficient { background: #ccfbf1; color: #0f766e; } /* 效率 - 浅青 */
-  .tag-dev { background: #e0e7ff; color: #4338ca; }       /* 开发 - 浅靛 */
-  .tag-vm { background: #fee2e2; color: #dc2626; }        /* 虚拟机 - 浅红 */
+  .tag-soft { background: #e0f2fe; color: #0284c7; }
+  .tag-web { background: #dcfce7; color: #16a34a; }
+  .tag-open { background: #fef08a; color: #a16207; }
+  .tag-resource { background: #f3e8ff; color: #9333ea; }
+  .tag-tech { background: #ffedd5; color: #ea580c; }
+  .tag-sys { background: #f1f5f9; color: #475569; }
+  .tag-efficient { background: #ccfbf1; color: #0f766e; }
+  .tag-dev { background: #e0e7ff; color: #4338ca; }
+  .tag-vm { background: #fee2e2; color: #dc2626; }
 
   .sub-text {
     font-size: 0.85rem;
@@ -207,6 +216,34 @@
 
   .tool-btn:hover .sub-text {
     color: #0284c7;
+  }
+
+  /* 谷歌浏览器专用的小按钮组 */
+  .chrome-mini-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .chrome-mini-btns a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0284c7;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .chrome-mini-btns a:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #0369a1;
   }
 
   /* 无搜索结果提示 */
@@ -248,16 +285,8 @@
     transform: translateY(-2px);
   }
 
-  .back-link svg {
-    width: 18px;
-    height: 18px;
-    fill: #38bdf8;
-    transition: fill 0.3s;
-  }
-
-  .back-link:hover svg {
-    fill: #ffffff;
-  }
+  .back-link svg { width: 18px; height: 18px; fill: #38bdf8; transition: fill 0.3s; }
+  .back-link:hover svg { fill: #ffffff; }
 
   .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
 
@@ -268,7 +297,7 @@
     .title .zh { font-size: 2rem; }
     .tool-list { max-width: 100%; gap: 18px; }
     .tool-btn { padding: 18px 22px; border-radius: 18px; }
-    .tool-btn .emoji { font-size: 1.7rem; }
+    .tool-btn .emoji, .tool-btn .icon-img { width: 32px; height: 32px; }
     .main-text { font-size: 1.05rem; }
     .sub-text { font-size: 0.8rem; }
     .search-input { padding: 12px 16px 12px 42px; font-size: 0.95rem; }
@@ -306,11 +335,11 @@
     <!-- 工具列表 -->
     <div class="tool-list">
       <!-- Windows ISO 镜像 -->
-      <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" class="tool-btn" data-name="Windows 各版本ISO镜像" data-tags="资源 系统">
-        <span class="emoji">💿</span>
+      <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" class="tool-btn" data-name="Windows ISO镜像" data-tags="资源 系统">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129da9eba1a.png" alt="Windows" class="icon-img">
         <span class="text">
           <span class="title-row">
-            <span class="main-text">Windows 各版本ISO镜像</span>
+            <span class="main-text">Windows ISO镜像</span>
             <span class="tag tag-resource">资源</span>
             <span class="tag tag-sys">系统</span>
           </span>
@@ -318,23 +347,22 @@
         </span>
       </a>
 
-      <!-- Microsoft 激活脚本 |MAS -->
-      <a href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" target="_blank" class="tool-btn" data-name="Microsoft 激活脚本 |MAS" data-tags="开源 脚本 系统">
-        <span class="emoji">🔑</span>
+      <!-- Linux ISO 镜像 -->
+      <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" class="tool-btn" data-name="Linux ISO镜像" data-tags="资源 系统 Linux">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129e2284e74.png" alt="Linux" class="icon-img">
         <span class="text">
           <span class="title-row">
-            <span class="main-text">Microsoft 激活脚本 |MAS</span>
-            <span class="tag tag-open">开源</span>
-            <span class="tag tag-soft">脚本</span>
+            <span class="main-text">Linux ISO镜像</span>
+            <span class="tag tag-resource">资源</span>
             <span class="tag tag-sys">系统</span>
           </span>
-          <span class="sub-text">开源 Windows / Office 激活工具</span>
+          <span class="sub-text">需打开并登录WPS云盘下载</span>
         </span>
       </a>
 
       <!-- VMware Workstation -->
       <a href="https://sweetwatermelons.github.io/vmware.html" target="_blank" class="tool-btn" data-name="VMware Workstation" data-tags="软件 技术 虚拟机">
-        <span class="emoji">🖥️</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129c13b7fc5.ico" alt="VMware" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">VMware Workstation</span>
@@ -346,22 +374,23 @@
         </span>
       </a>
 
-      <!-- 在线Markdown编辑器 -->
-      <a href="https://sweetwatermelons.github.io/markdowneditor.html" target="_blank" class="tool-btn" data-name="在线Markdown编辑器" data-tags="在线工具 效率">
-        <span class="emoji">📝</span>
+      <!-- Microsoft 激活脚本 |MAS -->
+      <a href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" target="_blank" class="tool-btn" data-name="Microsoft 激活脚本 |MAS" data-tags="开源 脚本 系统">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a07a34c2d.png" alt="MAS" class="icon-img">
         <span class="text">
           <span class="title-row">
-            <span class="main-text">在线Markdown编辑器</span>
-            <span class="tag tag-web">在线工具</span>
-            <span class="tag tag-efficient">效率</span>
+            <span class="main-text">Microsoft 激活脚本 |MAS</span>
+            <span class="tag tag-open">开源</span>
+            <span class="tag tag-soft">脚本</span>
+            <span class="tag tag-sys">系统</span>
           </span>
-          <span class="sub-text">轻量、快速的网页端 Markdown 编辑工具</span>
+          <span class="sub-text">开源 Windows / Office 激活工具</span>
         </span>
       </a>
 
       <!-- Dev-Sidecar -->
       <a href="https://sweetwatermelons.github.io/dev-sidecar.html" target="_blank" class="tool-btn" data-name="Dev-Sidecar" data-tags="软件 开源 开发 效率">
-        <span class="emoji">🚀</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a0da18b76.ico" alt="Dev-Sidecar" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">Dev-Sidecar</span>
@@ -374,9 +403,23 @@
         </span>
       </a>
 
+      <!-- Visual Studio Code -->
+      <a href="https://sweetwatermelons.github.io/vscode.html" target="_blank" class="tool-btn" data-name="Visual Studio Code" data-tags="软件 开发 代码">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a699ba1a6.ico" alt="VS Code" class="icon-img">
+        <span class="text">
+          <span class="title-row">
+            <span class="main-text">Visual Studio Code</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-dev">开发</span>
+            <span class="tag tag-efficient">效率</span>
+          </span>
+          <span class="sub-text">微软出品的轻量级跨平台代码编辑器</span>
+        </span>
+      </a>
+
       <!-- NeatDownloadManager -->
       <a href="https://sweetwatermelons.github.io/neatdownloadmanager.html" target="_blank" class="tool-btn" data-name="NeatDownloadManager" data-tags="软件 效率 下载">
-        <span class="emoji">⚡</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a3c95fa37.ico" alt="NDM" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">NeatDownloadManager</span>
@@ -390,7 +433,7 @@
 
       <!-- Everything -->
       <a href="https://sweetwatermelons.github.io/everything.html" target="_blank" class="tool-btn" data-name="Everything" data-tags="软件 效率 搜索">
-        <span class="emoji">🔍</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a40d882de.ico" alt="Everything" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">Everything 搜索工具</span>
@@ -404,7 +447,7 @@
 
       <!-- Geek Uninstaller -->
       <a href="https://sweetwatermelons.github.io/geek.html" target="_blank" class="tool-btn" data-name="Geek Uninstaller" data-tags="软件 清理 系统">
-        <span class="emoji">🧹</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a44a5ef69.ico" alt="Geek" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">Geek Uninstaller</span>
@@ -418,7 +461,7 @@
 
       <!-- Wise Disk Cleaner -->
       <a href="https://sweetwatermelons.github.io/wisediskcleaner.html" target="_blank" class="tool-btn" data-name="Wise Disk Cleaner" data-tags="软件 清理 系统">
-        <span class="emoji">✨</span>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a540df2fe.ico" alt="Wise" class="icon-img">
         <span class="text">
           <span class="title-row">
             <span class="main-text">Wise Disk Cleaner</span>
@@ -427,6 +470,50 @@
             <span class="tag tag-soft">清理</span>
           </span>
           <span class="sub-text">轻巧好用的磁盘清理工具</span>
+        </span>
+      </a>
+
+      <!-- Edge 浏览器 -->
+      <a href="https://c2rsetup.officeapps.live.com/c2r/downloadEdge.aspx?platform=Default&source=EdgeStablePage&Channel=Stable&language=zh-cn&Consent=1&brand=M100" target="_blank" class="tool-btn" data-name="Edge浏览器" data-tags="软件 浏览器 微软">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a74541150.ico" alt="Edge" class="icon-img">
+        <span class="text">
+          <span class="title-row">
+            <span class="main-text">Microsoft Edge</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-web">浏览器</span>
+          </span>
+          <span class="sub-text">微软出品的现代化浏览器</span>
+        </span>
+      </a>
+
+      <!-- Google Chrome 浏览器 -->
+      <div class="tool-btn" style="cursor: default;" data-name="Chrome浏览器" data-tags="软件 浏览器 谷歌">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a779e8556.ico" alt="Chrome" class="icon-img">
+        <span class="text">
+          <span class="title-row">
+            <span class="main-text">Google Chrome</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-web">浏览器</span>
+          </span>
+          <span class="sub-text">Google 出品的全球主流浏览器</span>
+          <!-- 将下载按钮作为小按钮嵌入卡片 -->
+          <div class="chrome-mini-btns">
+            <a href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B180C0F45-1ABB-1729-B0F7-1E5213CC20C2%7D%26lang%3Dzh-CN%26browser%3D5%26usagestats%3D1%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3D-arch_x64-statsdef_1%26installdataindex%3Dempty/update2/installers/ChromeSetup.exe" target="_blank">在线安装</a>
+            <a href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B77CCCA8B-F59C-E570-E701-E2575690F29C%7D%26lang%3Dzh-CN%26browser%3D3%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3Dx64-stable-statsdef_1%26installdataindex%3Dempty/chrome/install/ChromeStandaloneSetup64.exe" target="_blank">离线安装</a>
+          </div>
+        </span>
+      </div>
+
+      <!-- Firefox 浏览器 -->
+      <a href="https://download-installer.cdn.mozilla.net/pub/firefox/releases/161.0.1/win32/zh-CN/Firefox%20Installer.exe" target="_blank" class="tool-btn" data-name="Firefox浏览器" data-tags="软件 浏览器 火狐">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a94c49cea.png" alt="Firefox" class="icon-img">
+        <span class="text">
+          <span class="title-row">
+            <span class="main-text">Mozilla Firefox</span>
+            <span class="tag tag-soft">软件</span>
+            <span class="tag tag-web">浏览器</span>
+          </span>
+          <span class="sub-text">注重隐私保护的开源浏览器</span>
         </span>
       </a>
     </div>
@@ -454,17 +541,11 @@
         let totalVisible = 0;
 
         toolButtons.forEach(btn => {
-          // 获取工具名称
           const name = (btn.getAttribute('data-name') || '').toLowerCase();
-          
-          // 获取按钮内所有可见标签的文字内容拼接
           const tagsNodes = btn.querySelectorAll('.tag');
           let tagsText = '';
-          tagsNodes.forEach(tag => {
-            tagsText += tag.textContent.toLowerCase() + ' ';
-          });
+          tagsNodes.forEach(tag => { tagsText += tag.textContent.toLowerCase() + ' '; });
 
-          // 匹配名称或标签
           if (keyword === '' || name.includes(keyword) || tagsText.includes(keyword)) {
             btn.style.display = '';
             totalVisible++;
