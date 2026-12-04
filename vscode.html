@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visual Studio Code · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    /* 纯黑背景，对比度最高 */
+    background-color: #0b0b0b;
+    background-image: radial-gradient(circle at 50% 0%, #1a2a3a 0%, transparent 60%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 40px 20px; overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 760px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* 顶部图标 */
+  .app-icon {
+    width: 90px;
+    height: 90px;
+    margin-bottom: 15px;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(0, 164, 239, 0.8));
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 35px; text-align: center; }
+  .title {
+    font-size: 3rem; font-weight: 900;
+    color: #ffffff; /* 纯白字 */
+    text-shadow: 0 4px 20px rgba(0, 164, 239, 0.6);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    color: #00A4EF; /* 高亮蓝 */
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #00A4EF 50%, transparent 100%);
+    border-radius: 2px; margin-top: 20px;
+    box-shadow: 0 0 20px #00A4EF;
+  }
+
+  /* 内容卡片 */
+  .content-card {
+    background: #1a1a1a; /* 深灰底 */
+    border: 2px solid #333333;
+    border-radius: 20px;
+    padding: 35px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    margin-bottom: 30px;
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #ffffff; /* 纯白字 */
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 6px;
+    height: 20px;
+    background: #00A4EF;
+    border-radius: 3px;
+    box-shadow: 0 0 10px #00A4EF;
+  }
+
+  .content-card p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #e5e5e5; /* 极亮的灰色，清晰可见 */
+    margin-bottom: 16px;
+  }
+  .content-card p:last-child { margin-bottom: 0; }
+  
+  .content-card .highlight {
+    color: #00A4EF;
+    font-weight: 700;
+  }
+
+  /* 下载按钮 */
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px 32px;
+    background: #00A4EF; /* 纯亮蓝 */
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 0 #006699, 0 10px 20px rgba(0, 164, 239, 0.4);
+    width: 100%;
+    margin-top: 25px;
+  }
+  .download-btn:hover {
+    transform: translateY(-2px);
+    background: #2bb8ff;
+    box-shadow: 0 8px 0 #006699, 0 15px 25px rgba(0, 164, 239, 0.6);
+  }
+  .download-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #006699, 0 5px 10px rgba(0, 164, 239, 0.4);
+  }
+
+  /* 底部广告提示区 */
+  .ad-card {
+    width: 100%;
+    background: #1a1a1a;
+    border: 2px solid #333333;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  }
+
+  .ad-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .ad-header .icon {
+    font-size: 1.4rem;
+  }
+
+  .ad-header .highlight-text {
+    color: #00A4EF;
+  }
+
+  .ad-desc {
+    font-size: 0.95rem;
+    color: #cccccc; /* 亮灰色 */
+    line-height: 1.6;
+  }
+
+  .ad-download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 24px;
+    background: #333333;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 10px;
+    border: 2px solid #555555;
+    transition: all 0.2s ease;
+    align-self: flex-start;
+  }
+
+  .ad-download-btn:hover {
+    background: #444444;
+    border-color: #888888;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #1a1a1a;
+    border: 2px solid #333333;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+  }
+  .back-link:hover {
+    background: #333333;
+    border-color: #555555;
+    transform: translateY(-2px);
+  }
+  .back-link svg { width: 18px; height: 18px; fill: currentColor; }
+
+  .footer-text { color: #888888; font-size: 13px; margin-top: 40px; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.95rem; }
+    .content-card { padding: 24px 20px; }
+    .app-icon { width: 70px; height: 70px; }
+    .download-btn { padding: 16px 20px; font-size: 1.1rem; }
+    .ad-card { padding: 20px; }
+    .ad-download-btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- VS Code 官方图标 -->
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a699ba1a6.ico" alt="VS Code" class="app-icon">
+
+    <div class="title-wrap">
+      <h1 class="title">Visual Studio Code</h1>
+      <div class="subtitle">— 微软出品的轻量级跨平台代码编辑器 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="content-card">
+      <!-- 详细介绍 -->
+      <div class="section-title">软件介绍</div>
+      <p>
+        <span class="highlight">Visual Studio Code</span>（简称 VS Code）是一款由微软开发且免费开源的现代化轻量级代码编辑器。它支持几乎所有主流的开发语言的语法高亮、智能代码补全、自定义热键和括号匹配等特性。
+      </p>
+      <p>
+        其最大的特色是拥有极其丰富的插件生态系统。无论你是前端开发者、后端工程师还是数据分析师，都可以通过安装插件，将其打造成最符合你个人习惯的完美开发工具。
+      </p>
+      <p>
+        软件支持 Windows、macOS 和 Linux，是当今最受欢迎的代码编辑器之一。
+      </p>
+
+      <!-- 官方下载按钮 -->
+      <a href="https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user" class="download-btn">
+        ⬇️ 下载 VS Code (Windows 64位)
+      </a>
+      <a href="https://code.visualstudio.com/sha/download?build=stable&os=darwin-universal-dmg" class="download-btn">
+        ⬇️ 下载 VS Code (macOS)
+      </a>
+      <a href="https://code.visualstudio.com/sha/download?build=stable&os=linux-deb-x64" class="download-btn">
+        ⬇️ 下载 VS Code (Linux)
+      </a>
+    </div>
+
+    <!-- 底部广告提示区 -->
+    <div class="ad-card">
+      <div class="ad-header">
+        <span class="icon">📢</span>
+        <span>【打个广告】<span class="highlight-text">VSCode一键安装配置包</span>下载</span>
+      </div>
+      <div class="ad-desc">
+        嫌手动配置各种插件和环境太麻烦？这里提供了一个由制作者打包好的 VSCode 一键安装配置包，包含常用插件与基础设置，下载解压即可快速开始你的代码之旅。
+      </div>
+      <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/VSCode-oneclick-setup/releases/download/v2.0/Windows.Setup.zip" class="ad-download-btn">
+        点击下载
+      </a>
+    </div>
+
+    <!-- 返回按钮 -->
+    <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回小工具
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · Visual Studio Code</div>
+  </div>
+
+</body>
+</html>
