@@ -181,13 +181,27 @@
     box-shadow: 0 14px 32px rgba(56, 189, 248, 0.3);
   }
 
-  .game-btn .emoji {
-    font-size: 1.9rem;
+  /* 统一图标样式 */
+  .game-btn .icon-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
     transition: transform 0.3s;
     flex-shrink: 0;
   }
 
-  .game-btn:hover .emoji {
+  /* 针对 1000x200 的宽图特调 */
+  .game-btn .icon-img-wide {
+    width: 100px;
+    height: 30px;
+    object-fit: contain;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+    border-radius: 4px;
+  }
+
+  .game-btn:hover .icon-img,
+  .game-btn:hover .icon-img-wide {
     transform: scale(1.15) rotate(6deg);
   }
 
@@ -195,20 +209,6 @@
     display: inline-block;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .game-btn .pixel-dino {
-    font-size: 1.6rem;
-    font-family: 'Courier New', monospace;
-    font-weight: 900;
-    color: #38bdf8;
-    transition: transform 0.3s, color 0.3s;
-    letter-spacing: -2px;
-    flex-shrink: 0;
-  }
-  .game-btn:hover .pixel-dino {
-    transform: scale(1.15) rotate(-5deg);
-    color: #0284c7;
   }
 
   /* 无搜索结果提示 */
@@ -270,7 +270,8 @@
     .title .zh { font-size: 2rem; }
     .category { max-width: 100%; }
     .game-btn { padding: 16px 20px; font-size: 1.05rem; border-radius: 18px; }
-    .game-btn .emoji { font-size: 1.6rem; }
+    .game-btn .icon-img { width: 32px; height: 32px; }
+    .game-btn .icon-img-wide { width: 80px; height: 24px; }
     .category-title { font-size: 1.15rem; }
     .search-input { padding: 12px 16px 12px 42px; font-size: 0.95rem; }
     .search-icon { left: 14px; width: 18px; height: 18px; }
@@ -320,7 +321,7 @@
       <div class="category-title">🌻 塔防策略</div>
       <div class="game-list">
         <a href="https://sweetwatermelons.github.io/pvz.html" target="_blank" class="game-btn" data-name="植物大战僵尸">
-          <span class="emoji">🌻</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135be8500fe.ico" alt="PvZ" class="icon-img">
           <span class="name">植物大战僵尸</span>
         </a>
       </div>
@@ -342,7 +343,7 @@
       <div class="category-title">🌳 沙盒生存</div>
       <div class="game-list">
         <a href="https://sweetwatermelons.github.io/terraria.html" target="_blank" class="game-btn" data-name="Terraria">
-          <span class="emoji">🌳</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135d4f227be.png" alt="Terraria" class="icon-img">
           <span class="name">Terraria (泰拉瑞亚)</span>
         </a>
       </div>
@@ -353,11 +354,11 @@
       <div class="category-title">🧩 解谜冒险</div>
       <div class="game-list">
         <a href="https://sweetwatermelons.github.io/sheep.html" target="_blank" class="game-btn" data-name="送三只小羊回家">
-          <span class="emoji">🐑</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135df0d10c7.png" alt="Sheep" class="icon-img">
           <span class="name">送三只小羊回家</span>
         </a>
         <a href="https://sweetwatermelons.github.io/rabbit.html" target="_blank" class="game-btn" data-name="The Mr. Rabbit Magic Show">
-          <span class="emoji">🎩</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135e758cf0d.png" alt="Rabbit" class="icon-img">
           <span class="name">The Mr. Rabbit Magic Show</span>
         </a>
       </div>
@@ -368,11 +369,11 @@
       <div class="category-title">🚆 模拟竞速</div>
       <div class="game-list">
         <a href="https://sweetwatermelons.github.io/libretrainsim.html" target="_blank" class="game-btn" data-name="LibreTrainSim">
-          <span class="emoji">🚆</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135ea0092b3.png" alt="LibreTrainSim" class="icon-img">
           <span class="name">LibreTrainSim</span>
         </a>
         <a href="https://sweetwatermelons.github.io/polytrack.html" target="_blank" class="game-btn" data-name="PolyTrack">
-          <span class="emoji">🏎️</span>
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b135f540adea.jpg" alt="PolyTrack" class="icon-img-wide">
           <span class="name">PolyTrack</span>
         </a>
       </div>
