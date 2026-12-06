@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle VirtualBox · sweet🍉的小站</title>
+<style>
+  :root{
+    --brand:#2f6feb;--brand-dark:#1d4ed8;--ink:#0f172a;--ink-2:#334155;--ink-3:#64748b;
+    --line:#e5e9f2;--bg:#f4f7fc;--ok:#16a34a;--warn:#b45309;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:radial-gradient(1100px 460px at 50% -220px,#dbe7ff 0%,rgba(219,231,255,0) 70%),var(--bg);
+    color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased;padding:36px 18px 64px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+  .hero{text-align:center;margin-bottom:26px;}
+  .logo{width:82px;height:82px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 14px 34px rgba(29,78,216,.22),inset 0 1px 0 rgba(255,255,255,.9);}
+  .logo img{width:54px;height:54px;object-fit:contain;display:block;}
+  h1{font-size:2.02rem;letter-spacing:-.02em;line-height:1.3;font-weight:800;}
+  h1 span{color:var(--brand);}
+  .sub{color:var(--ink-3);font-size:.98rem;margin-top:8px;}
+  .sub b{color:var(--ink-2);font-weight:600;}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 26px 24px;margin-bottom:20px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 30px -18px rgba(15,23,42,.22);}
+  .card h3{font-size:1.14rem;margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+  .card h3::before{content:"";width:4px;height:17px;border-radius:3px;background:linear-gradient(180deg,#4c8bf7,#1d4ed8);}
+  .card h4{font-size:.99rem;margin:22px 0 8px;color:var(--ink);}
+  .card h4:first-of-type{margin-top:4px;}
+  .card p{color:var(--ink-2);font-size:.94rem;}
+  .card p + p{margin-top:9px;}
+  .card code{font-family:Consolas,"Courier New",monospace;font-size:.86rem;background:#f2f6fd;border:1px solid #e3eafa;
+    border-radius:6px;padding:1px 6px;color:#1e40af;}
+
+  .dl{position:relative;overflow:hidden;border:1px solid #cfdcf7;background:linear-gradient(180deg,#f5f9ff,#fff 46%);
+    padding:26px;border-radius:16px;margin-bottom:22px;box-shadow:0 18px 40px -24px rgba(29,78,216,.55);}
+  .dl::after{content:"";position:absolute;right:-70px;top:-80px;width:230px;height:230px;
+    background:radial-gradient(circle,rgba(47,111,235,.14),rgba(47,111,235,0) 68%);}
+  .status{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:700;color:var(--ok);}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.16);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;}
+  .chip{font-size:.79rem;color:#1e40af;background:#eaf1ff;border:1px solid #d3e0fb;padding:4px 11px;border-radius:999px;font-weight:600;}
+  .chip.gray{color:var(--ink-3);background:#f4f6fa;border-color:#e2e8f2;}
+  .big-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px 20px;border-radius:13px;
+    background:linear-gradient(180deg,#3b7bf6,#1d4ed8);color:#fff;font-size:1.06rem;font-weight:800;text-decoration:none;
+    box-shadow:0 12px 26px -10px rgba(29,78,216,.62);transition:transform .16s,box-shadow .16s,filter .16s;}
+  .big-btn:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(29,78,216,.7);filter:brightness(1.04);}
+  .big-btn:active{transform:translateY(0);}
+  .big-btn svg{width:20px;height:20px;}
+  .dl-note{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:13px;font-size:.82rem;color:var(--ink-3);}
+  .dl-note span{display:inline-flex;align-items:center;gap:5px;}
+  .dl-note i{width:5px;height:5px;border-radius:50%;background:#9fb4d6;display:inline-block;}
+  .copy-line{margin-top:16px;padding-top:14px;border-top:1px dashed #d7e2f5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .copy-line code{flex:1;min-width:220px;font-family:Consolas,"Courier New",monospace;font-size:.78rem;color:#475569;
+    background:#f6f9ff;border:1px solid #e3eafa;border-radius:9px;padding:9px 11px;white-space:nowrap;overflow:auto;}
+  .mini{border:1px solid #cbd9f4;background:#fff;color:#1d4ed8;font-weight:700;font-size:.8rem;padding:9px 14px;
+    border-radius:9px;cursor:pointer;transition:background .15s,color .15s;font-family:inherit;}
+  .mini:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  .mini-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px 16px;
+    box-shadow:0 8px 22px -18px rgba(15,23,42,.4);}
+  .mini-card .ico{width:34px;height:34px;border-radius:9px;background:#eaf1ff;color:#1d4ed8;
+    display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .mini-card .ico svg{width:18px;height:18px;}
+  .mini-card b{display:block;font-size:.94rem;margin-bottom:4px;}
+  .mini-card p{font-size:.84rem;color:var(--ink-3);line-height:1.65;margin:0;}
+
+  .step{border-left:3px solid #dbe6fb;padding:0 0 4px 18px;margin:20px 0 0;position:relative;}
+  .step::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;
+    background:#fff;border:3px solid #2f6feb;box-shadow:0 0 0 3px rgba(47,111,235,.12);}
+  .step h5{font-size:.98rem;font-weight:800;color:#12325f;margin-bottom:7px;}
+  .step h5 em{font-style:normal;color:#2f6feb;margin-right:6px;}
+  .step p,.step li{font-size:.92rem;color:var(--ink-2);}
+  .step ul,.step ol{margin:6px 0 0 20px;}
+  .step li{margin-bottom:5px;}
+  .tip-box{margin:12px 0 0;background:#f8fbff;border:1px solid #e0ebff;border-radius:11px;padding:12px 14px;font-size:.88rem;color:#1e3a8a;}
+  .tip-box b{color:#1d4ed8;}
+  .warn-box{margin:12px 0 0;background:#fffaf0;border:1px solid #fde9c3;border-radius:11px;padding:12px 14px;font-size:.88rem;color:#92400e;}
+  .warn-box b{color:#b45309;}
+
+  .tb-wrap{overflow-x:auto;}
+  .tb{width:100%;border-collapse:collapse;font-size:.89rem;margin-top:6px;}
+  .tb th,.tb td{padding:10px 12px;text-align:left;border-bottom:1px solid #eef2f8;vertical-align:top;}
+  .tb thead th{background:#f7faff;color:var(--ink-2);font-size:.83rem;font-weight:700;border-bottom:1px solid #e3eafa;}
+  .tb tbody tr:last-child td{border-bottom:none;}
+  .tb td:first-child{white-space:nowrap;font-weight:600;color:var(--ink);}
+  .kbd{display:inline-block;font-family:Consolas,monospace;font-size:.78rem;background:#f2f6fd;border:1px solid #d8e3f7;
+    border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:#1e40af;}
+
+  .back-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px;}
+  .back-links a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:.88rem;font-weight:700;
+    color:#1d4ed8;background:#fff;border:1px solid #d7e2f5;border-radius:11px;padding:10px 18px;
+    box-shadow:0 8px 20px -16px rgba(15,23,42,.5);transition:transform .15s,background .15s,color .15s;}
+  .back-links a:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;transform:translateY(-2px);}
+  footer{text-align:center;color:#94a3b8;font-size:.8rem;margin-top:22px;line-height:1.9;}
+  footer a{color:#7f9cc9;text-decoration:none;}
+  @media (max-width:720px){
+    .grid3{grid-template-columns:1fr;}
+    h1{font-size:1.6rem;}
+    body{padding:24px 12px 48px;}
+    .card,.dl{padding:20px 18px;}
+  }
+
+  /* ============ 深色主题 ============ */
+  :root{--ink:#eef4ff;--ink-2:#cbd9ef;--ink-3:#94a8c6;--line:#22304a;--bg:#080d16;--brand:#5b9bff;--ok:#4ade80;--warn:#fbbf24;}
+  html{background:#080d16;}
+  body{background:radial-gradient(1100px 460px at 50% -220px,rgba(47,111,235,.30) 0%,rgba(8,13,22,0) 70%),#080d16;color:#eef4ff;}
+  .logo{background:#101a2b;border-color:#22304a;box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);}
+  h1{color:#f6f9ff;}
+  h1 span{color:#7fb3ff;}
+  .sub{color:#94a8c6;}
+  .sub b{color:#d5e3f8;}
+  .card,.mini-card{background:#101a2b;border-color:#22304a;box-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 42px -26px rgba(0,0,0,.95);}
+  .card h3,.mini-card b{color:#f4f8ff;}
+  .card p,.mini-card p{color:#cbd9ef;}
+  .card code{background:#16233a;border-color:#26364f;color:#9dc4ff;}
+  .dl{background:linear-gradient(180deg,#152238,#101a2b 46%);border-color:#2b4066;box-shadow:0 20px 44px -26px rgba(0,0,0,.95);}
+  .big-btn{box-shadow:0 14px 30px -12px rgba(29,78,216,.75);}
+  .step{border-left-color:#2b3f60;}
+  .step::before{background:#0b1320;border-color:#5b9bff;box-shadow:0 0 0 3px rgba(91,155,255,.18);}
+  .step h5{color:#dbe8ff;}
+  .step p,.step li{color:#cbd9ef;}
+  .tip-box{background:#0f1d33;border-color:#24406b;color:#b9d4ff;}
+  .tip-box b{color:#7fb3ff;}
+  .warn-box{background:#251a09;border-color:#57431a;color:#f2d195;}
+  .warn-box b{color:#fbbf24;}
+  .tb thead th{background:#152238;color:#cbd9ef;border-bottom-color:#22304a;}
+  .tb th,.tb td{border-bottom-color:#1b2740;color:#d8e4f7;}
+  .tb td:first-child{color:#f0f6ff;}
+  .kbd{background:#16233a;border-color:#2b4066;color:#9dc4ff;}
+  .back-links a{background:#101a2b;border-color:#2b4066;color:#8fbcff;box-shadow:0 10px 22px -18px #000;}
+  .back-links a:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+  footer{color:#8296b4;}
+  footer a{color:#8fa8cc;}
+  .iso-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 0;}
+  .iso-links a{display:block;text-decoration:none;background:#0d1728;border:1px solid #2b4066;border-radius:12px;
+    padding:14px 16px;transition:transform .15s,border-color .15s,background .15s;}
+  .iso-links a:hover{transform:translateY(-2px);border-color:#5b9bff;background:#132135;}
+  .iso-links .os{display:block;font-weight:800;font-size:.97rem;color:#8fbcff;margin-bottom:4px;}
+  .iso-links .hint{font-size:.82rem;color:#94a8c6;}
+  @media (max-width:720px){.iso-links{grid-template-columns:1fr;}}
+  .back-tools{display:flex;justify-content:center;margin:18px 0 6px;}
+  .back-tools a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:.88rem;font-weight:700;
+    color:#8fbcff;background:#101a2b;border:1px solid #2b4066;border-radius:999px;padding:10px 22px;
+    box-shadow:0 10px 24px -18px #000;transition:background .15s,color .15s,border-color .15s,transform .15s;}
+  .back-tools a:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;transform:translateY(-2px);}
+  footer .site{color:#a9bdd9;font-weight:700;margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="logo">
+      <img src="https://imgoss.qijieya.cn/imgoss/99/6b13da505c08a.ico" alt="Oracle VirtualBox" loading="lazy">
+    </div>
+    <h1>Oracle VirtualBox</h1>
+    <p class="sub">开源免费的桌面虚拟化软件 · 在 Windows 上跑 Linux / 其他系统</p>
+  </div>
+
+  <!-- ============ 下载卡 ============ -->
+  <div class="dl">
+    <a class="big-btn" id="dlBtn" href="https://mirrors.tuna.tsinghua.edu.cn/virtualbox/virtualbox-Win-latest.exe" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 19h16"/>
+      </svg>
+      下载 Oracle VirtualBox
+    </a>
+  </div>
+
+  <!-- ============ 三卡速览 ============ -->
+  <div class="grid3">
+    <div class="mini-card">
+      <b>一路下一步就行</b>
+      <p>安装包双击、下一步到底。中途会问要不要重置网络接口，点「是」，断网几秒就自己好了。</p>
+    </div>
+    <div class="mini-card">
+      <b>装坏了就回滚</b>
+      <p>系统折腾崩了不用重装电脑。装系统前后各打一个快照，出问题点一下就退回去。</p>
+    </div>
+    <div class="mini-card">
+      <b>不用就关掉</b>
+      <p>虚拟机不开就不占内存，也不装后台服务。哪天不想玩了，删掉目录就干净了。</p>
+    </div>
+  </div>
+
+  <!-- ============ 使用说明（详细版） ============ -->
+  <div class="card">
+    <h3>使用说明</h3>
+    <p>从下载到跑起第一台虚拟机，跟着下面六步走即可。全程不需要命令行，卡住就翻第六节常见问题。</p>
+
+    <div class="step">
+      <h5><em>第一步</em>安装 Oracle VirtualBox</h5>
+      <ol>
+        <li>双击下载好的 <code>virtualbox-Win-latest.exe</code>，点「下一步」。</li>
+        <li>组件页保持默认，<b>建议勾选「Create start menu entries」</b>，其余不改；安装位置可直接默认。</li>
+        <li>中途会弹出「网络接口将被重置，临时断网」的提示，点「是」。安装期间网络会断开几秒，装完自动恢复。</li>
+        <li>如果出现「Windows 已保护你的电脑」（SmartScreen 蓝色窗口），点「更多信息」→「仍要运行」。</li>
+        <li>最后点「安装」→「完成」，桌面上会出现 Oracle VirtualBox 图标。</li>
+      </ol>
+      <div class="tip-box"><b>提示：</b>安装包约 170 MB，安装完成后建议保留安装包，日后卸载/修复会用到。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>第二步</em>新建一台虚拟机</h5>
+      <ol>
+        <li>打开 Oracle VirtualBox，点左上角「新建」。</li>
+        <li><b>名称</b>随便填（如 <code>Ubuntu-Test</code>）；<b>类型</b>选 Linux，<b>版本</b>选 Ubuntu (64-bit) 或对应的发行版。</li>
+        <li>内存按用途给：轻量试用 2048 MB 起步，跑图形界面建议 4096 MB；不要超过本机内存的一半。</li>
+        <li>虚拟硬盘选「现在创建虚拟硬盘」→ 类型 <b>VDI</b> → <b>动态分配</b> → 大小 25 GB 起（动态分配只占实际使用空间）。</li>
+        <li>点「完成」，左侧列表里就多了一台虚拟机。</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h5><em>第三步</em>挂载系统镜像装系统</h5>
+      <ol>
+        <li>选中虚拟机 → 点「设置」→ 左侧「存储」→ 光驱图标右侧的圆盘按钮 → 「选择虚拟光盘文件」。</li>
+        <li>选中你下载的 ISO 系统镜像，确定。</li>
+        <li>回到主界面点「启动」，进入系统安装程序，按提示装完即可。</li>
+        <li>装完后，在「设备」菜单里点「移除虚拟盘 / 弹出光驱」，避免下次又进安装界面。</li>
+      </ol>
+      <div class="warn-box"><b>注意：</b>ISO 文件必须在本机磁盘上，不能是压缩包内的文件；也不要放在会被同步的云盘目录里。</div>
+      <div class="iso-links">
+        <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" rel="noopener">
+          <span class="os">Windows 系统镜像</span>
+          <span class="hint">需打开并登录 WPS 云盘下载</span>
+        </a>
+        <a href="https://www.kdocs.cn/join/gkcvz3s" target="_blank" rel="noopener">
+          <span class="os">Linux 系统镜像</span>
+          <span class="hint">需打开并登录 WPS 云盘下载</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="step">
+      <h5><em>第四步</em>安装增强功能（体验质变的一步）</h5>
+      <ol>
+        <li>启动虚拟机并登录系统，点菜单「设备」→「安装增强功能…」，桌面会出现一个光盘图标。</li>
+        <li>Linux 系统：打开终端执行 <code>sudo sh /media/*/VBoxLinuxAdditions.run</code>，装完重启。</li>
+        <li>Windows 系统：直接运行光驱里的 <code>VBoxWindowsAdditions.exe</code>，一路下一步，重启。</li>
+        <li>装好后分辨率可自适应窗口、鼠标无缝切换、剪贴板双向复制、文件夹拖放都能用。</li>
+      </ol>
+      <div class="tip-box"><b>提示：</b>Linux 上如果提示缺少内核头文件，先执行 <code>sudo apt install build-essential linux-headers-$(uname -r)</code> 再重装增强功能。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>第五步</em>共享文件夹与快照（实用但常被忽略）</h5>
+      <ol>
+        <li><b>共享文件夹</b>：虚拟机设置 →「共享文件夹」→ 添加本机某个目录，勾选「自动挂载」。Linux 里通常挂在 <code>/media/sf_目录名</code>，需要把用户加入 <code>vboxsf</code> 组：<code>sudo usermod -aG vboxsf $USER</code>，重启生效。</li>
+        <li><b>快照</b>：右上角「快照」→「生成」，把当前系统状态存一份。以后装坏了，右键快照「恢复」，几秒回到干净状态。</li>
+        <li>装系统前、装完系统后、装完软件后各打一个快照，最省事的习惯。</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h5><em>第六步</em>日常操作与常用按键</h5>
+      <p>鼠标被虚拟机「吃掉」时按 <span class="kbd">右 Ctrl</span> 释放回本机。这个键叫 Host 键，下面所有组合键都以它开头，可以在「管理」→「全局设定」→「输入」里改成别的键。</p>
+      <div class="tb-wrap">
+        <table class="tb">
+          <thead><tr><th>快捷键</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td>Host</td><td>释放鼠标键盘，回到本机</td></tr>
+            <tr><td>Host + F</td><td>全屏 / 退出全屏</td></tr>
+            <tr><td>Host + E</td><td>无缝模式（虚拟机窗口融入桌面）</td></tr>
+            <tr><td>Host + L</td><td>无缝模式切换回普通窗口</td></tr>
+            <tr><td>Host + R</td><td>重置当前虚拟机（相当于强制重启）</td></tr>
+            <tr><td>Host + H</td><td>直接关机（等同长按电源）</td></tr>
+            <tr><td>Host + N</td><td>显示虚拟机运行状态</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 常见问题 ============ -->
+  <div class="card">
+    <h3>常见问题</h3>
+    <div class="tb-wrap">
+      <table class="tb">
+        <thead><tr><th>现象</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>启动报 VT-x/AMD-V 不可用</td><td>CPU 虚拟化没开或被打断。进 BIOS 打开 VT-x / SVM；若开启过 Hyper-V、WSL2、核心隔离（内存完整性）、沙盒或安卓模拟器，先关闭对应功能并重启。</td></tr>
+          <tr><td>提示 Hyper-V 冲突，只能跑 32 位</td><td>Windows 的虚拟化平台抢占了 VT-x。管理员命令行执行 <code>bcdedit /set hypervisorlaunchtype off</code> 后重启；要用 WSL2 时再改回 <code>auto</code>。</td></tr>
+          <tr><td>启动后黑屏、只看到光标</td><td>多半是镜像未正确挂载或显卡加速冲突。检查「存储」里光驱是否指向 ISO；再试 设置 → 显示 → 关闭「启用 3D 加速」。</td></tr>
+          <tr><td>装完系统窗口很小、鼠标要按一下才能点</td><td>没装增强功能。按使用说明第四步安装 Guest Additions，重启后即自适应分辨率。</td></tr>
+          <tr><td>USB 设备在虚拟机里不认</td><td>先装对应版本的 Extension Pack（同版本号），然后在虚拟机设置 → USB 里启用控制器，设备运行后从「设备」→「USB」里勾选接入。</td></tr>
+          <tr><td>桥接网络下虚拟机上不了网</td><td>切换「网络」→ 连接方式为 NAT 先验证能上网，再改桥接并选对物理网卡（Wi-Fi 网卡需选无线适配器）。</td></tr>
+          <tr><td>虚拟机卡顿、风扇狂转</td><td>检查是否与 VMware / 模拟器同时运行；内存别超过物理内存一半；把虚拟硬盘放在 SSD 上，并关闭不必要的后台程序。</td></tr>
+          <tr><td>卸载后残留网络适配器</td><td>卸载前先关闭所有虚拟机，卸载向导里勾选移除网络接口；残留的 Oracle VirtualBox Host-Only 适配器可在设备管理器里手动卸载。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ 注意事项 ============ -->
+  <div class="card">
+    <h3>注意事项</h3>
+    <ul style="margin-left:20px;color:var(--ink-2);font-size:.93rem;">
+      <li>请在<b>管理员权限</b>下安装，否则网络驱动装不完整，后续桥接 / 仅主机网络会不可用。</li>
+      <li>Oracle VirtualBox 与 VMware、Docker Desktop（WSL2 后端）、安卓模拟器<b>不要同时开启</b>，会互相抢占虚拟化资源。</li>
+      <li>虚拟硬盘默认放在 <code>C:\Users\你的用户名\VirtualBox VMs</code>，空间紧张时在「全局设定」里改到其他盘。</li>
+      <li>不要在虚拟机里登录需要硬件绑定的账号，也不要把它当成安全隔离环境使用。</li>
+      <li>企业环境中使用前请确认合规要求，虚拟机内的软件仍需单独授权。</li>
+    </ul>
+    <div class="warn-box"><b>提醒：</b>下载的是可执行安装包，若浏览器提示文件「不常见」，属于常规提示，选择保留即可。</div>
+  </div>
+
+  <div class="back-links">
+    <a href="https://www.virtualbox.org/" target="_blank" rel="noopener">访问官方主页</a>
+    <a href="https://www.virtualbox.org/manual/" target="_blank" rel="noopener">查看官方手册</a>
+  </div>
+
+  <div class="back-tools">
+    <a href="https://sweetwatermelons.github.io/tools.html">← 返回小工具</a>
+  </div>
+
+  <footer>
+    <div class="site">sweet 🍉 的小站 · Oracle VirtualBox</div>
+    <div>本页仅作下载与上手引导</div>
+  </footer>
+</div>
+
+</body>
+</html>
