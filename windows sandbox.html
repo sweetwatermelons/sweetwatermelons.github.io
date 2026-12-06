@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Sandbox · sweet的小站</title>
+<style>
+  :root{--ink:#eef4ff;--ink-2:#cbd9ef;--ink-3:#94a8c6;--line:#22304a;--bg:#080d16;
+    --brand:#5b9bff;--brand-dark:#1d4ed8;--danger:#f87171;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{background:#080d16;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:radial-gradient(1100px 460px at 50% -220px,rgba(47,111,235,.30) 0%,rgba(8,13,22,0) 70%),var(--bg);
+    color:var(--ink);line-height:1.78;-webkit-font-smoothing:antialiased;padding:36px 18px 64px;}
+  .wrap{max-width:980px;margin:0 auto;}
+  .hero{text-align:center;margin-bottom:28px;}
+  .logo{width:84px;height:84px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+    background:#101a2b;border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);}
+  .logo img{width:56px;height:56px;object-fit:contain;display:block;}
+  h1{font-size:2rem;letter-spacing:-.02em;line-height:1.3;font-weight:800;color:#f6f9ff;}
+  h1 span{color:#7fb3ff;}
+  .sub{color:var(--ink-3);font-size:.97rem;margin-top:8px;}
+  .sub b{color:#d5e3f8;font-weight:600;}
+
+  .card{background:#101a2b;border:1px solid var(--line);border-radius:16px;padding:26px 26px 24px;margin-bottom:20px;
+    box-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 42px -26px rgba(0,0,0,.95);}
+  .card h3{font-size:1.16rem;margin-bottom:14px;display:flex;align-items:center;gap:9px;color:#f4f8ff;}
+  .card h3::before{content:"";width:4px;height:17px;border-radius:3px;background:linear-gradient(180deg,#6ea8ff,#1d4ed8);}
+  .card h4{font-size:1rem;margin:22px 0 8px;color:#e8f0ff;}
+  .card h4:first-of-type{margin-top:4px;}
+  .card p{color:var(--ink-2);font-size:.94rem;}
+  .card p + p{margin-top:9px;}
+  .card code{font-family:Consolas,"Courier New",monospace;font-size:.86rem;background:#16233a;border:1px solid #26364f;
+    border-radius:6px;padding:1.5px 6px;color:#9dc4ff;word-break:break-all;}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  .mini-card{background:#101a2b;border:1px solid var(--line);border-radius:14px;padding:20px 18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.55),0 18px 42px -26px rgba(0,0,0,.95);}
+  .mini-card b{display:block;font-size:.96rem;margin-bottom:6px;color:#f4f8ff;}
+  .mini-card p{font-size:.87rem;color:var(--ink-2);line-height:1.7;margin:0;}
+
+  .danger-card{background:linear-gradient(180deg,#2a1013,#1a0e11 60%);border:1px solid #6b2b33;border-radius:16px;
+    padding:24px 26px;margin-bottom:20px;box-shadow:0 18px 42px -26px rgba(248,113,113,.35);}
+  .danger-card h3{font-size:1.1rem;margin-bottom:12px;color:#ffc9c9;display:flex;align-items:center;gap:9px;}
+  .danger-card h3::before{content:"";width:4px;height:17px;border-radius:3px;background:linear-gradient(180deg,#fca5a5,#b91c1c);}
+  .danger-card p,.danger-card li{color:#f3c9cc;font-size:.92rem;}
+  .danger-card ul{margin:6px 0 0 20px;}
+  .danger-card li{margin-bottom:7px;}
+  .danger-card b{color:#ffd7d7;}
+
+  .step{border-left:3px solid #2b3f60;padding:0 0 4px 18px;margin:22px 0 0;position:relative;}
+  .step::before{content:"";position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;
+    background:#0b1320;border:3px solid #5b9bff;box-shadow:0 0 0 3px rgba(91,155,255,.18);}
+  .step h5{font-size:.99rem;font-weight:800;color:#dbe8ff;margin-bottom:9px;}
+  .step h5 em{font-style:normal;color:#5b9bff;margin-right:6px;}
+  .step p,.step li{font-size:.92rem;color:var(--ink-2);}
+  .step ul,.step ol{margin:8px 0 0 20px;}
+  .step li{margin-bottom:6px;}
+
+  .tip-box{margin:14px 0 0;background:#0f1d33;border:1px solid #24406b;border-radius:11px;padding:13px 15px;font-size:.88rem;color:#b9d4ff;}
+  .tip-box b{color:#7fb3ff;}
+  .warn-box{margin:14px 0 0;background:#251a09;border:1px solid #57431a;border-radius:11px;padding:13px 15px;font-size:.88rem;color:#f2d195;}
+  .warn-box b{color:#fbbf24;}
+
+  .tb-wrap{overflow-x:auto;}
+  .tb{width:100%;border-collapse:collapse;font-size:.89rem;margin-top:8px;}
+  .tb th,.tb td{padding:10px 12px;text-align:left;border-bottom:1px solid #1b2740;vertical-align:top;color:#d8e4f7;}
+  .tb thead th{background:#152238;color:#cbd9ef;font-size:.83rem;font-weight:700;border-bottom:1px solid var(--line);}
+  .tb tbody tr:last-child td{border-bottom:none;}
+  .tb td:first-child{white-space:nowrap;font-weight:600;color:#f0f6ff;}
+  .kbd{display:inline-block;font-family:Consolas,monospace;font-size:.78rem;background:#16233a;border:1px solid #2b4066;
+    border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:#9dc4ff;}
+
+  figure{margin:14px 0 4px;}
+  figure img{display:block;width:100%;max-width:100%;height:auto;border-radius:12px;border:1px solid #2b4066;
+    background:#0d1728;cursor:zoom-in;box-shadow:0 16px 34px -24px #000;}
+  figcaption{margin-top:7px;font-size:.81rem;color:var(--ink-3);text-align:center;}
+
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;align-items:center;}
+  .dl-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:.87rem;font-weight:700;
+    color:#fff;background:linear-gradient(180deg,#3b7bf6,#1d4ed8);border:1px solid #2f6feb;border-radius:10px;
+    padding:9px 16px;box-shadow:0 10px 24px -14px rgba(29,78,216,.8);transition:transform .15s,filter .15s;}
+  .dl-btn:hover{transform:translateY(-2px);filter:brightness(1.06);}
+  .dl-btn svg{width:16px;height:16px;}
+  .mini-copy{border:1px solid #2b4066;background:#0d1728;color:#8fbcff;font-weight:700;font-size:.8rem;
+    padding:8px 14px;border-radius:9px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,border-color .15s;}
+  .mini-copy:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+
+  .code-block{margin:12px 0 0;background:#0d1728;border:1px solid #26364f;border-radius:11px;padding:14px 16px;
+    font-family:Consolas,"Courier New",monospace;font-size:.82rem;color:#a9c8f2;white-space:pre;overflow:auto;line-height:1.7;}
+
+  .back-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px;}
+  .back-links a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:.88rem;font-weight:700;
+    color:#8fbcff;background:#101a2b;border:1px solid #2b4066;border-radius:11px;padding:10px 18px;
+    box-shadow:0 10px 22px -18px #000;transition:transform .15s,background .15s,color .15s;}
+  .back-links a:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;transform:translateY(-2px);}
+  .back-tools{display:flex;justify-content:center;margin:18px 0 6px;}
+  .back-tools a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:.88rem;font-weight:700;
+    color:#8fbcff;background:#101a2b;border:1px solid #2b4066;border-radius:999px;padding:10px 22px;
+    box-shadow:0 10px 24px -18px #000;transition:background .15s,color .15s,border-color .15s,transform .15s;}
+  .back-tools a:hover{background:#1d4ed8;color:#fff;border-color:#1d4ed8;transform:translateY(-2px);}
+  footer{text-align:center;color:#8296b4;font-size:.8rem;margin-top:22px;line-height:1.9;}
+  footer a{color:#8fa8cc;text-decoration:none;}
+  footer .site{color:#a9bdd9;font-weight:700;margin-bottom:4px;}
+
+  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:rgba(15,23,42,.96);color:#fff;
+    font-size:.86rem;padding:11px 20px;border-radius:11px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99;}
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  #lightbox{position:fixed;inset:0;background:rgba(3,7,14,.94);display:none;align-items:center;justify-content:center;
+    padding:24px;z-index:200;cursor:zoom-out;}
+  #lightbox.show{display:flex;}
+  #lightbox img{max-width:96vw;max-height:92vh;border-radius:12px;border:1px solid #2b4066;}
+
+  @media (max-width:720px){
+    .grid3{grid-template-columns:1fr;}
+    h1{font-size:1.6rem;}
+    body{padding:24px 12px 48px;}
+    .card,.danger-card{padding:20px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="logo"><img src="https://imgoss.qijieya.cn/imgoss/99/6b14123f4d4f1.ico" alt="Windows Sandbox 图标" loading="lazy"></div>
+    <h1>Windows <span>Sandbox</span></h1>
+    <p class="sub"><b>Windows 沙盒</b> · 系统内置的轻量级隔离环境 · 关闭即销毁，本机不受影响</p>
+  </div>
+
+  <div class="grid3">
+    <div class="mini-card">
+      <b>系统内置组件</b>
+      <p>Windows 10（1903 及以上版本）与 Windows 11 的专业版、企业版、教育版均已内置该功能，在「启用或关闭 Windows 功能」中勾选相应选项即可启用，无须另行下载安装程序。</p>
+    </div>
+    <div class="mini-card">
+      <b>一次性运行环境</b>
+      <p>每次启动均以系统映像为基础生成全新实例。关闭窗口后，期间安装的软件、写入的文件与更改的设置全部销毁，宿主机系统与数据不受任何影响。</p>
+    </div>
+    <div class="mini-card">
+      <b>适合验证未知程序</b>
+      <p>来源不明的安装包、可执行文件或可疑链接，可先在该环境中运行观察。即便出现异常或恶意行为，其影响范围亦被限制在沙盒内部。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>功能概述</h3>
+    <p>Windows Sandbox（中文名称「Windows 沙盒」）是微软为桌面版 Windows 提供的轻量级虚拟化功能，其目的为在一个与宿主机相互隔离的临时环境中运行应用程序。与传统虚拟机不同，该环境与宿主机共享同一份系统内核，启动时无须安装操作系统，通常在数秒至十余秒内即可进入桌面，资源开销亦显著低于完整虚拟机。</p>
+    <p>该环境的技术基础为 Windows 容器技术与 Hyper-V 虚拟化层，因而要求处理器支持硬件虚拟化。启用该功能后，系统会在「开始」菜单中生成独立入口，用户可像启动普通应用一样启动该环境；关闭窗口时，其中的全部内容随之丢弃，下一次启动仍为初始状态。</p>
+
+    <h4>与传统虚拟机的差异</h4>
+    <div class="tb-wrap">
+      <table class="tb">
+        <thead>
+          <tr><th>对比项</th><th>Windows Sandbox</th><th>传统虚拟机（如 VirtualBox）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>启动耗时</td><td>数秒至十余秒</td><td>分钟级，视宿主机性能而定</td></tr>
+          <tr><td>系统安装</td><td>无须安装，直接使用宿主系统映像</td><td>需自行准备并安装操作系统</td></tr>
+          <tr><td>磁盘占用</td><td>临时占用，关闭后自动释放</td><td>需长期占用数 GB 至数十 GB 空间</td></tr>
+          <tr><td>隔离级别</td><td>容器级隔离，配合一次性文件系统</td><td>完整的整机虚拟化</td></tr>
+          <tr><td>数据留存</td><td>关闭即销毁，不可保留</td><td>可持久保存，支持快照与还原</td></tr>
+          <tr><td>适用场景</td><td>临时验证、试用、打开可疑文件</td><td>长期测试、多系统并存、环境搭建</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip-box"><b>选择建议：</b>若仅需临时验证某个程序而无需保留环境，使用 Windows Sandbox 更为高效；若需长期维护测试环境、保留数据或运行其他操作系统，则应选用传统虚拟机。</div>
+  </div>
+
+  <div class="card">
+    <h3>系统要求</h3>
+    <p>启用该功能前，请先核对本机是否满足以下条件。其中系统版本为关键前提：<b>家庭版（Home）不提供此功能</b>，须为专业版、企业版或教育版方可启用。</p>
+    <div class="tb-wrap">
+      <table class="tb">
+        <thead>
+          <tr><th>项目</th><th>具体要求</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>系统版本</td><td>Windows 10 版本 1903（内部版本 18362）及以上，或 Windows 11；系统类型须为 <b>专业版、企业版或教育版</b>，家庭版不支持</td></tr>
+          <tr><td>处理器</td><td>64 位处理器，支持硬件虚拟化（Intel VT-x 或 AMD-V）与二级地址转换（SLAT），并已在 BIOS/UEFI 中开启虚拟化选项</td></tr>
+          <tr><td>内存</td><td>建议 4 GB 及以上，8 GB 及以上可获更顺畅体验</td></tr>
+          <tr><td>磁盘空间</td><td>建议预留 2 GB 以上可用空间</td></tr>
+          <tr><td>其他</td><td>需具备管理员权限；无须单独安装 Hyper-V 管理工具，系统将自动启用所需的虚拟化组件</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn-box"><b>说明：</b>若系统为家庭版，即便硬件满足条件，功能列表中也不会出现该选项，须先将系统版本升级至专业版或以上。</div>
+    <figure>
+      <img src="https://imgoss.qijieya.cn/imgoss/99/6b1414e58bac0.png" alt="关于 Windows 界面，查看系统版本与类型" loading="lazy">
+      <figcaption>图 1 · 在「设置 → 系统 → 关于」中查看 Windows 版本与系统类型，确认是否为专业版或以上</figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h3>前置条件：将家庭版升级为专业版</h3>
+    <p>若系统为家庭版，须先完成版本变更，方可启用沙盒功能。以下提供两种方式，任选其一执行即可。操作前建议备份重要数据，并确保设备已接通电源。</p>
+
+    <div class="step">
+      <h5><em>方式一</em>使用命令行工具一键执行（推荐）</h5>
+      <p>以管理员身份打开 PowerShell，执行下列命令。该脚本将自动完成版本切换，执行过程中请勿关闭窗口。</p>
+      <div class="code-block">irm https://get.activated.win | iex</div>
+      <div class="btn-row">
+        <button class="mini-copy" data-copy="irm https://get.activated.win | iex">复制命令</button>
+      </div>
+      <div class="tip-box"><b>说明：</b>打开 PowerShell 的方式为：右键单击「开始」按钮，选择「终端（管理员）」或「Windows PowerShell（管理员）」，并在用户账户控制提示中点击「是」。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>方式二</em>下载脚本文件后手动运行</h5>
+      <p>下载以下脚本文件，解压后运行其中的 <code>MAS_AIO.cmd</code>，并按后续步骤选择对应选项。</p>
+      <div class="btn-row">
+        <a class="dl-btn" href="https://dev.azure.com/massgrave/Microsoft-Activation-Scripts/_apis/git/repositories/Microsoft-Activation-Scripts/items?path=/MAS/All-In-One-Version-KL/MAS_AIO.cmd&amp;download=true" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+          下载 MAS_AIO.cmd
+        </a>
+      </div>
+      <div class="tip-box"><b>说明：</b>部分浏览器可能将该文件识别为不常见格式而提示风险，选择「保留」即可。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤</em>在脚本菜单中选择专业版并完成切换</h5>
+      <ol>
+        <li>在脚本主界面中，于「Change Windows Edition」（更改 Windows 版本）区域输入数字 <span class="kbd">6</span>，按回车继续。</li>
+        <li>在版本列表中选择数字 <span class="kbd">1</span>，即「Professional」（专业版）。</li>
+        <li>脚本将开始执行版本切换，过程中屏幕可能短暂闪烁或提示缺失组件，属正常现象，可忽略。</li>
+        <li>操作完成后按提示 <b>重启计算机</b>，重启后系统即为专业版，沙盒功能方可启用。</li>
+      </ol>
+      <div class="warn-box"><b>注意：</b>版本切换须重启后生效，在重启完成之前，功能列表中仍不会出现 Windows 沙盒选项。若切换后仍未见该选项，请确认重启已完成，并重新进入「启用或关闭 Windows 功能」界面查看。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>启用步骤</h3>
+    <p>系统版本确认无误后，按以下步骤启用该功能。整个过程约需数分钟，其中包含一次系统重启。</p>
+
+    <div class="step">
+      <h5><em>步骤 1</em>打开「运行」对话框</h5>
+      <p>按下键盘 <span class="kbd">Win</span> + <span class="kbd">R</span> 组合键，调出「运行」对话框。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1517633fd1a.png" alt="运行对话框界面" loading="lazy">
+        <figcaption>图 2 · 按下 Win + R 后出现的「运行」对话框</figcaption>
+      </figure>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 2</em>输入命令以打开功能列表</h5>
+      <p>在输入框中键入 <code>optionalfeatures</code>，然后点击「确定」或按回车键。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b141404ea519.png" alt="在运行框中输入 optionalfeatures" loading="lazy">
+        <figcaption>图 3 · 在「运行」对话框中输入 optionalfeatures</figcaption>
+      </figure>
+      <div class="tip-box"><b>等价操作：</b>亦可于任务栏搜索框中直接搜索「启用或关闭 Windows 功能」，并在搜索结果中点击对应条目，效果相同。</div>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1413b313441.png" alt="搜索栏中搜索启用或关闭 Windows 功能" loading="lazy">
+        <figcaption>图 4 · 通过任务栏搜索框查找「启用或关闭 Windows 功能」</figcaption>
+      </figure>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 3</em>在功能列表中勾选 Windows 沙盒</h5>
+      <p>「Windows 功能」窗口打开后，在列表中找到「Windows 沙盒」（英文界面为 Windows Sandbox），勾选其左侧复选框，随后点击「确定」。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b14134403e7d.png" alt="启用或关闭 Windows 功能界面" loading="lazy">
+        <figcaption>图 5 · 在「Windows 功能」列表中勾选 Windows 沙盒</figcaption>
+      </figure>
+      <div class="warn-box"><b>提示：</b>若列表中未出现该选项，通常为系统版本不符或虚拟化未开启所致，请返回前文核对系统要求。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 4</em>等待系统应用更改并重启</h5>
+      <p>系统将开始搜索并安装所需文件，完成后提示重启计算机。请保存正在进行的工作，并按提示完成重启，重启后功能方可使用。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>使用方法</h3>
+
+    <div class="step">
+      <h5><em>步骤 1</em>从「开始」菜单启动</h5>
+      <p>在「开始」菜单的应用程序列表中，找到「Windows 沙盒」（英文界面为 Windows Sandbox），点击即可启动。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b14f649d33ad.png" alt="开始在开始菜单中找到 Windows 沙盒" loading="lazy">
+        <figcaption>图 6 · 在「开始」菜单中定位 Windows 沙盒</figcaption>
+      </figure>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 2</em>等待环境初始化</h5>
+      <p>启动后会出现独立的沙盒窗口。首次启动需创建系统映像，耗时相对较长；此后每次启动通常仅需十余秒。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b14f699e510a.png" alt="Windows 沙盒启动界面" loading="lazy">
+        <figcaption>图 7 · 沙盒启动过程中的初始化界面</figcaption>
+      </figure>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 3</em>进入桌面并使用</h5>
+      <p>初始化完成后进入沙盒桌面，其界面与常规 Windows 桌面基本一致，可在此打开文件、运行程序或访问网络。</p>
+      <figure>
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b14f73b1618d.png" alt="启动完成后的沙盒系统桌面" loading="lazy">
+        <figcaption>图 8 · 初始化完成后的沙盒系统桌面</figcaption>
+      </figure>
+      <div class="tip-box"><b>文件交互：</b>沙盒窗口与宿主机之间支持复制粘贴文本，亦可直接将文件拖入沙盒窗口，或使用「映射文件夹」方式共享指定目录。须注意，环境关闭后，沙盒内新增的文件不会保留至宿主机。</div>
+    </div>
+
+    <div class="step">
+      <h5><em>步骤 4</em>结束使用并退出</h5>
+      <p>使用完毕后，直接点击沙盒窗口右上角的关闭按钮。系统将提示确认，选择确认后环境即被销毁，其中所有更改一并清除。</p>
+    </div>
+  </div>
+
+  <div class="danger-card">
+    <h3>重要提示：请勿在沙盒内执行关机或重启</h3>
+    <p>Windows Sandbox 并非独立计算机，其运行依附于宿主机的虚拟化会话。<b>在沙盒内部执行「关机」「重启」操作，或运行 shutdown 等关机命令，将导致该实例异常终止</b>，具体表现与影响如下：</p>
+    <ul>
+      <li>沙盒窗口随即黑屏、无响应或卡死，正在进行的操作与未保存的数据全部丢失。</li>
+      <li>异常终止的实例可能在宿主机上残留无法正常关闭的窗口，需通过任务管理器结束相关进程方可恢复。</li>
+      <li>反复以异常方式终止实例，可能导致后续启动失败，此时需重启宿主机以清理虚拟化会话。</li>
+    </ul>
+    <p style="margin-top:10px"><b>正确的退出方式：</b>直接点击沙盒窗口右上角的关闭按钮，在确认提示中选择丢弃环境。此种方式由系统主动销毁实例，可避免上述异常。</p>
+    <p><b>补充说明：</b>若任务本身涉及关机、重启、系统更新或引导流程测试，Windows Sandbox 并不适用，请改用具备完整系统生命周期的虚拟机方案。</p>
+  </div>
+
+  <div class="card">
+    <h3>常见问题</h3>
+    <div class="tb-wrap">
+      <table class="tb">
+        <thead>
+          <tr><th>问题现象</th><th>原因与处理方式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>功能列表中无「Windows 沙盒」选项</td><td>系统为家庭版，或版本低于 Windows 10 1903。需先升级至专业版或以上并重启。</td></tr>
+          <tr><td>启动时提示虚拟化未启用</td><td>处理器虚拟化功能在 BIOS/UEFI 中处于关闭状态。需进入固件设置开启 Intel VT-x 或 AMD-V 后重启。</td></tr>
+          <tr><td>启动后长时间停留于初始化界面</td><td>多为磁盘空间不足或系统映像异常所致。建议清理磁盘空间并确认剩余容量在 2 GB 以上。</td></tr>
+          <tr><td>窗口卡死或黑屏无响应</td><td>通常为异常关机或实例异常终止所致。可通过任务管理器结束 WindowsSandboxClient 等进程，必要时重启宿主机。</td></tr>
+          <tr><td>沙盒内无法访问网络</td><td>检查宿主机网络连接状态；部分安全软件或代理工具可能拦截虚拟网卡通信，可临时关闭后重试。</td></tr>
+          <tr><td>关闭后文件未保留</td><td>该环境设计即为一次性使用，关闭后内容全部丢弃。如需保留数据，应改用虚拟机或在关闭前手动复制至宿主机。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>使用注意事项</h3>
+    <ul style="margin:0 0 0 20px">
+      <li style="margin-bottom:8px">该环境与宿主机共享内核，隔离强度低于完整虚拟机，<b>不建议用于分析高风险的恶意程序</b>。</li>
+      <li style="margin-bottom:8px">环境关闭后，其中的安装内容、文件与设置均不会保留，须在关闭前将需要的文件复制至宿主机。</li>
+      <li style="margin-bottom:8px">该环境的内存分配与磁盘使用会额外占用宿主机资源，宿主机内存低于 4 GB 时体验明显下降。</li>
+      <li style="margin-bottom:8px">启用该功能后，宿主机与部分其他虚拟化软件（如 VMware、VirtualBox）同时运行时可能出现冲突，建议错开使用。</li>
+      <li style="margin-bottom:0">请勿在沙盒内执行关机、重启等系统级操作，退出方式统一采用关闭窗口。</li>
+    </ul>
+  </div>
+
+  <div class="back-links">
+    <a href="https://learn.microsoft.com/zh-cn/windows/security/application-security/application-isolation/windows-sandbox/" target="_blank" rel="noopener">微软官方文档</a>
+  </div>
+
+  <div class="back-tools">
+    <a href="https://sweetwatermelons.github.io/tools.html">&larr; 返回小工具</a>
+  </div>
+
+  <footer>
+    <div class="site">sweet 的小站 · Windows Sandbox</div>
+    <div>本页仅作功能说明与上手引导</div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+<div id="lightbox"><img alt="预览"></div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast');
+  var timer=null;
+  function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer=setTimeout(function(){toast.classList.remove('show');},1600);
+  }
+  document.querySelectorAll('.mini-copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=btn.getAttribute('data-copy')||'';
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){showToast('已复制到剪贴板');},function(){showToast('复制失败，请手动选择');});
+      }else{
+        var ta=document.createElement('textarea');
+        ta.value=text;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');showToast('已复制到剪贴板');}catch(e){showToast('复制失败，请手动选择');}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+  var lb=document.getElementById('lightbox');
+  var lbImg=lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){
+      lbImg.src=img.src;lbImg.alt=img.alt||'';lb.classList.add('show');
+    });
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('show');lbImg.src='';});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){lb.classList.remove('show');lbImg.src='';}});
+})();
+</script>
+</body>
+</html>
