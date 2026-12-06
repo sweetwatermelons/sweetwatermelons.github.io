@@ -153,7 +153,7 @@
     <div class="tb-wrap">
       <table class="tb">
         <thead>
-          <tr><th>对比项</th><th>Windows Sandbox</th><th>传统虚拟机（如 VirtualBox）</th></tr>
+          <tr><th>对比项</th><th>Windows Sandbox</th><th>传统虚拟机（如 VMware / VirtualBox）</th></tr>
         </thead>
         <tbody>
           <tr><td>启动耗时</td><td>数秒至十余秒</td><td>分钟级，视宿主机性能而定</td></tr>
@@ -186,9 +186,17 @@
       </table>
     </div>
     <div class="warn-box"><b>说明：</b>若系统为家庭版，即便硬件满足条件，功能列表中也不会出现该选项，须先将系统版本升级至专业版或以上。</div>
+
+    <h4>如何确认本机版本</h4>
+    <p>按下 <span class="kbd">Win</span> + <span class="kbd">R</span> 打开「运行」对话框，在输入框中键入 <code>winver</code>，回车确认。</p>
     <figure>
-      <img src="https://imgoss.qijieya.cn/imgoss/99/6b1414e58bac0.png" alt="关于 Windows 界面，查看系统版本与类型" loading="lazy">
-      <figcaption>图 1 · 在「设置 → 系统 → 关于」中查看 Windows 版本与系统类型，确认是否为专业版或以上</figcaption>
+      <img src="https://imgoss.qijieya.cn/imgoss/99/6b1414436d582.png" alt="在运行对话框中输入 winver 命令" loading="lazy">
+      <figcaption>图 1 · 在「运行」对话框中输入 winver 命令</figcaption>
+    </figure>
+    <p>随后系统将弹出「关于 Windows」窗口。其中「版本」一行显示具体版本号，「OS 名称」或版本类型一行显示当前为专业版、家庭版或其他版本，据此即可判断是否满足启用条件。</p>
+    <figure>
+      <img src="https://imgoss.qijieya.cn/imgoss/99/6b1414e58bac0.png" alt="关于 Windows 窗口，显示版本号与版本类型" loading="lazy">
+      <figcaption>图 2 · 「关于 Windows」窗口，可查看版本号与系统版本类型</figcaption>
     </figure>
   </div>
 
@@ -236,11 +244,8 @@
 
     <div class="step">
       <h5><em>步骤 1</em>打开「运行」对话框</h5>
-      <p>按下键盘 <span class="kbd">Win</span> + <span class="kbd">R</span> 组合键，调出「运行」对话框。</p>
-      <figure>
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1517633fd1a.png" alt="运行对话框界面" loading="lazy">
-        <figcaption>图 2 · 按下 Win + R 后出现的「运行」对话框</figcaption>
-      </figure>
+      <p>按下键盘 <span class="kbd">Win</span> + <span class="kbd">R</span> 组合键，屏幕左下角即弹出「运行」对话框，其输入框默认为空，可直接键入命令。</p>
+      <div class="tip-box"><b>说明：</b>该对话框与前文查看系统版本时所用为同一入口，输入不同命令即可打开不同系统功能。</div>
     </div>
 
     <div class="step">
