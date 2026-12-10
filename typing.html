@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在线打字练习 · 中英文指法教学与练习 · sweet🍉的小站</title>
+<style>
+:root{
+  --bg:#0f1620;--bg2:#16202d;--panel:#1b2735;--panel2:#22303f;
+  --line:#2c3d50;--tx:#e6edf5;--tx2:#9fb0c4;--tx3:#6f8298;
+  --ok:#4fae7e;--bad:#d9576d;--warn:#d9a441;--acc:#3f7fbf;--acc2:#c08a5a;
+  --radius:14px;--halo:0 8px 30px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb;--bg2:#eaf0f7;--panel:#fff;--panel2:#f0f5fb;
+  --line:#d7e2ee;--tx:#1a2634;--tx2:#4a5c70;--tx3:#7d8fa4;
+  --ok:#2f7d5c;--bad:#c0392b;--warn:#9c7a1e;--acc:#2f6f9e;--acc2:#a9743f;
+  --halo:0 8px 26px rgba(30,60,90,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 700px at 15% -10%,var(--bg2),var(--bg)) fixed;
+  color:var(--tx);font-family:"Kaiti SC","KaiTi","楷体","STKaiti","Songti SC","SimSun",serif;
+  min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Cascadia Mono","JetBrains Mono",Consolas,monospace}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.topbar{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;white-space:nowrap}
+.logo .dot{width:11px;height:11px;border-radius:4px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--acc)}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--tx2);padding:8px 13px;
+  border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;font-family:inherit;transition:.18s}
+nav button:hover{color:var(--tx);background:var(--panel)}
+nav button.on{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 18px rgba(90,169,255,.28)}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+  color:var(--tx2);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.18s}
+.iconbtn:hover{color:var(--tx);border-color:var(--acc)}
+main{padding:26px 0 70px}
+.view{display:none;animation:fade .28s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+h2{font-size:19px;margin:26px 0 10px}
+h3{font-size:15.5px;margin:18px 0 8px}
+p.sub{color:var(--tx2);margin:0 0 20px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--halo)}
+.card+.card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.badge.acc{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+button.btn{font-family:inherit;font-size:14px;font-weight:700;padding:11px 20px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel2);color:var(--tx);transition:.18s}
+button.btn:hover{transform:translateY(-1px);border-color:var(--acc)}
+button.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;box-shadow:0 8px 22px rgba(90,169,255,.3)}
+button.btn.ghost{background:transparent}
+button.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{flex:1 1 108px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;text-align:center}
+.stat b{display:block;font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat span{font-size:11.5px;color:var(--tx3);letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.stat.hot b{color:var(--acc)}
+.stat.good b{color:var(--ok)}
+.stat.bad b{color:var(--bad)}
+.typebox{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;font-size:21px;line-height:2;min-height:150px;max-height:320px;overflow:auto;
+  letter-spacing:.2px;cursor:text;transition:.2s}
+.typebox:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.typebox.cn{font-size:20px;letter-spacing:1.5px}
+.ch{position:relative;border-radius:3px;transition:color .08s,background .08s}
+.ch.ok{color:var(--ok)}
+.ch.bad{color:var(--bad);box-shadow:inset 0 -2px 0 var(--bad);border-radius:3px}
+.ch.cur{background:color-mix(in srgb,var(--acc) 26%,transparent);box-shadow:inset 0 -2px 0 var(--acc);border-radius:3px}
+.ch.cur::after{content:"";position:absolute;left:0;top:6%;height:88%;width:2px;background:var(--acc);animation:blink 1s steps(1) infinite;border-radius:2px}
+@keyframes blink{50%{opacity:0}}
+.ch.pend{color:var(--tx3)}
+#hiddenInput,#hiddenInputA,#hiddenInputT{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;background:transparent;border:0;padding:0;margin:0;color:transparent;caret-color:transparent;outline:none;box-shadow:none;appearance:none;-webkit-appearance:none;font-size:16px;line-height:2;z-index:1}
+#hiddenInput::selection,#hiddenInputA::selection,#hiddenInputT::selection{background:transparent;color:transparent}
+#hiddenInput::-webkit-input-placeholder,#hiddenInputA::-webkit-input-placeholder,#hiddenInputT::-webkit-input-placeholder{color:transparent}
+.kb{margin-top:18px;display:flex;flex-direction:column;gap:7px;user-select:none}
+/* ============ 虚拟键盘：标准 104 键，1u=40px，主键区每排恒 15u ============ */
+#kb1{--ku:40px;--kg:6px;--kbh:42px;--kbw:calc(15*var(--ku) - var(--kg))}
+#kb1 .kbstage{display:flex;gap:20px;align-items:flex-start;width:max-content;transform-origin:top left}
+#kb1 .kbmain{display:flex;flex-direction:column;gap:var(--kg);flex:0 0 auto}
+/* 键宽与行 gap 同时扣掉 kg：无论一排几个键，总宽恒为 15u-kg，各排左右边界严格对齐 */
+#kb1 .krow{display:flex;flex-wrap:nowrap;gap:var(--kg);width:var(--kbw)}
+#kb1 .key{position:relative;box-sizing:border-box;min-width:0;height:var(--kbh);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 6px;
+  border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--tx2);
+  font:600 13px/1 Consolas,"Cascadia Mono","Microsoft YaHei",monospace;
+  transition:transform .06s,background .12s,color .12s,border-color .12s,box-shadow .12s}
+#kb1 .krow>.key{flex:0 0 auto;width:calc(var(--ku)*var(--w) - var(--kg))}
+#kb1 .key .up{position:absolute;left:5px;top:3.5px;font-size:8.5px;line-height:1;font-weight:700;color:var(--tx3);opacity:.8}
+#kb1 .key .bs{display:block;line-height:1}
+#kb1 .key .bump{position:absolute;left:50%;bottom:2.5px;transform:translateX(-50%);width:11px;height:2px;border-radius:2px;background:var(--tx3);opacity:.6}
+#kb1 .key.wide{justify-content:center;padding:0 2px;font:600 11.5px/1.15 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+#kb1 .key.space{justify-content:center;padding:0}
+#kb1 .key.hl{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;
+  transform:translateY(2px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+#kb1 .key.hl .up{color:rgba(255,255,255,.85)}
+#kb1 .key.hl .bump{background:rgba(255,255,255,.9);opacity:1}
+#kb1 .key.needshift{border:1.5px dashed var(--acc);color:var(--acc);background:transparent}
+#kb1 .key.press{transform:translateY(2px);background:color-mix(in srgb,var(--ok) 26%,var(--panel2));color:var(--tx)}
+#kb1 .key.bad{background:color-mix(in srgb,#ef4444 36%,var(--panel2));border-color:#ef4444;color:#fff;animation:keyShake .18s}
+#kb1 .key.bad .up{color:rgba(255,255,255,.9)}
+@keyframes keyShake{0%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+/* 功能区（导航 3 列）/ 数字区（4 列，+ 与 Enter 竖跨两行，0 横跨两列） */
+#kb1 .kbside{display:flex;gap:16px;padding-left:20px;border-left:1px dashed var(--line);flex:0 0 auto;align-items:flex-start}
+#kb1 .kbgroup{display:grid;gap:var(--kg);flex:0 0 auto;grid-auto-rows:var(--kbh)}
+#kb1 .kbnav{grid-template-columns:repeat(3,calc(var(--ku) - var(--kg)))}
+#kb1 .kbnum{grid-template-columns:repeat(4,calc(var(--ku) - var(--kg)))}
+#kb1 .kbgroup>.key{width:auto;height:100%;padding:0 2px;font-size:12px;justify-content:center}
+#kb1 .kbgroup>.key.span2v{grid-row:span 2}
+#kb1 .kbgroup>.key.span2h{grid-column:span 2}
+#kb1 .key.gapkey{visibility:hidden}
+.finger-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:12px;color:var(--tx3)}
+.finger-legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.lessonlist{display:grid;gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);cursor:pointer;transition:.18s}
+.lesson:hover{border-color:var(--acc);transform:translateX(3px)}
+.lesson .no{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-weight:800;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:13px}
+.lesson.done .no{background:var(--ok)}
+.lesson .info{flex:1;min-width:0}
+.lesson .info b{display:block;font-size:14.5px}
+.lesson .info small{color:var(--tx3);font-size:12px}
+.tips{display:grid;gap:10px}
+.tip{display:flex;gap:11px;padding:12px 14px;background:var(--panel2);border-left:3px solid var(--acc);
+  border-radius:0 10px 10px 0;font-size:13.5px;color:var(--tx2)}
+.tip b{color:var(--tx)}
+kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);
+  border-bottom-width:2px;font-size:12.5px;font-family:Consolas,monospace;color:var(--tx)}
+.artcard{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);cursor:pointer;transition:.18s;height:100%}
+.artcard:hover{border-color:var(--acc);transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+.artcard b{font-size:14.5px}
+.artcard small{color:var(--tx3);font-size:12px;line-height:1.5}
+.artcard .meta{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.modal{position:fixed;inset:0;background:rgba(5,10,18,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:100;padding:20px}
+.modal.on{display:grid}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:520px;width:100%;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+.bigscore{font-size:60px;font-weight:900;letter-spacing:-2px;line-height:1;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  display:flex;align-items:flex-end;justify-content:center;gap:5px}
+.bigscore .unitTag{font-size:14px;font-weight:800;letter-spacing:1px;color:var(--tx3);
+  -webkit-text-fill-color:var(--tx3);background:none;padding-bottom:9px}
+.grade{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--tx3);font-size:11.5px;letter-spacing:.7px;text-transform:uppercase}
+tr:hover td{background:var(--panel2)}
+.bar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .2s}
+.center{text-align:center}
+.mt{margin-top:14px}.mt2{margin-top:22px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flex1{flex:1}
+footer{color:var(--tx3);font-size:12.5px;text-align:center;padding:30px 0 10px}
+
+.backtool{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--tx2);border-radius:12px;padding:9px 18px;font-size:13.5px;font-weight:500;transition:.18s;box-shadow:var(--halo)}
+.backtool:hover{transform:translateY(-2px);border-color:var(--acc);color:var(--acc)}
+.backtool b{font-weight:600}
+.footnote{margin-top:10px;font-size:11.5px;opacity:.75}
+footer{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0 26px}
+
+/* ========== 细化滚动条（透明、圆润） ========== */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx3) 38%,transparent) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx3) 34%,transparent);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--acc) 60%,transparent);background-clip:content-box}
+*::-webkit-scrollbar-corner{background:transparent}
+
+/* ========== 主窗口内的精致询问框 ========== */
+.askmask{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--bg) 46%,rgba(4,8,14,.36));backdrop-filter:blur(7px) saturate(1.06);
+  opacity:0;transition:opacity .2s ease}
+.askmask.on{opacity:1}
+.askbox{width:min(92vw,404px);background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:26px 26px 20px;text-align:center;box-shadow:0 34px 80px -34px rgba(0,0,0,.72);
+  transform:translateY(12px) scale(.965);opacity:0;
+  transition:transform .26s cubic-bezier(.2,.9,.3,1.06),opacity .26s ease}
+.askmask.on .askbox{transform:none;opacity:1}
+.askico{width:46px;height:46px;margin:0 auto 13px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:800;line-height:1;color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--warn) 34%,transparent)}
+.askbox.danger .askico{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent);
+  border-color:color-mix(in srgb,var(--bad) 34%,transparent)}
+.askbox h3{margin:0 0 9px;font-size:16.5px;letter-spacing:.2px}
+.askbox p{margin:0;color:var(--tx);opacity:.82;font-size:13.5px;line-height:1.7}
+.askbtns{display:flex;gap:10px;margin-top:22px}
+.askbtns .btn{flex:1;justify-content:center;text-align:center}
+.askbtns .btn.ghost{background:color-mix(in srgb,var(--tx) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--tx) 32%,transparent);color:var(--tx);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.askbtns .btn.ghost:hover{background:color-mix(in srgb,var(--tx) 20%,transparent)}
+html[data-theme="light"] .askbtns .btn.ghost{background:#eaeef3;border-color:#b7c2cf;box-shadow:none}
+html[data-theme="light"] .askbtns .btn.ghost:hover{background:#dfe5ec}
+.askbtns .btn:focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 72%,transparent);outline-offset:2px}
+html[data-theme="light"] .askmask{background:rgba(14,21,30,.42)}
+html[data-theme="light"] .askbox{box-shadow:0 30px 70px -30px rgba(16,26,38,.45)}
+.btn.danger{background:linear-gradient(180deg,var(--bad),color-mix(in srgb,var(--bad) 80%,#000));color:#fff;
+  border:1px solid color-mix(in srgb,var(--bad) 70%,#000)}
+.btn.danger:hover{filter:brightness(1.07)}
+
+/* ========== 轻提示 ========== */
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,16px);z-index:310;
+  background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);color:var(--tx);
+  padding:11px 20px;border-radius:12px;font-size:13.5px;box-shadow:var(--halo);opacity:0;
+  transition:transform .24s,opacity .24s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+
+/* ========== 文章工具条 ========== */
+.artbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.artbar input{flex:1;min-width:210px;background:var(--panel);border:1px solid var(--line);color:var(--tx);
+  border-radius:11px;padding:10px 14px;font-size:13.5px;outline:none;transition:.18s;font-family:inherit}
+.artbar input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
+.alang{display:flex;gap:6px;flex:none}
+.alang button{border:1px solid var(--line);background:var(--panel);color:var(--tx2);border-radius:10px;
+  padding:8px 15px;font-size:13px;cursor:pointer;transition:.16s;font-family:inherit}
+.alang button:hover{color:var(--acc)}
+.alang button.on{color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600}
+.tagbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tagchip{border:1px solid var(--line);background:var(--panel);color:var(--tx2);border-radius:99px;
+  padding:5px 13px;font-size:12.5px;cursor:pointer;transition:.16s;font-family:inherit}
+.tagchip:hover{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.tagchip.on{background:color-mix(in srgb,var(--acc) 16%,transparent);border-color:var(--acc);color:var(--acc);font-weight:600}
+.artcard .tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.artcard .tg{font-size:11.5px;color:var(--tx3);border:1px solid var(--line);border-radius:7px;padding:1px 7px}
+.artempty{grid-column:1/-1;color:var(--tx3);font-size:13.5px;padding:18px 0}
+
+/* ========== 记录行的删除按钮 ========== */
+.rowdel{width:24px;height:24px;line-height:1;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--tx3);cursor:pointer;font-size:12px;transition:.16s;font-family:inherit}
+.rowdel:hover{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line));
+  background:color-mix(in srgb,var(--bad) 12%,transparent)}
+
+</style>
+
+<style id="r8css">
+:root{--s1:"Kaiti SC","KaiTi","楷体","STKaiti","Songti SC","SimSun",serif;
+      --s2:"Songti SC","SimSun","宋体","NSimSun","Kaiti SC",serif;
+      --s3:Georgia,"Times New Roman","Palatino Linotype",serif}
+body{font-family:var(--s1)}
+h1,h2,h3,.logo,nav button,.btn,.badge,.tagchip,table th,.kbtn{font-family:var(--s1)}
+h1{font-weight:700;letter-spacing:1.5px}
+.sub,.footnote,.tip,.bstip,.artcard small,.modalbox{font-family:var(--s2)}
+.logo{font-weight:700;letter-spacing:.6px}
+.logotext{font-family:var(--s1)}
+.sitesuffix{font-family:var(--s2);font-weight:400;font-size:13.5px;color:var(--tx3);letter-spacing:0}
+.typebox,.typebox span,.ch{font-family:var(--s3),var(--s2);letter-spacing:.2px}
+.mono,kbd{font-family:var(--s3),Consolas,monospace}
+/* hud 文案变长后重新排 */
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.stat b{font-family:var(--s3);letter-spacing:0}
+.stat span{font-size:11.5px;letter-spacing:.3px;white-space:nowrap}
+/* 主题下拉 */
+.thememenu-wrap{position:relative}
+.themebtn{width:auto!important;min-width:0;padding:0 11px;font-size:12px;font-family:var(--s1);letter-spacing:.5px}
+.thememenu{position:absolute;right:0;top:calc(100% + 8px);min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--halo);padding:6px;display:none;z-index:90}
+.thememenu.on{display:block}
+.thememenu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--tx2);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--s1)}
+.thememenu button:hover{background:var(--panel2);color:var(--tx)}
+.thememenu button.on{color:var(--acc);background:var(--panel2);font-weight:700}
+</style>
+<style id="r8css2">
+.myart-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.myart-hint{font-size:12px;color:var(--tx3);font-family:var(--s2)}
+.mycard{cursor:pointer}
+.mycard .rowdel{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);
+  background:transparent;color:var(--tx3);cursor:pointer;line-height:1;padding:0;font-size:12px}
+.mycard .rowdel:hover{color:var(--bad);border-color:var(--bad)}
+#pasteModal .modalbox{max-width:560px;width:92%}
+#pasteModal textarea{width:100%;min-height:200px;margin-top:10px;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--tx);
+  font-family:var(--s2);font-size:13.5px;line-height:1.85;resize:vertical;outline:none}
+#pasteModal input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--tx);font-family:var(--s2);font-size:13.5px;outline:none}
+.statops .opbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 0;
+  padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--panel2)}
+.statops .opbar.on{display:flex}
+.opcount{font-size:12.5px;color:var(--tx2);font-family:var(--s2)}
+.btn.sm{padding:6px 13px;font-size:12.5px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.btn.danger:hover{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+table.recent tr.sel td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+table.recent input[type=checkbox]{width:15px;height:15px;accent-color:var(--acc);cursor:pointer;vertical-align:middle}
+table.recent td,table.recent th{white-space:nowrap}
+#statsTable{overflow-x:auto}
+</style>
+<style id="r9css">
+/* ===== 打字区：分段显示，只纵向滚动，绝不横向溢出 ===== */
+.typebox{max-height:none!important;height:344px;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;padding:26px 28px!important;font-size:22px;line-height:2.05;letter-spacing:.35px}
+.typebox.cn{font-size:21px;letter-spacing:2px}
+.typebox>span{display:block;word-break:break-word;overflow-wrap:anywhere}
+.ch{position:relative;border-radius:4px;transition:color .12s,background .12s}
+.ch.pend{color:var(--tx3);opacity:.85}
+.ch.ok{color:var(--ok)}
+.ch.cur{background:color-mix(in srgb,var(--acc) 24%,transparent);box-shadow:inset 0 -2px 0 var(--acc)}
+.ch.bad{color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 13%,transparent)!important;box-shadow:inset 0 -2px 0 var(--bad)!important;font-weight:700;padding:0 1px;border-radius:3px}
+.ch.bad::after{content:none!important}
+.ch.hit{animation:hitok .5s ease-out}
+@keyframes hitok{0%{background:color-mix(in srgb,var(--ok) 62%,transparent);color:#fff;border-radius:4px}100%{background:transparent}}
+.pgtip{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12.5px;color:var(--tx3);font-family:var(--s2);flex-wrap:wrap}
+.pgtip .pgnow{color:var(--acc);font-weight:700;font-family:var(--s3);letter-spacing:.5px}
+.pgtip .pgbar{flex:1;max-width:240px;height:5px;border-radius:99px;background:var(--panel2);overflow:hidden;min-width:90px}
+.pgtip .pgbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .25s}
+.pausemask{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--panel2) 90%,transparent);
+  backdrop-filter:blur(3px);border-radius:var(--radius);z-index:4;cursor:pointer;text-align:center;padding:20px}
+.typebox.paused .pausemask{display:grid}
+.pausemask b{display:block;font-size:21px;font-family:var(--s1);letter-spacing:1px}
+.pausemask span{display:block;margin-top:8px;font-size:13px;color:var(--tx2);font-family:var(--s2)}
+/* ===== #r12 修复：练习标题过长不撑破布局；暂停遮罩明确可点 ===== */
+#pMode{max-width:min(42ch,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.pausemask{cursor:pointer;user-select:none;transition:background .18s}
+.pausemask:hover{background:color-mix(in srgb,var(--panel2) 80%,var(--acc) 20%)}
+/* ===== #r10css 排版厚度与文字清晰度：加大留白/字号/行高，解决「扁塌、太紧凑、字看不清」 ===== */
+main{padding:34px 0 88px!important}
+h1{font-size:30px!important;margin:0 0 12px!important;line-height:1.36!important;letter-spacing:0!important}
+h2{font-size:20.5px!important;margin:32px 0 14px!important;line-height:1.4!important}
+h3{font-size:16.5px!important;margin:22px 0 10px!important;line-height:1.45!important}
+p.sub{font-size:14.5px!important;line-height:1.9!important;margin:0 0 26px!important;max-width:78ch;color:var(--tx2)}
+.card{padding:26px 28px!important;border-radius:18px!important;box-shadow:0 10px 30px rgba(0,0,0,.05)!important}
+.card+.card{margin-top:22px!important}
+.grid{gap:20px!important}
+.hud{gap:16px!important;margin-bottom:24px!important}
+.hud .stat{padding:16px 18px!important;border-radius:14px!important;min-height:96px;display:flex!important;flex-direction:column;justify-content:center;gap:7px}
+.hud .stat b{font-size:32px!important;line-height:1.05!important}
+.hud .stat span{font-size:12.5px!important;letter-spacing:.9px!important;line-height:1.5!important;white-space:nowrap}
+.footnote{font-size:13px!important;line-height:1.8!important}
+.tip,.bstip{font-size:13.5px!important;line-height:1.8!important}
+/* 练习文本框：够高、行距舒展、字号清楚 */
+.typebox{height:auto!important;min-height:clamp(300px,40vh,440px)!important;max-height:clamp(340px,54vh,540px)!important;
+  padding:26px 30px!important;border-radius:16px!important;overflow-y:auto!important;overflow-x:hidden!important;line-height:2.05!important}
+.typebox>span{display:block;line-height:2.05!important;word-break:break-word;overflow-wrap:anywhere}
+.typebox.cn{font-size:22px!important;letter-spacing:2.4px!important}
+.typebox:not(.cn){font-size:19px!important;letter-spacing:.4px!important}
+/* 统计表格：行高与字号加厚，字不再发虚 */
+table.recent{font-size:14.5px!important;border-collapse:separate!important;border-spacing:0}
+table.recent th{padding:15px 14px!important;font-size:12.5px!important;letter-spacing:.7px!important;line-height:1.5!important}
+table.recent td{padding:16px 14px!important;line-height:1.7!important}
+table.recent tbody tr{height:58px}
+.reclink{font-size:14.5px!important;line-height:1.7!important;font-weight:600}
+#historyBox table{font-size:14px!important}
+#historyBox th{padding:13px 12px!important}
+#historyBox td{padding:14px 12px!important}
+/* 询问弹窗：标题与说明文字放大加行距，按钮加高 */
+.askmask{padding:26px!important}
+.askbox{padding:30px 30px 26px!important;border-radius:18px!important;max-width:460px!important}
+.askbox h3{font-size:21px!important;line-height:1.42!important;margin:14px 0 10px!important}
+.askbox p{font-size:15px!important;line-height:1.85!important;color:var(--tx2)!important;margin:0!important}
+.askbox .askico{width:46px!important;height:46px!important;font-size:24px!important}
+.askbox .askbtns{margin-top:26px!important;gap:12px!important;display:flex;justify-content:flex-end}
+.askbox .btn{min-height:46px!important;padding:12px 24px!important;font-size:14.5px!important}
+/* 文章卡片与工具条间距 */
+.artcard{padding:20px 22px!important;border-radius:14px!important}
+.artcard b{font-size:15.5px!important;line-height:1.6!important}
+.artcard small{font-size:12.5px!important;line-height:1.7!important}
+.alertbar,.myart-bar{padding:14px 16px!important;border-radius:12px!important;font-size:13.5px!important;line-height:1.75!important}
+
+/* ===== HUD 与卡片：不再扁扁的 ===== */
+.hud{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))!important;gap:14px!important;margin-bottom:22px!important}
+.stat{padding:17px 18px!important;border-radius:14px!important;min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.stat b{font-size:30px!important;line-height:1.08}
+.stat span{font-size:12.5px!important;color:var(--tx2)!important;letter-spacing:.4px}
+.card{padding:22px!important}
+#v-stats h1,#v-practice h1,#v-articles h1,#v-test h1,#v-lessons h1,#v-home h1{margin:4px 0 12px}
+.sub{margin:0 0 22px!important;font-size:14px!important;line-height:1.8!important;color:var(--tx2)!important}
+/* ===== 统计表：不再挤成一团 ===== */
+#statsTable{overflow-x:auto;padding:0!important}
+table.recent{width:100%;font-size:14px}
+table.recent th{white-space:nowrap!important;padding:14px 14px!important;font-size:11.5px!important;
+  background:color-mix(in srgb,var(--panel2) 66%,transparent);position:sticky;top:0}
+table.recent td{white-space:nowrap!important;padding:13px 14px!important;border-bottom:1px solid var(--line)}
+table.recent tbody tr:hover td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.reclink{background:transparent;border:0;padding:0;font-family:inherit;font-size:14px;color:var(--tx);
+  cursor:pointer;border-bottom:1px dashed color-mix(in srgb,var(--acc) 65%,transparent);max-width:230px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.reclink:hover{color:var(--acc)}
+.reclink.plain{cursor:default;border-bottom:0;color:var(--tx2)}
+table.recent .num{font-family:var(--s3);font-variant-numeric:tabular-nums}
+/* ===== 询问框：字号放大，读得清 ===== */
+.askbox{width:min(94vw,468px);padding:30px 30px 24px}
+.askico{width:52px;height:52px;font-size:24px;border-radius:16px;margin-bottom:16px}
+.askbox h3{font-size:20px!important;margin:0 0 12px!important;letter-spacing:.4px}
+.askbox p{font-size:15px!important;line-height:1.95!important;color:var(--tx2)!important;opacity:1!important}
+.askbtns{margin-top:26px;gap:12px}
+.askbtns .btn{font-size:15px;padding:13px 18px;border-radius:12px}
+/* ===== 收藏 ===== */
+.favstar{width:28px;height:28px;flex:0 0 28px;border-radius:9px;border:1px solid var(--line);background:transparent;
+  color:var(--tx3);cursor:pointer;font-size:14px;line-height:1;padding:0;transition:.16s}
+.favstar:hover{color:var(--warn);border-color:var(--warn)}
+.favstar.on{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line));
+  background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.artcard .favstar{position:absolute;right:14px;top:14px}
+.artcard{position:relative}
+.artcard .row .flex1{min-width:26px}
+</style>
+<style id="r11css">
+/* ===== #r11css 版式呼吸感强化：解决页面「扁、挤、小」 ===== */
+h1{font-size:30px!important;line-height:1.35!important;margin:0 0 16px!important;letter-spacing:.4px!important}
+h2{font-size:19px!important;line-height:1.5!important;margin:0 0 12px!important}
+h3{font-size:16px!important;line-height:1.55!important;margin:0 0 8px!important}
+p.sub{margin:0 0 26px!important;font-size:14.5px!important;line-height:1.95!important}
+.card{padding:26px!important;border-radius:16px!important}
+.card+.card,.card+.mt2,.mt2{margin-top:24px!important}
+.hud{gap:16px!important;margin-bottom:24px!important}
+.hud .stat{padding:16px 18px!important;border-radius:14px!important}
+.hud .stat b{font-size:32px!important;line-height:1.18!important;margin-bottom:5px!important}
+.hud .stat span{font-size:12px!important;line-height:1.6!important;letter-spacing:.8px!important}
+table.recent{font-size:14.5px!important;border-collapse:separate!important;border-spacing:0!important}
+table.recent th{padding:16px!important;font-size:12px!important;letter-spacing:.6px!important}
+table.recent td{padding:17px 16px!important;font-size:14px!important;line-height:1.8!important}
+table.recent td[style*="12.5px"]{font-size:13.5px!important}
+table.recent .reclink{font-size:14px!important;line-height:1.6!important;padding:2px 0!important}
+.typebox{height:clamp(360px,46vh,470px)!important;max-height:none!important;padding:30px 32px!important;font-size:22px!important;border-radius:16px!important}
+.typebox.cn{font-size:22px!important;letter-spacing:2.4px!important}
+.typebox>span{line-height:2.25!important}
+.typebox .ch{line-height:2.25!important}
+.ch.hitflash{animation:hitok .45s ease-out}
+.g3{gap:20px!important}
+.g3 .card{padding:24px!important}
+button.btn{padding:11px 20px!important;font-size:14px!important;border-radius:11px!important}
+button.btn.sm{padding:8px 14px!important;font-size:12.5px!important}
+.bstip,.tip{line-height:1.9!important;font-size:13.5px!important}
+.askbox{width:min(94vw,486px)!important;padding:30px 30px 26px!important}
+.askbox h3{font-size:21px!important;line-height:1.5!important;margin:0 0 12px!important}
+.askbox p{font-size:15.5px!important;line-height:1.95!important;color:var(--tx2)!important;opacity:1!important}
+.askico{width:54px!important;height:54px!important;font-size:25px!important;margin-bottom:16px!important}
+.askbtns{margin-top:26px!important;gap:12px!important}
+.askbox .btn{padding:13px 24px!important;font-size:15.5px!important;min-width:108px!important;border-radius:12px!important}
+.footnote{margin-top:34px!important;padding:18px 0 26px!important;line-height:1.8!important;font-size:12.5px!important}
+</style>
+<style id="r12css">
+/* 收藏按钮：加大、加粗描边、提高对比度 */
+.favstar{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;
+  border:1.5px solid #c7ccd6!important;background:#f1f3f7!important;color:#4b5563!important;
+  font-size:17px!important;font-weight:700!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;box-shadow:0 1px 2px rgba(15,23,42,.07)!important}
+.favstar:hover{background:#e6e9ef!important;border-color:#9aa3b2!important;color:#1f2937!important}
+.favstar.on{background:#f5a524!important;border-color:#d98600!important;color:#fff!important;
+  box-shadow:0 2px 6px rgba(217,134,0,.35)!important}
+.artcard .favstar{position:absolute!important;right:12px!important;top:12px!important;
+  width:38px!important;height:38px!important;flex:0 0 38px!important;font-size:19px!important;
+  background:#fff!important;border:1.5px solid #c7ccd6!important}
+.artcard .favstar.on{background:#f5a524!important;border-color:#d98600!important}
+/* 收藏文字按钮：热区与对比度 */
+#aFav,#pFav{min-height:48px!important;padding:0 22px!important;font-size:15px!important;
+  font-weight:700!important;border:1.5px solid #c7ccd6!important;background:#f1f3f7!important;
+  color:#374151!important;border-radius:12px!important;gap:7px!important}
+#aFav:hover,#pFav:hover{background:#e6e9ef!important;border-color:#9aa3b2!important;color:#111827!important}
+#aFav.on,#pFav.on{background:#f5a524!important;border-color:#d98600!important;color:#fff!important}
+#aFav.on:hover,#pFav.on:hover{background:#e39a1c!important;color:#fff!important}
+/* 统计卡与文章卡：增加高度与留白，避免显得压扁 */
+.hud.stat{min-height:132px!important;display:flex!important;flex-direction:column!important;
+  justify-content:center!important;gap:8px!important;padding:26px 24px!important}
+.hud.stat .k{font-size:13px!important;letter-spacing:.3px!important}
+.artcard{min-height:132px!important}
+</style>
+<style id="r13css">
+/* 正确字符：绿色；错误字符：白字红底（见 r11css）；待输入：浅灰 */
+.ch.ok{color:#0f8a4a!important;background:rgba(15,138,74,.10)!important;border-radius:3px!important}
+.ch.pend{color:#9aa3b2!important}
+.ch.cur{background:rgba(58,120,255,.18)!important;box-shadow:inset 0 -2px 0 #3a78ff!important}
+</style>
+<style id="r14css">
+/* ===== 旧键盘补丁层已并入上方 #kb1 统一方案，此处不再重复覆盖 ===== */
+
+/* ========== 收藏按钮：亮/暗环境都保证足够对比度 ========== */
+.favstar{background:#ffffff!important;border:1.5px solid #7f8c9f!important;color:#16202e!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.12)!important}
+.favstar:hover{background:#eef2f7!important;border-color:#455263!important;color:#0b1220!important}
+.favstar.on{background:#f7a01c!important;border-color:#8f4c00!important;color:#2b1600!important;
+  box-shadow:0 0 0 2px rgba(247,160,28,.35),0 2px 8px rgba(180,83,9,.35)!important}
+.artcard .favstar{background:#ffffff!important;border-color:#7f8c9f!important}
+.artcard .favstar.on{background:#f7a01c!important;border-color:#8f4c00!important;color:#2b1600!important}
+html[data-theme="dark"] .favstar{background:#22303f!important;border-color:#6b8299!important;color:#eaf2fb!important}
+html[data-theme="dark"] .favstar.on{background:#f7a01c!important;border-color:#8f4c00!important;color:#2b1600!important}
+html body #aFav,html body #pFav{background:#ffffff!important;border:1.5px solid #7f8c9f!important;
+  color:#16202e!important;font-weight:700!important;box-shadow:0 1px 2px rgba(15,23,42,.10)!important}
+html body #aFav:hover,html body #pFav:hover{background:#eef2f7!important;border-color:#455263!important;color:#0b1220!important}
+html body #aFav.on,html body #pFav.on{background:#f7a01c!important;border-color:#8f4c00!important;
+  color:#2b1600!important;box-shadow:0 0 0 2px rgba(247,160,28,.35)!important}
+html[data-theme="dark"] body #aFav,html[data-theme="dark"] body #pFav{background:#22303f!important;
+  border-color:#6b8299!important;color:#eaf2fb!important}
+html[data-theme="dark"] body #aFav.on,html[data-theme="dark"] body #pFav.on{background:#f7a01c!important;
+  border-color:#8f4c00!important;color:#2b1600!important}
+/* 亮色环境下其它 ghost 按钮的描边/文字也加深一档 */
+html[data-theme="light"] button.btn.ghost{background:#f7f9fc!important;border:1.5px solid #9fabbd!important;color:#16202e!important}
+html[data-theme="light"] button.btn.ghost:hover{background:#e9eef5!important;border-color:#5b6878!important;color:#0b1220!important}
+/* 速度数值后的单位后缀 */
+.hud .stat b[data-unit]::after{content:attr(data-unit);font-size:11.5px;font-weight:600;margin-left:4px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="logo"><span class="logotext">在线打字练习</span><span class="sitesuffix"> · sweet🍉的小站</span></div>
+    <nav>
+      <button data-go="home" class="on">首页</button>
+      <button data-go="practice">自由练习</button>
+      <button data-go="lessons">课程</button>
+      <button data-go="articles">文章</button>
+      <button data-go="test">速度测试</button>
+      <button data-go="stats">统计</button>
+    </nav>
+    <button class="iconbtn" id="soundBtn" title="音效开关">🔊</button>
+    <div class="thememenu-wrap">
+      <button class="iconbtn themebtn" id="themeBtn" title="外观主题">跟随系统</button>
+      <div class="thememenu" id="themeMenu">
+        <button type="button" data-themeopt="light">亮色</button>
+        <button type="button" data-themeopt="dark">暗色</button>
+        <button type="button" data-themeopt="system">跟随系统</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ========== 首页 ========== -->
+  <section class="view on" id="v-home">
+    <h1>把键盘练成顺手的手艺</h1>
+    <p class="sub">从基准键位开始，逐步掌握英文指法、中文输入、长文速打。</p>
+
+    <div class="hud">
+      <div class="stat hot"><b id="hsWpm" data-unit="字/分">0</b><span>最佳每分钟字符</span></div>
+      <div class="stat good"><b id="hsAcc">--</b><span>最佳准确率</span></div>
+      <div class="stat"><b id="hsCnt">0</b><span>练习次数</span></div>
+      <div class="stat"><b id="hsChar">0</b><span>累计字符</span></div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card" style="cursor:pointer" data-go="lessons">
+        <div class="badge acc">新手上路</div>
+        <h3>零基础课程</h3>
+        <p style="color:var(--tx2);font-size:13.5px;margin:0">17 节课，从 asdf 到中文输入，每课只多学 2 个键，虚拟键盘实时提示该用哪根手指。</p>
+      </div>
+      <div class="card" style="cursor:pointer" data-go="practice">
+        <div class="badge">自由</div>
+        <h3>自由练习</h3>
+        <p style="color:var(--tx2);font-size:13.5px;margin:0">随时开打，中英文、难易语料随便挑，想练多久练多久。</p>
+      </div>
+      <div class="card" style="cursor:pointer" data-go="test">
+        <div class="badge ok">挑战</div>
+        <h3>限时速度测试</h3>
+        <p style="color:var(--tx2);font-size:13.5px;margin:0">15 秒 / 30 秒 / 60 秒，计时结束自动结算速度、准确率与错误键。</p>
+      </div>
+    </div>
+
+    <h2>指法三原则</h2>
+    <div class="tips">
+      <div class="tip"><b>1. 手不离基准位。</b>左手 <kbd>a</kbd> <kbd>s</kbd> <kbd>d</kbd> <kbd>f</kbd>，右手 <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> <kbd>;</kbd>，食指放在带小凸起的 f 和 j 上，敲完立刻回位。</div>
+      <div class="tip"><b>2. 用眼睛看屏幕，不看键盘。</b>每次低头找键，手指就会记住错误路径。宁可慢，也要盲打。</div>
+      <div class="tip"><b>3. 准确率优先于速度。</b>错误率超过 5% 时，先把速度降下来练准，速度会自然跟上。改掉一个常错的键，比硬冲速度更值。</div>
+    </div>
+
+    <h2>最近记录</h2>
+    <div class="card" style="padding:6px 0">
+      <div id="historyBox" style="padding:6px 16px"></div>
+    </div>
+  </section>
+
+  <!-- ========== 自由练习 ========== -->
+  <section class="view" id="v-practice">
+    <h1>自由练习</h1>
+    <p class="sub">点击文本区域开始输入。开始计时于你敲下第一个字符。</p>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:14px">
+        <span class="badge">语言</span>
+        <button class="btn ghost langsel on" data-lang="en">英文</button>
+        <button class="btn ghost langsel" data-lang="cn">中文</button>
+        <span class="badge" style="margin-left:8px">难度</span>
+        <button class="btn ghost diffsel on" data-diff="normal">简单</button>
+        <button class="btn ghost diffsel" data-diff="hard">困难</button>
+        <div class="flex1"></div>
+        <button class="btn ghost" id="restartBtn">换一段</button>
+      </div>
+
+      <div class="hud">
+        <div class="stat hot"><b id="pWpm" data-unit="字/分">0</b><span>一分钟敲的字符</span></div>
+        <div class="stat good"><b id="pAcc">100%</b><span>准确率</span></div>
+        <div class="stat"><b id="pTime">0s</b><span>用时</span></div>
+        <div class="stat bad"><b id="pErr">0</b><span>错误</span></div>
+        <div class="stat"><b id="pProg">0%</b><span>进度</span></div>
+      </div>
+      <div class="bar"><i id="pBar"></i></div>
+
+      <div class="typebox mt" id="typebox" tabindex="0"><span id="textSpan"></span><div class="pausemask" id="pauseMask"><div><b>已暂停</b><span>点这里继续练习 · 进度已自动记住</span></div></div></div>
+      <input id="hiddenInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="pgtip" id="pgTip"><span>第 <b class="pgnow">1 / 1</b> 段</span><span class="pgbar"><i></i></span><span class="pgmemo">打完本段自动翻下一段</span></div>
+      <div class="bstip">打错可以按 <b>Backspace</b>（退格）回退这个字，重新敲对；退到本段开头会自动回到上一段。</div>
+
+      <div class="mt row">
+        <span class="badge" id="pMode">英文 · 单词</span>
+        <div class="flex1"></div>
+        <button class="btn ghost" id="pauseBtn">暂停练习</button>
+      <button class="btn ghost" id="pFav" style="display:none">☆ 收藏</button>
+        <button class="btn ghost" id="finishBtn">结算当前</button>
+      </div>
+    </div>
+
+    <div class="card mt">
+      <div class="row"><b style="font-size:14px">虚拟键盘</b><span class="badge">高亮 = 下一个要敲的键</span></div>
+      <div class="kb" id="kb1"></div>
+      <div class="finger-legend" id="fl1"></div>
+    </div>
+  </section>
+
+  <!-- ========== 课程 ========== -->
+  <section class="view" id="v-lessons">
+    <h1>零基础指法课程</h1>
+    <p class="sub">按顺序推进，每课结束会记录成绩。学完前 10 课即可覆盖全部英文键位。</p>
+    <div class="card"><div class="lessonlist" id="lessonList"></div></div>
+  </section>
+
+  <!-- ========== 文章 ========== -->
+  <section class="view" id="v-articles">
+    <h1>长文练习</h1>
+    <p class="sub">用真实文本练手，比单词练习更接近实际工作场景。点任意一张卡片，会跳到「自由练习」里开始打字；这里只用来挑文章，不在这里打字。</p>
+    <div class="artbar">
+      <input id="artSearch" placeholder="搜索文章标题或正文关键词…" autocomplete="off">
+      <div class="alang"><button type="button" data-alang="cn" class="on">中文</button><button type="button" data-alang="en">English</button><button type="button" data-alang="my">我的文章</button><button type="button" data-alang="fav">★ 收藏</button></div>
+    </div>
+    <div class="myart-bar" id="myArtBar">
+      <button class="btn pri" id="myImportBtn">导入我的文章</button>
+      <button class="btn ghost" id="myPasteBtn">粘贴文本</button>
+      <span class="myart-hint">支持 .txt 文件，单篇最多 5000 字，导入后点卡片就能练</span>
+      <input type="file" id="myFileInput" accept=".txt,text/plain" multiple style="display:none">
+    </div>
+    <div class="tagbar" id="artTags"></div>
+    <div class="grid g2" id="articleList" style="margin-bottom:20px"></div>
+
+    <div class="card" id="articleRunner" style="display:none">
+      <div class="row" style="margin-bottom:12px">
+        <b id="artTitle" style="font-size:15px"></b>
+        <div class="flex1"></div>
+        <button class="btn ghost" id="aFav">☆ 收藏</button>
+        <button class="btn ghost" id="backBtn">返回列表</button>
+      </div>
+      <div class="hud">
+        <div class="stat hot"><b id="aWpm" data-unit="字/分">0</b><span>一分钟敲的字符</span></div>
+        <div class="stat good"><b id="aAcc">100%</b><span>准确率</span></div>
+        <div class="stat"><b id="aTime">0s</b><span>用时</span></div>
+        <div class="stat"><b id="aProg">0%</b><span>进度</span></div>
+      </div>
+      <div class="bar"><i id="aBar"></i></div>
+      <div class="typebox mt" id="typeboxA" tabindex="0"><span id="textSpanA"></span><div class="pausemask"><div><b>已暂停</b><span>点这里继续练习 · 进度已自动记住</span></div></div></div>
+      <input id="hiddenInputA" autocomplete="off" spellcheck="false">
+      <div class="pgtip" id="pgTipA"><span>第 <b class="pgnow">1 / 1</b> 段</span><span class="pgbar"><i></i></span><span class="pgmemo">打完本段自动翻下一段</span></div>
+      <div class="bstip">打错可以按 <b>Backspace</b>（退格）回退这个字，重新敲对；退到本段开头会自动回到上一段。</div>
+      <div class="mt row">
+        <div class="flex1"></div>
+        <button class="btn ghost" id="aPause">暂停练习</button>
+        <button class="btn ghost" id="aFinish">结算当前</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 速度测试 ========== -->
+  <section class="view" id="v-test">
+    <h1>限时速度测试</h1>
+    <p class="sub">倒计时开始后计时不可暂停。结束后显示速度、准确率与最高频错误键。</p>
+
+    <div class="card" id="testSetup">
+      <h3 style="margin-top:0">选择时长</h3>
+      <div class="row">
+        <button class="btn ghost dursel on" data-dur="15">15 秒</button>
+        <button class="btn ghost dursel" data-dur="30">30 秒</button>
+        <button class="btn ghost dursel" data-dur="60">60 秒</button>
+        <button class="btn ghost dursel" data-dur="120">120 秒</button>
+      </div>
+      <h3>选择语言</h3>
+      <div class="row">
+        <button class="btn ghost tlangsel on" data-tlang="en">英文</button>
+        <button class="btn ghost tlangsel" data-tlang="cn">中文</button>
+      </div>
+      <div class="mt2"><button class="btn pri" id="startTestBtn">开始测试</button></div>
+    </div>
+
+    <div class="card" id="testRunner" style="display:none">
+      <div class="hud">
+        <div class="stat bad"><b id="tLeft">60</b><span>剩余秒</span></div>
+        <div class="stat hot"><b id="tWpm" data-unit="字/分">0</b><span>一分钟敲的字符</span></div>
+        <div class="stat good"><b id="tAcc">100%</b><span>准确率</span></div>
+        <div class="stat"><b id="tChars">0</b><span>已打字符</span></div>
+      </div>
+      <div class="bar"><i id="tBar" style="background:linear-gradient(90deg,var(--warn),var(--bad))"></i></div>
+      <div class="typebox mt" id="typeboxT" tabindex="0"><span id="textSpanT"></span></div>
+      <input id="hiddenInputT" autocomplete="off" spellcheck="false">
+      <div class="pgtip" id="pgTipT"><span>第 <b class="pgnow">1 / 1</b> 段</span><span class="pgbar"><i></i></span><span class="pgmemo">打完本段自动翻下一段</span></div>
+      <div class="bstip">打错可以按 <b>Backspace</b>（退格）回退这个字，重新敲对；退到本段开头会自动回到上一段。</div>
+    </div>
+  </section>
+
+  <!-- ========== 统计 ========== -->
+  <section class="view" id="v-stats">
+    <h1>练习统计</h1>
+    <p class="sub">看看最近练得怎么样，记录可以单条删，也可以勾选多条一起处理。</p>
+    <div class="hud">
+      <div class="stat hot"><b id="sBest" data-unit="字/分">0</b><span>最佳每分钟字符</span></div>
+      <div class="stat good"><b id="sAcc">--</b><span>最佳准确率</span></div>
+      <div class="stat"><b id="sCnt">0</b><span>练习次数</span></div>
+      <div class="stat"><b id="sChar">0</b><span>累计字符</span></div>
+    </div>
+    <div class="card" style="padding:6px 0">
+      <div id="statsTable" style="padding:6px 16px"></div>
+    </div>
+    <div class="statops">
+      <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="btn pri" id="exportBtn">导出为图片</button>
+        <button class="btn ghost" id="moreBtn">更多操作 ⋯</button>
+        <button class="btn ghost" id="clearBtn">清空全部记录</button>
+      </div>
+      <div class="opbar" id="opBar">
+        <span class="opcount" id="opCount">已选 0 条</span>
+        <button class="btn ghost sm" id="opAll">全选</button>
+        <button class="btn ghost sm" id="opNone">取消选择</button>
+        <div class="flex1"></div>
+        <button class="btn sm" id="opMerge">合并导出</button>
+        <button class="btn sm" id="opSplit">独立导出</button>
+        <button class="btn ghost sm danger" id="opDel">批量删除</button>
+      </div>
+      <p class="footnote" id="opTip" style="text-align:center">再多点一次「更多操作」就能收起勾选框。</p>
+    </div>
+  </section>
+
+  <footer>
+    <a class="backtool" href="https://sweetwatermelons.github.io/tools.html">← <b>返回小工具</b></a>
+    <div class="footnote">在线打字练习 · sweet🍉的小站</div>
+  </footer>
+</main>
+
+<div class="modal" id="pasteModal">
+  <div class="modalbox">
+    <div class="row" style="margin-bottom:12px"><b style="font-size:16px">粘贴文章</b><div class="flex1"></div><span class="myart-hint" id="pasteCount">0 / 5000</span></div>
+    <input id="pasteTitle" placeholder="起个标题（留空就自动取开头几个字）" autocomplete="off">
+    <textarea id="pasteArea" placeholder="把文字粘贴到这里，最多 5000 字…"></textarea>
+    <div class="row mt2" style="justify-content:flex-end;gap:10px">
+      <button class="btn ghost" id="pasteCancel">取消</button>
+      <button class="btn pri" id="pasteOk">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="resultModal">
+  <div class="modalbox">
+    <div class="center">
+      <div class="grade" id="mGrade">完成</div>
+      <div class="bigscore"><span id="mWpm">0</span><span class="unitTag">字/分</span></div>
+      <div style="color:var(--tx3);font-size:12px;letter-spacing:1px;font-weight:700">一分钟敲的字符数</div>
+    </div>
+    <div class="hud mt2" style="margin-bottom:0">
+      <div class="stat good"><b id="mAcc">--</b><span>准确率</span></div>
+      <div class="stat"><b id="mTime">0s</b><span>用时</span></div>
+      <div class="stat bad"><b id="mErr">0</b><span>错误数</span></div>
+      <div class="stat"><b id="mChar">0</b><span>字符数</span></div>
+    </div>
+    <div id="mWrong" class="mt" style="font-size:13px;color:var(--tx2)"></div>
+    <div class="row mt2">
+      <button class="btn pri flex1" id="mAgain">再来一次</button>
+      <button class="btn ghost flex1" id="mClose">关闭</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= 基础工具 ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LS={
+  get(k,d){try{const v=localStorage.getItem('typing.'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('typing.'+k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ================= 断点进度：退出课程/文章后，下次自动接着上次的位置 ================= */
+const PROG_MAX=60;
+function progKey(ref){return ref?[ref.k,ref.i,ref.lang,ref.id].filter(x=>x!==undefined&&x!==null).join('|'):''}
+function progAll(){const o=LS.get('progress',{});return (o&&typeof o==='object')?o:{}}
+function saveProgressRec(ref,data){
+  const k=progKey(ref); if(!k||!data)return;
+  const all=progAll();
+  if(!data.idx){ if(all[k]){delete all[k];LS.set('progress',all)} return }
+  all[k]=Object.assign({},all[k],data);
+  const ks=Object.keys(all).sort((a,b)=>(all[b].ts||0)-(all[a].ts||0));
+  if(ks.length>PROG_MAX)ks.slice(PROG_MAX).forEach(x=>{delete all[x]});
+  LS.set('progress',all);
+}
+function getProgressRec(ref){
+  const k=progKey(ref); if(!k)return null;
+  const p=progAll()[k]; return (p&&p.idx>0)?p:null;
+}
+function clearProgressRec(ref){
+  const k=progKey(ref); if(!k)return;
+  const all=progAll(); if(all[k]){delete all[k];LS.set('progress',all)}
+}
+
+/* ================= 收藏（课程 / 文章） ================= */
+function favAll(){const o=LS.get('favs',{});return (o&&typeof o==='object')?o:{}}
+function favHas(ref){const k=progKey(ref);return !!(k&&favAll()[k])}
+function favToggle(ref,title){
+  const k=progKey(ref); if(!k)return false;
+  const all=favAll();
+  if(all[k]){delete all[k];LS.set('favs',all);return false}
+  all[k]={t:title||'',ts:Date.now()}; LS.set('favs',all); return true;
+}
+
+/* ================= 音效（WebAudio，无需音频文件） ================= */
+let AC=null,soundOn=LS.get('sound',true);
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function beep(freq,dur,type,vol){
+  if(!soundOn)return; const c=ac(); if(!c)return;
+  try{
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.value=vol||0.05;
+    o.connect(g); g.connect(c.destination);
+    const t=c.currentTime;
+    g.gain.setValueAtTime(g.gain.value,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.05));
+    o.start(t); o.stop(t+(dur||0.05)+0.01);
+  }catch(e){}
+}
+const sfx={
+  key(){beep(880,0.03,'square',0.028)},
+  err(){beep(180,0.11,'sawtooth',0.05)},
+  win(){beep(660,0.12,'sine',0.06);setTimeout(()=>beep(880,0.14,'sine',0.06),120);setTimeout(()=>beep(1180,0.2,'sine',0.06),260)}
+};
+
+/* ================= 语料 ================= */
+const COMMON_EN=('the of and to in a is that it for you was with on as have but be they at one this from or had by hot word '+
+'what some we can out other were all there when up use your how said an each she which do their time if will way about '+
+'many then them write would like so these her long make thing see him two has look more day could go come did number '+
+'sound no most people my over know water than call first who may down side been now find any new work part take get '+
+'place made live where after back little only round man year came show every good me give our under name very through '+
+'just form much great think say help low line before turn cause same mean differ move right boy old too does tell '+
+'sentence set three want air well also play small end put home read hand port large spell add even land here must big '+
+'high such follow act why ask men change went light kind off need house picture try again animal point mother world near '+
+'build self earth father head stand own page should country found answer school grow study still learn plant cover food '+
+'sun four between state keep eye never last let thought city tree cross farm hard start might story saw far sea draw '+
+'left late run press close night real life few north open seem together next white children begin got walk example ease '+
+'paper group always music those both mark often letter until mile river car feet care second book carry took science eat '+
+'room friend began idea fish mountain stop once base hear horse cut sure watch color face wood main enough plain girl '+
+'usual young ready above ever red list though feel talk bird soon body dog family direct pose leave song measure door '+
+'product black short numeral class wind question happen complete ship area half rock order fire south problem piece told '+
+'knew pass since top whole king space heard best hour better true during hundred five remember step early hold west '+
+'ground interest reach fast verb sing listen six table travel less morning ten simple several vowel toward war lay '+
+'against pattern slow center love person money serve appear road map rain rule govern pull cold notice voice unit power '+
+' town fine certain fly fall lead cry dark machine note wait plan figure star box noun field rest correct able pound done').split(/\s+/);
+
+const COMMON_CN=('的一是不了在人有我他这为之大来以个中上们到说国和地也子时道出而要于就下得可你年生自会那后能对着事其里所去行过家十用发天如然作方成者多日都三小军二无同么经法当起与好看学进种将还分此心前面又定见只主没公从'+
+'想实情知理美点全并题部者意建日保长水手力口目走身车马门风雨雪云山水火土石金木田禾米食衣住行言语字书文画'+
+'春夏秋冬东西南北左右上下高低长短大小多少新旧快慢轻重远近前后内外中间天地人心手足眼睛耳鼻口舌牙齿头发').replace(/\s/g,'');
+
+const SENT_EN_NORMAL=[
+ 'The quick brown fox jumps over the lazy dog.',
+ 'Practice every day and your fingers will remember the keys.',
+ 'A good typist keeps the eyes on the screen and the hands on the home row.',
+ 'Small steady progress beats one long exhausting session.',
+ 'Type slowly and correctly first, then speed will come naturally.',
+ 'The best time to learn touch typing is before you need it.',
+ 'Keep your wrists floating, your shoulders relaxed, and your back straight.',
+ 'Accuracy is the foundation of speed, never the other way around.'
+];
+const SENT_EN_HARD=[
+ 'Extraordinary circumstances require extraordinarily careful preparation; nevertheless, the outcome remained unpredictable.',
+ 'Quantitative analysis of qualitative phenomena frequently necessitates sophisticated statistical methodologies.',
+ 'The committee\'s preliminary assessment—though admittedly inconclusive—was subsequently corroborated by independent auditors.',
+ 'Notwithstanding persistent objections, the proposal (drafted in 1987) was ratified unanimously, albeit reluctantly.',
+ 'Phenomenological approaches often privilege subjective experience over ostensibly objective measurement.'
+];
+const SENT_CN_NORMAL=[
+ '熟能生巧，每天坚持练习十分钟，手指就会记住每一个键位。',
+ '打字的时候眼睛要看屏幕，不要低头找键盘，这是盲打的第一步。',
+ '先求准确，再求速度，错误率降下来以后，速度自然会提高。',
+ '保持良好的坐姿，手腕悬空，肩膀放松，可以避免长时间练习带来的疲劳。',
+ '把常用词练成肌肉记忆，长文输入就会变得轻松流畅。',
+ '学习指法就像学骑自行车，一开始会摔倒，熟练之后就成了本能。',
+ '今天的练习记录会自动保存，明天打开页面还能看到之前的成绩。'
+];
+const SENT_CN_HARD=[
+ '在信息爆炸的时代，如何高效地筛选、整理与输出信息，已经成为一项核心竞争力。',
+ '尽管外部环境充满不确定性，团队仍然通过细致的分工与持续的沟通，按时交付了高质量的成果。',
+ '“工欲善其事，必先利其器”，选择顺手的工具，往往比盲目加班更能提升效率。',
+ '从长期来看，刻意练习带来的复利效应，远远超过短期突击所能达到的水平。'
+];
+
+const ARTICLES_EN=[
+ {t:'Why Touch Typing Still Matters',lv:'入门',s:
+  'Touch typing is the ability to type without looking at the keyboard. It sounds like a small skill, but it changes how you work. '+
+  'When your hands know where the keys are, your attention stays on the sentence you are writing instead of the next letter. '+
+  'The home row is the anchor of this skill. Your left fingers rest on A, S, D and F, and your right fingers rest on J, K, L and the semicolon. '+
+  'The F and J keys usually carry a small raised bump so that you can find them without looking. '+
+  'Every other key is reached from this base position, and after each stroke the finger returns home. '+
+  'Beginners often try to move too fast. That is a mistake. Speed is a byproduct of accuracy. '+
+  'If you type a thousand characters with fifty errors, you have learned fifty wrong paths. '+
+  'If you type three hundred characters with no errors, you have built three hundred correct paths. '+
+  'The brain does not distinguish between practice that feels fast and practice that is fast. '+
+  'It only records repetition. So repeat the correct motion, slowly, until it becomes automatic. '+
+  'A useful routine is ten minutes a day. Start with letter drills, move to common words, and finish with a paragraph of real text. '+
+  'Within a month most people double their starting speed. Within three months the keyboard stops being a barrier at all.'},
+ {t:'The Anatomy of a Good Typing Session',lv:'入门',s:
+  'A typing session is not just time spent at the keyboard. It has a shape. '+
+  'The first two minutes are warm up: simple words, no pressure, just waking the fingers. '+
+  'The next five minutes are the working set: new material, difficult keys, deliberate attention. '+
+  'The last three minutes are a test: whatever text you like, measured honestly. '+
+  'Between sets, stand up and look away from the screen. The muscles in your hands are small and they tire quietly. '+
+  'Posture matters more than most people think. Sit with your feet flat, your back supported, and the keyboard at elbow height. '+
+  'Your wrists should float above the desk, not rest on it. '+
+  'If you feel a burning sensation in your forearm, stop. That is not weakness, it is a warning. '+
+  'Keep the room lit so the screen is not the brightest object in view. '+
+  'Turn off notifications during practice, because every interruption costs you more than the seconds it takes. '+
+  'Record your results. Numbers turn a vague intention into a measurable habit, and a measured habit is far easier to keep.'},
+ {t:'Letters, Words, and Sentences',lv:'进阶',s:
+  'Typing practice moves through three levels and each level trains something different. '+
+  'Letter drills teach the map. You learn that the left ring finger owns W, S and X, and that the right pinky reaches the backspace key. '+
+  'Word drills teach transitions. Real words contain the awkward jumps: from D to E, from L to O, from C to A. '+
+  'Sentence drills teach rhythm. In a sentence, capital letters and punctuation arrive without warning. '+
+  'The shift key is the classic stumbling block. The rule is simple: use the opposite hand. '+
+  'If the letter is typed by the left hand, press shift with the right pinky, and the reverse. '+
+  'Never cross hands, and never use the same hand for both keys. '+
+  'Numbers are a separate skill. The top row is far from the home position, so the fingers must stretch and return quickly. '+
+  'Most people rarely need the number row, but when they do, they look down, and the flow breaks. '+
+  'Ten minutes a week on digits is enough to keep the row available.'},
+ {t:'Chinese Input and the IME Layer',lv:'进阶',s:
+  'Typing Chinese adds a layer that English does not have: the input method. '+
+  'You press a sequence of Latin letters, and the IME turns them into candidate characters. '+
+  'This means two skills are being used at once, pinyin spelling and candidate selection. '+
+  'If you use pinyin, the bottleneck is usually not the keyboard but the choice of candidate. '+
+  'Learning to type full pinyin for whole phrases instead of single characters is the single biggest improvement most users can make. '+
+  'Turn on cloud candidates if your IME supports it. Turn off the habit of pressing space blindly. '+
+  'The most common mistake is to type a long phrase and then try to correct one character in the middle. '+
+  'It is almost always faster to delete back to that character and retype. '+
+  'Practice with complete sentences, not isolated words, because the IME learns your phrasing. '+
+  'Keep the candidate window close to the cursor so your eyes do not travel. '+
+  'And be patient: Chinese input speed is measured in characters per minute, and a good result for casual writing is sixty to eighty.'},
+ {t:'Building Speed That Lasts',lv:'专家',s:
+  'There is a ceiling that every typist hits, usually somewhere between forty and sixty words per minute, and it is not a physical limit. '+
+  'It is a habit limit. At that speed, most people are still typing letter by letter, checking each character as it appears. '+
+  'Breaking through requires chunking: perceiving whole words and short phrases as single units. '+
+  'The way to train chunking is to type the same passage repeatedly until you stop reading it and start reproducing it. '+
+  'This feels like cheating, but it is not. You are not memorizing the text, you are memorizing the motor pattern of common letter groups. '+
+  'The groups that matter are small: tion, ing, ent, the, and, for, ate, ive. '+
+  'They appear in almost every English paragraph. '+
+  'Once those groups fire as units, the fingers skip individual decisions and speed jumps in steps rather than in curves. '+
+  'Expect plateaus. A plateau is not failure, it is consolidation. '+
+  'When you break through, do it on a passage you know well, and then immediately test on a passage you have never seen.'}
+];
+
+const ARTICLES_CN=[
+ {t:'为什么盲打仍然值得练',lv:'入门',s:
+  '盲打指的是不看键盘也能准确输入。这项技能看起来很小，却会改变你的工作方式。'+
+  '当手指知道每一个键在哪里，你的注意力就能一直留在正在写的句子上，而不是下一个字母上。'+
+  '基准键位是这项技能的基础。左手放在 A、S、D、F 上，右手放在 J、K、L 和分号上。'+
+  'F 键和 J 键通常有一个小凸起，让你不用看也能找到它们。其他所有的键都从这个位置出发去够，敲完之后手指立刻回到原位。'+
+  '初学者常常急着提速，这是一个错误。速度是准确率的副产品。'+
+  '如果你敲一千个字错了五十个，你就记住了五十条错误的路径；如果你敲三百个字一个不错，你就建立了三百条正确的路径。'+
+  '大脑并不区分“感觉很快”的练习和“真正很快”的练习，它只记录重复。所以要慢慢地把正确的动作重复到位，直到它变成自动反应。'+
+  '一个实用的节奏是每天十分钟：先练字母，再练常用词，最后用一段真实文本收尾。'+
+  '大多数人一个月内速度翻倍，三个月后键盘就不再是障碍。'},
+ {t:'一次好的练习应该是什么样',lv:'入门',s:
+  '练习不只是坐在键盘前花时间，它是有结构的。'+
+  '前两分钟是热身：简单的词，没有压力，只是把手指唤醒。'+
+  '接下来五分钟是正式组：新材料、难键位、需要刻意专注。'+
+  '最后三分钟是测试：随便挑一段文字，诚实地记录成绩。'+
+  '每组之间站起来，把视线从屏幕上移开。手部肌肉很小，它们疲劳得很安静。'+
+  '坐姿比大多数人想的更重要：双脚平放，背部有支撑，键盘大致在肘部高度。'+
+  '手腕应该悬空，而不是压在桌面上。如果前臂出现灼烧感，立刻停下，那不是娇气，而是警告。'+
+  '房间要有足够的照明，别让屏幕成为视野里最亮的东西。练习时关掉通知，因为每一次打断的代价都远超它占用的那几秒。'+
+  '记录你的成绩。数字能把模糊的愿望变成可衡量的习惯，而可衡量的习惯更容易坚持下去。'},
+ {t:'字母、单词与句子',lv:'进阶',s:
+  '练习分三个层次，每一层训练的东西都不同。'+
+  '字母练习建立地图。你要知道左手的无名指负责 W、S 和 X，右手小指负责退格键。'+
+  '单词练习训练过渡。真实的单词里藏着别扭的跳跃：从 D 到 E，从 L 到 O，从 C 到 A。'+
+  '句子练习训练节奏。在句子里，大写字母和标点会毫无预兆地出现。'+
+  '上档键是经典的绊脚石，规则很简单：用另一只手。如果这个字母由左手负责，就用右手小指按上档，反过来同理。'+
+  '永远不要交叉双手，也不要用同一只手同时按两个键。'+
+  '数字是另一项技能。数字行离基准位很远，手指必须伸展之后迅速回位。'+
+  '大多数人很少用到数字行，可一旦要用就得低头，节奏立刻断掉。每周花十分钟在数字上，就足以保持这一行随时可用。'},
+ {t:'中文输入与输入法这一层',lv:'进阶',s:
+  '打中文比打英文多了一层：输入法。你按下的是拉丁字母，输入法把它们变成候选汉字。'+
+  '这意味着你在同时使用两项技能：拼音拼写和候选选择。'+
+  '如果你用拼音输入，瓶颈通常不在键盘，而在选词。'+
+  '学会整词整句地打全拼，而不是一个字一个字地敲，是大多数人能做出的最大提升。'+
+  '如果输入法支持云候选就打开它。也改掉闭着眼睛按空格的坏习惯。'+
+  '最常见的失误是打了一长串之后再回头改中间某一个字，这时候退回去重打几乎总是更快。'+
+  '练习要用完整的句子，不要用孤立的词，因为输入法会记住你的用词习惯。'+
+  '让候选框尽量靠近光标，这样视线不用来回移动。'+
+  '要有耐心：中文输入速度以字每分钟衡量，日常写作六十字到八十字已经是很好的水平。'},
+ {t:'建立能留住的速度',lv:'专家',s:
+  '几乎每个打字的人都会撞上一道天花板，通常在每分钟四十到六十字之间，而这不是生理极限，而是习惯极限。'+
+  '在这个速度上，大多数人仍然是一个字母一个字母地打，每出现一个字符就核对一次。'+
+  '要突破就需要“组块”：把整个单词和短语当作一个单位来感知。'+
+  '训练组块的方法是把同一段文字反复打到不再读它、而是直接复现它。这听起来像作弊，其实不是。'+
+  '你记住的不是文本，而是常见字母组合的运动模式。真正重要的组合很少：tion、ing、ent、the、and、for、ate、ive，'+
+  '它们几乎出现在每一个英文段落里。当这些组合能整块触发，手指就跳过了逐个决策，速度会以台阶而非曲线的形式上涨。'+
+  '要接受平台期。平台期不是失败，而是巩固。突破的时候，用一段熟悉的文字冲过去，然后立刻用一段没见过的文字测试自己。'}
+];
+
+/* ================= 课程 ================= */
+const LESSONS=[
+ {n:'基准键位：asdf jkl;',d:'左手 A S D F，右手 J K L 分号。只敲这 8 个键。',x:'asdf jkl; asdf jkl; fj fj dk dk sl sl a; a; asdf jkl; asdf jkl;'},
+ {n:'加入 E 与 I',d:'中指上移一格，敲完立刻回到基准位。',x:'de ki de ki sei sei lie lie desk kind side file else idea'},
+ {n:'加入 R 与 U',d:'食指上移，注意左食指从 F 到 R，右食指从 J 到 U。',x:'fr ju fr ju red use rule sure rush free true fruit'},
+ {n:'加入 T 与 Y',d:'食指从 F 右移一格是 G，再上一格是 T；Y 在 U 的左边。',x:'ft jy ft jy the you try type text yet they that'},
+ {n:'加入 G 与 H',d:'这是食指内移的两格，是最容易出错的键位。',x:'fg jh fg jh go he big high light right night'},
+ {n:'加入 W 与 O',d:'左手无名指上行，右手无名指上行。',x:'sw lo sw lo we so down word work flow know'},
+ {n:'加入 Q 与 P',d:'左手小指上行，右手小指上行，小指最不灵活，放慢速度。',x:'aq ;p aq ;p quit people paper quick type'},
+ {n:'加入 Z 与 X',d:'左小指下拉，左无名指下拉，下排要慢。',x:'az sx az sx zero exit size next box'},
+ {n:'加入 C 与 V',d:'左中指与左食指下拉。',x:'dc fv dc fv can come voice cover active'},
+ {n:'加入 B 与 N',d:'左食指下拉到 B，右食指下拉到 N。字母表已全部覆盖。',x:'fb jn fb jn being number bring banner month'},
+ {n:'大写字母与 Shift',d:'规则：用与字母相反的那只手的 Shift。',x:'The Quick Brown Fox. A Bad Cat. Hello World.'},
+ {n:'标点：逗号与句号',d:'右手中指打下排逗号，右无名指打下排句号。',x:'yes, no. wait, then go. one, two. done, next.'},
+ {n:'标点：问号与引号',d:'右小指按住上档打问号；引号在分号的上档。',x:'"Really?" she asked. "Yes," he said. Why? When?'},
+ {n:'数字行基础',d:'1 到 5 用左手，6 到 0 用右手，敲完回位。',x:'12 34 56 78 90 123 456 789 10 20 30 40 50'},
+ {n:'符号与括号',d:'连字符、等号、括号分散在数字行上档。',x:'a-b a=b (one) [two] {three} x+y=z'},
+ {n:'中文：单字输入',d:'切换中文输入法，逐个敲单字，注意候选框位置。',x:'我 你 他 的 是 在 有 这 那 不 了 人 大 小 上 下'},
+ {n:'中文：整词输入',d:'尽量整词整句打全拼，减少选词次数。',x:'今天天气很好 我们一起练习打字 熟能生巧 每天进步一点点'}
+];
+
+/* 标准 104 键宽度基准：每一排都必须正好 15u（1u=40px），否则各排会左右错落 */
+const KEYMAP_ROWS=[
+ [['`',1],['1',1],['2',1],['3',1],['4',1],['5',1],['6',1],['7',1],['8',1],['9',1],['0',1],['-',1],['=',1],['Backspace',2]],   /* 13u+2u=15u */
+ [['Tab',1.5],['q',1],['w',1],['e',1],['r',1],['t',1],['y',1],['u',1],['i',1],['o',1],['p',1],['[',1],[']',1],['\\',1.5]],   /* 1.5+12+1.5=15u */
+ [['Caps',1.75],['a',1],['s',1],['d',1],['f',1],['g',1],['h',1],['j',1],['k',1],['l',1],[';',1],["'",1],['Enter',2.25]],    /* 1.75+11+2.25=15u */
+ [['Shift',2.25],['z',1],['x',1],['c',1],['v',1],['b',1],['n',1],['m',1],[',',1],['.',1],['/',1],['Shift',2.75]],           /* 2.25+10+2.75=15u */
+ [['Ctrl',1.25],['Win',1.25],['Alt',1.25],[' ',6.25],['Alt',1.25],['Fn',1.25],['Menu',1.25],['Ctrl',1.25]]                  /* 1.25*6+6.25=15u */
+];
+const FUN_ROW=[['Esc',1.25,'escape']];
+for(let n=1;n<=12;n++)FUN_ROW.push(['F'+n,1,'f'+n]);
+FUN_ROW.push(['',1.75,'__gap']);   /* 占位，让 F 排也吃满 15u */
+/* 导航区：3 列网格，方向键严格按标准位置（↑ 在第 2 列） */
+const NAV_CELLS=[
+ ['Ins','insert',1,1],['Home','home',1,2],['PgUp','pageup',1,3],
+ ['Del','delete',2,1],['End','end',2,2],['PgDn','pagedown',2,3],
+ ['↑','arrowup',3,2],
+ ['←','arrowleft',4,1],['↓','arrowdown',4,2],['→','arrowright',4,3]
+];
+/* 数字区：4 列网格，+ 与 Enter 各竖跨两行（标准小键盘结构） */
+const NUM_CELLS=[
+ ['Num','numlock',1,1],['/','divide',1,2],['*','multiply',1,3],['-','subtract',1,4],
+ ['7','num7',2,1],['8','num8',2,2],['9','num9',2,3],['+','add',2,4,2],
+ ['4','num4',3,1],['5','num5',3,2],['6','num6',3,3],
+ ['1','num1',4,1],['2','num2',4,2],['3','num3',4,3],['Enter','numenter',4,4,2],
+ ['0','num0',5,1],['.','decimal',5,3]
+];
+const NUM_SPAN2=['num0'];
+/* 中文标点落到哪个物理键上 */
+/* 上档字符（Shift 组合）：键帽左上角小字 + 判断是否需要按住 Shift */
+const KEY_SHIFT={'`':'~','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')',
+  '-':'_','=':'+','[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?'};
+const SHIFT_PAIRS='~!@#$%^&*()_+{}|:\"<>?';
+const KEY_ALIAS={'，':',','。':'.','、':'\\','；':';','：':';','‘':"'",'’':"'",'“':'"','”':'"',
+ '？':'/','！':'1','（':'9','）':'0','《':',','》':'.','【':'[','】':']','—':'-','–':'-','…':'.',
+ '～':'`','￥':'4','·':'`','　':' '};
+const FINGER_C={'l-pinky':'#ff7b9c','l-ring':'#ffb35c','l-mid':'#ffd93d','l-index':'#6ee7a8','thumb':'#7dd3fc','r-index':'#6ee7a8','r-mid':'#ffd93d','r-ring':'#ffb35c','r-pinky':'#ff7b9c'};
+const KEY_FINGER={};
+(function(){
+  const map={
+    '1':'l-pinky','q':'l-pinky','a':'l-pinky','z':'l-pinky',
+    '2':'l-ring','w':'l-ring','s':'l-ring','x':'l-ring',
+    '3':'l-mid','e':'l-mid','d':'l-mid','c':'l-mid',
+    '4':'l-index','r':'l-index','f':'l-index','v':'l-index','5':'l-index','t':'l-index','g':'l-index','b':'l-index',
+    '6':'r-index','y':'r-index','h':'r-index','n':'r-index','7':'r-index','u':'r-index','j':'r-index','m':'r-index',
+    '8':'r-mid','i':'r-mid','k':'r-mid',',':'r-mid',
+    '9':'r-ring','o':'r-ring','l':'r-ring','.':'r-ring',
+    '0':'r-pinky','p':'r-pinky',';':'r-pinky','/':'r-pinky','-':'r-pinky','[':'r-pinky',"'":'r-pinky','=':'r-pinky',']':'r-pinky','\\':'r-pinky',
+    ' ':'thumb'
+  };
+  Object.assign(KEY_FINGER,map);
+})();
+</script>
+<script>
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'button.btn.ghost.on,html[data-theme="light"] button.btn.ghost.on,html[data-theme="dark"] button.btn.ghost.on{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#fff!important;border-color:transparent!important;font-weight:700;box-shadow:0 6px 18px rgba(90,169,255,.32)}'+
+'button.btn.ghost.on:hover,html[data-theme="light"] button.btn.ghost.on:hover,html[data-theme="dark"] button.btn.ghost.on:hover{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;color:#fff!important;border-color:transparent!important}'+
+'.bstip{font-size:12px;line-height:1.7;color:var(--tx3);margin-top:8px}'+
+'.bstip b{color:var(--acc);font-weight:600}'+
+'</style>');
+
+/* ================= 打字引擎 ================= */
+/* 输入与输入法组合态：拼音阶段不当作已敲字符，避免乱码与叠字 */
+function bindTyping(sel,getter,after){
+  const el=$(sel); if(!el)return;
+  let composing=false;
+  el.addEventListener('compositionstart',()=>{composing=true});
+  el.addEventListener('input',e=>{
+    if(composing||e.isComposing)return;
+    const v=el.value; if(!v)return;
+    el.value='';
+    for(const ch of Array.from(v))getter().key(ch);
+    if(after)after();
+  });
+  el.addEventListener('compositionend',()=>{
+    composing=false;
+    const v=el.value; el.value='';
+    if(v&&v.length){ for(const ch of Array.from(v))getter().key(ch); if(after)after(); }
+  });
+}
+class Typer{
+  constructor(cfg){
+    this.cfg=cfg; this.chars=[]; this.idx=0; this.correct=0; this.wrong=0;
+    this.errMap={}; this.t0=0; this.timer=null; this.running=false; this.finished=false;
+    this.limit=cfg.limit||0;
+    this.span=$(cfg.span); this.box=$(cfg.box); this.input=$(cfg.input);
+  }
+  load(text,mode){
+    this.chars=Array.from(text); this.mode=mode||'';
+    this.idx=0;this.correct=0;this.wrong=0;this.errMap={};this.errSet={};this.errKey={};this.mark={};
+    this.t0=0;this.accMs=0;this.running=false;this.finished=false;this.paused=false;
+    if(this.box)this.box.classList.remove('paused');
+    if(this.timer){clearInterval(this.timer);this.timer=null}
+    if(this.pending){clearTimeout(this.pending);this.pending=null}
+    this.render(); this.paint(); this.hud();
+    if(this.limit) this.setLeft(this.limit);
+  }
+  /* ===== 渲染：先整篇量行 → 切段 → 只渲染当前段（只有纵向滚动，无横向滚动条） ===== */
+  render(){
+    if(!this.chars.length){
+      this.els=[]; if(this.span)this.span.innerHTML='';
+      this.pages=[{s:0,e:0}]; this.pageIdx=0; this.pageStart=0; this.pageEnd=0;
+      this.updatePageTip(); return;
+    }
+    this.renderRange(0,this.chars.length);
+    this.measure();
+    this.buildPages();
+    const pi=this.pageOf(this.idx);
+    this.pageIdx=pi;
+    this.applyPage(pi,{silent:true});
+    this.updatePageTip();
+  }
+  renderRange(s,e){
+    const frag=document.createDocumentFragment();
+    for(let i=s;i<e;i++){
+      const sp=document.createElement('span');
+      sp.className='ch pend';
+      sp.dataset.i=i;
+      sp.textContent=this.chars[i]===' '?'\u00A0':this.chars[i];
+      frag.appendChild(sp);
+    }
+    this.span.innerHTML=''; this.span.appendChild(frag);
+    this.els=[...this.span.children];
+    this.pageStart=s; this.pageEnd=e;
+  }
+  measure(){
+    const es=this.els; if(!es||!es.length||!this.box)return;
+    this.lineTops=[]; this.lineFirst=[];
+    const off=this.pageStart||0;
+    let prev=null;
+    for(let i=0;i<es.length;i++){
+      const t=es[i].offsetTop;
+      if(prev===null||t-prev>2){ this.lineTops.push(t); this.lineFirst.push(i+off); prev=t }
+    }
+    const lh=this.lineTops.length>1?(this.lineTops[1]-this.lineTops[0]):34;
+    this.lineH=lh>0?lh:34;
+    const cs=window.getComputedStyle(this.box);
+    const pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+    this.perPage=Math.max(1,Math.floor((this.box.clientHeight-pad-4)/this.lineH));
+    this._h=this.box.clientHeight;
+  }
+  buildPages(){
+    const lf=(this.lineFirst&&this.lineFirst.length)?this.lineFirst:[0];
+    const pp=this.perPage||1;
+    const out=[];
+    for(let j=0;j*pp<lf.length;j++){
+      const s=lf[j*pp];
+      const e=(j*pp+pp<lf.length)?lf[j*pp+pp]:this.chars.length;
+      if(e>s)out.push({s:s,e:e});
+    }
+    if(!out.length)out.push({s:0,e:this.chars.length});
+    this.pages=out;
+  }
+  pageOf(i){
+    const ps=this.pages||[];
+    for(let k=0;k<ps.length;k++){ if(i>=ps[k].s&&i<ps[k].e)return k }
+    return Math.max(0,ps.length-1);
+  }
+  applyPage(pi,opt){
+    opt=opt||{};
+    const p=(this.pages||[])[pi]; if(!p)return;
+    this.pageIdx=pi; this.pageStart=p.s; this.pageEnd=p.e;
+    this.renderRange(p.s,p.e);
+    if(this.box){ try{ this.box.scrollTop=0 }catch(e){} }
+    this.paint();
+    if(!opt.silent&&this.box){
+      try{
+        this.box.classList.remove('pgin'); void this.box.offsetWidth; this.box.classList.add('pgin');
+        setTimeout(()=>{ try{this.box.classList.remove('pgin')}catch(e){} },340);
+      }catch(e){}
+    }
+    this.updatePageTip();
+  }
+  updatePageTip(){
+    const el=this.cfg.page?$(this.cfg.page):null; if(!el)return;
+    const n=(this.pages||[]).length||1;
+    const cur=Math.min(n,(this.pageIdx||0)+1);
+    const now=el.querySelector('.pgnow'); if(now)now.textContent=cur+' / '+n;
+    const bi=el.querySelector('.pgbar i');
+    if(bi)bi.style.width=(this.idx/Math.max(1,this.chars.length)*100)+'%';
+    const memo=el.querySelector('.pgmemo');
+    if(memo)memo.textContent=this.paused?'已暂停，进度已记住':'打完本段自动翻下一段';
+  }
+  paint(){
+    const es=this.els; if(!es)return;
+    const off=this.pageStart||0;
+    for(let i=0;i<es.length;i++){
+      const gi=i+off, e=es[i];
+      const want=this.chars[gi];
+      const isBad=!!(this.errSet&&this.errSet[gi]);
+      const shown=want; /* 错位时也只显示正确字符，不暴露用户错字 */
+      const txt=(shown===' '?'\u00A0':shown);
+      if(e.textContent!==txt)e.textContent=txt;
+      if(isBad){ e.className='ch bad'; e.title='应敲：'+(want===' '?'空格':want) }
+      else if(gi===this.idx){ e.className='ch cur'; e.title='' }
+      else if(gi<this.idx){ e.className='ch ok'; e.title='' }
+      else { e.className='ch pend'; e.title='' }
+    }
+    this.scrollCursor();
+    this.updatePageTip();
+  }
+  scrollCursor(){
+    if(!this.box)return;
+    const k=this.idx-(this.pageStart||0);
+    const e=this.els&&this.els[k]; if(!e)return;
+    const top=e.offsetTop, h=this.lineH||34, bh=this.box.clientHeight;
+    if(top-6<this.box.scrollTop)this.box.scrollTop=Math.max(0,top-6);
+    else if(top+h+8>this.box.scrollTop+bh)this.box.scrollTop=top+h+8-bh;
+  }
+  seek(pos){
+    pos=Math.max(0,Math.min(this.chars.length,pos|0));
+    if(!this.pages||!this.pages.length){ this.idx=pos; this.paint(); this.hud(); return }
+    this.idx=pos;
+    const pi=this.pageOf(pos);
+    this.applyPage(pi,{silent:true});
+    this.hud();
+  }
+  repaginate(){
+    if(!this.chars.length||!this.box)return;
+    const keep=this.idx;
+    this.renderRange(0,this.chars.length);
+    this.measure(); this.buildPages();
+    this.idx=keep;
+    this.applyPage(this.pageOf(keep),{silent:true});
+    this.hud();
+  }
+  startClock(){
+    this.running=true; this.paused=false;
+    this.t0=Date.now();
+    if(this.accMs===undefined)this.accMs=0;
+    this.runTimer();
+  }
+  runTimer(){
+    if(this.timer)clearInterval(this.timer);
+    this.timer=setInterval(()=>{
+      if(this.paused)return;
+      if(this.limit){
+        const left=this.limit-Math.floor(this.elapsed());
+        this.setLeft(Math.max(0,left));
+        if(left<=0){this.finish()}
+      }
+      this.hud();
+    },120);
+  }
+  setLeft(s){const el=this.cfg.left?$(this.cfg.left):null;if(el)el.textContent=s;
+    const b=this.cfg.bar?$(this.cfg.bar):null; if(b&&this.limit)b.style.width=(100-(s/this.limit*100))+'%';}
+  elapsed(){
+    const acc=this.accMs||0;
+    const live=(this.running&&!this.paused&&this.t0)?(Date.now()-this.t0):0;
+    return Math.max(0,(acc+live)/1000);
+  }
+  wpm(){
+    /* 统一口径：一分钟内敲对的字符数量（CPM，字/分钟）。
+       不再做「5 字符=1 词」的 WPM 折算，中英文一视同仁，敲多少字符就是多少。 */
+    const sec=this.elapsed();
+    if(sec<0.6)return 0;
+    return Math.round(this.correct/sec*60);
+  }
+  isCN(){
+    const cs=this.chars||[]; let cn=0,tot=0;
+    for(let i=0;i<cs.length;i++){
+      const c=cs[i]; if(!c||/\s/.test(c))continue;
+      tot++; if(/[\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff65]/.test(c))cn++;
+    }
+    return tot>0&&(cn/tot)>0.5;
+  }
+  acc(){
+    const tot=this.correct+this.wrong; if(!tot)return 100;
+    return Math.round(this.correct/tot*1000)/10;
+  }
+  hud(){
+    const c=this.cfg.h;
+    if(c.wpm){const e=$(c.wpm); if(e)e.textContent=this.wpm()}
+    if(c.acc){const e=$(c.acc); if(e)e.textContent=this.acc()+'%'}
+    if(c.time){const e=$(c.time); if(e)e.textContent=Math.floor(this.elapsed())+'s'}
+    if(c.err){const e=$(c.err); if(e)e.textContent=this.wrong}
+    if(c.prog){const e=$(c.prog); if(e)e.textContent=Math.round(this.idx/this.chars.length*100)+'%'}
+    if(c.bar){const e=$(c.bar); if(e)e.style.width=(this.idx/this.chars.length*100)+'%'}
+    if(c.chars){const e=$(c.chars); if(e)e.textContent=this.correct+this.wrong}
+  }
+  key(ch){
+    if(this.finished||!this.chars.length)return false;
+    if(this.paused)return false;
+    if(!this.running)this.startClock();
+    const want=this.chars[this.idx];
+    if(want===undefined)return;
+    this.mark=this.mark||{};
+    const gi=this.idx, prevPage=this.pageIdx;
+    let hit=false;
+    if(ch===want){
+      this.correct++; this.mark[gi]=1; hit=true; sfx.key();
+      try{ flashKey(ch,false) }catch(_){}
+    }else{
+      this.wrong++; this.errMap[want]=(this.errMap[want]||0)+1;
+      this.errSet=this.errSet||{}; this.errSet[gi]=true;
+      this.errKey=this.errKey||{}; this.errKey[gi]=ch;
+      this.mark[gi]=0;
+      sfx.err();
+      try{ flashKey(ch,true) }catch(_){}
+    }
+    this.idx++;
+    this.saveProgress();
+    /* 本段打完 → 自动翻到下一段 */
+    if(this.idx>=this.pageEnd&&this.pageIdx<(this.pages||[]).length-1){
+      this.applyPage(this.pageIdx+1);
+      this.paint(); this.hud();
+      if(hit)this.flashHit(gi);
+      return hit;
+    }
+    this.paint(); this.hud();
+    if(hit)this.flashHit(gi);
+    if(hit&&this.pageIdx===prevPage){
+      const el=this.els&&this.els[gi-(this.pageStart||0)];
+      if(el){ try{ el.classList.add('hit'); setTimeout(()=>{try{el.classList.remove('hit');el.className='ch ok'}catch(e){}},540) }catch(e){} }
+    }
+    if(this.idx>=this.chars.length){
+      /* 结尾留一点纠错时间：打错最后几个字也能退格改 */
+      if(this.pending){clearTimeout(this.pending);this.pending=null}
+      if(this.wrong>0&&!this.finished){
+        this.pending=setTimeout(()=>{this.pending=null;this.finish()},700);
+      }else this.finish();
+    }
+    return hit;
+  }
+  pause(){
+    if(!this.running||this.finished||this.paused)return false;
+    this.accMs=(this.accMs||0)+(Date.now()-this.t0);
+    this.paused=true;
+    if(this.timer){clearInterval(this.timer);this.timer=null}
+    if(this.box)this.box.classList.add('paused');
+    this.saveProgress(); this.updatePageTip();
+    return true;
+  }
+  resume(){
+    if(!this.paused)return false;
+    this.paused=false; this.t0=Date.now();
+    if(this.box)this.box.classList.remove('paused');
+    this.runTimer(); this.updatePageTip();
+    return true;
+  }
+  saveProgress(){
+    if(!this.ref||this.finished||!this.chars.length)return;
+    try{ saveProgressRec(this.ref,{idx:this.idx,correct:this.correct,wrong:this.wrong,mark:this.mark,errMap:this.errMap,ts:Date.now()}) }catch(e){}
+  }
+  restore(p){
+    if(!p||!this.chars.length)return;
+    const n=Math.min(this.chars.length-1,Math.max(0,p.idx|0));
+    this.idx=n; this.correct=p.correct|0; this.wrong=p.wrong|0;
+    this.errMap=p.errMap||{}; this.mark=p.mark||{};
+    this.errSet={}; this.errKey={};
+    for(let i=0;i<n;i++){ if(this.mark[i]===0)this.errSet[i]=true }
+    if(this.pages&&this.pages.length)this.applyPage(this.pageOf(n),{silent:true});
+    this.paint(); this.hud();
+  }
+  /* ===== 暂停 / 继续：暂停期间不计时、不接收输入 ===== */
+  togglePause(){
+    if(this.finished||!this.chars.length)return null;
+    if(!this.running&&!this.paused)return null;
+    if(this.paused){
+      this.paused=false;
+      if(this.box)this.box.classList.remove('paused');
+      this.t0=Date.now(); this.runTimer(); this.hud();
+      return false;
+    }
+    this.accMs=(this.accMs||0)+(this.t0?Date.now()-this.t0:0);
+    this.t0=0; this.paused=true;
+    if(this.box)this.box.classList.add('paused');
+    this.hud(); this.saveProgress();
+    return true;
+  }
+  flashHit(gi){
+    const k=gi-(this.pageStart||0); const e=this.els&&this.els[k]; if(!e)return;
+    e.classList.add('hitflash');
+    setTimeout(()=>{ try{ e.classList.remove('hitflash') }catch(_){} },260);
+  }
+  back(){
+    if(this.pending){clearTimeout(this.pending);this.pending=null}
+    if(this.finished||!this.chars.length)return;
+    if(this.paused)return;
+    if(this.idx<=0)return;
+    const atPageStart=this.idx<=(this.pageStart||0);
+    this.idx--;
+    const m=this.mark?this.mark[this.idx]:undefined;
+    if(m===1){ if(this.correct>0)this.correct--; }
+    else if(m===0){ if(this.wrong>0)this.wrong--; }
+    if(this.errSet)delete this.errSet[this.idx];
+    if(this.errKey)delete this.errKey[this.idx];
+    if(this.mark)delete this.mark[this.idx];
+    sfx.key();
+    /* 退到本段最前面 → 自动回到上一段末尾，继续退着改 */
+    if(atPageStart&&this.pageIdx>0){
+      this.applyPage(this.pageIdx-1);
+    }
+    this.paint(); this.hud(); this.saveProgress();
+    return this.chars[this.idx];
+  }
+  backN(n){
+    let r;
+    for(let k=0;k<n;k++){ r=this.back(); }
+    return r;
+  }
+  finish(){
+    if(this.finished)return;
+    this.finished=true; this.running=false; this.paused=false;
+    if(this.box){ try{ this.box.classList.remove('paused') }catch(e){} }
+    if(this.timer){clearInterval(this.timer);this.timer=null}
+    if(this.pending){clearTimeout(this.pending);this.pending=null}
+    sfx.win();
+    const rec={ts:Date.now(),wpm:this.wpm(),acc:this.acc(),chars:this.correct+this.wrong,
+      errs:this.wrong,mode:this.mode||'练习',sec:Math.round(this.elapsed()),
+      ref:this.ref||null,wrongKeys:this.wrongKeys()};
+    if(this.ref){ try{ clearProgressRec(this.ref) }catch(e){} }
+    saveRecord(rec);
+    try{ lessonDone(rec) }catch(e){}
+    showResult(rec,this);
+  }
+  wrongKeys(){
+    const arr=Object.entries(this.errMap||{}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    return arr.map(([k,v])=>k+':'+v);
+  }
+}
+
+/* ================= 记录与统计 ================= */
+function saveRecord(rec){
+  const arr=LS.get('records',[]);
+  arr.unshift(rec);
+  LS.set('records',arr.slice(0,60));
+  const best=LS.get('best',{wpm:0,acc:0});
+  if(rec.wpm>best.wpm)best.wpm=rec.wpm;
+  if(rec.acc>best.acc)best.acc=rec.acc;
+  LS.set('best',best);
+  const tot=LS.get('total',{keys:0,sessions:0});
+  tot.keys+=rec.chars; tot.sessions+=1;
+  LS.set('total',tot);
+  renderHomeStats(); renderHistory(); renderStats();
+}
+function renderHomeStats(){
+  const b=LS.get('best',{wpm:0,acc:0}), t=LS.get('total',{keys:0,sessions:0});
+  $('#hsWpm').textContent=b.wpm||0;
+  $('#hsAcc').textContent=b.acc?b.acc+'%':'--';
+  $('#hsCnt').textContent=t.sessions||0;
+  $('#hsChar').textContent=t.keys||0;
+  const sb=$('#sBest'); if(sb){sb.textContent=b.wpm||0;
+    $('#sAcc').textContent=b.acc?b.acc+'%':'--';
+    $('#sCnt').textContent=t.sessions||0;
+    $('#sChar').textContent=t.keys||0;}
+}
+function renderHistory(){
+  const arr=LS.get('records',[]).slice(0,8);
+  const box=$('#historyBox'); if(!box)return;
+  if(!arr.length){box.innerHTML='<p style="color:var(--tx3);font-size:13.5px;padding:12px 0;margin:0">还没有记录，去练一段吧。</p>';return}
+  box.innerHTML='<table><thead><tr><th>时间</th><th>模式</th><th>字/分</th><th>准确率</th><th>字符</th><th></th></tr></thead><tbody>'+
+    arr.map(r=>`<tr><td style="color:var(--tx3);font-size:12.5px">${fmtTime(r.ts)}</td><td>${modeCell(r)}</td>
+    <td style="color:var(--acc);font-weight:700">${r.wpm}</td><td style="color:var(--ok)">${r.acc}%</td><td>${r.chars}</td>
+    <td style="text-align:right;width:52px"><button class="rowdel" data-del="${r.ts}" title="删除这一条记录">✕</button></td></tr>`).join('')+
+    '</tbody></table>';
+  box.querySelectorAll('[data-del]').forEach(b=>{ b.onclick=()=>delRecord(+b.dataset.del) });
+  bindJumps(box);
+}
+let selMode=false, selSet=new Set();
+function selCount(){return selSet.size}
+/* ===== 统计里的「模式」列：点标题直接跳回那一课 / 那篇文章继续打 ===== */
+function refOfRec(r){
+  const f=r&&r.ref; if(!f||!f.k)return null;
+  try{
+    if(f.k==='L'&&typeof f.i==='number'&&typeof LESSONS!=='undefined'&&LESSONS[f.i])return {k:'L',i:f.i};
+    if(f.k==='A'&&typeof f.i==='number')return {k:'A',i:f.i,lang:f.lang||'cn'};
+    if(f.k==='M'&&f.id!=null)return {k:'M',id:f.id};
+  }catch(e){}
+  return null;
+}
+function modeCell(r){
+  const t=String(r.mode||'练习').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const f=refOfRec(r);
+  if(!f)return '<span class="reclink plain" title="这条记录没有可跳转的课程/文章">'+t+'</span>';
+  return '<button type="button" class="reclink" data-jump="'+encodeURIComponent(JSON.stringify(f))+'" title="点这里回到这一课继续打字">'+t+'</button>';
+}
+function jumpToRef(f){
+  if(!f)return;
+  try{
+    if(f.k==='L')startLesson(f.i);
+    else if(f.k==='A')startArticle(f.i,f.lang);
+    else if(f.k==='M'){ artLang='my'; startMyArt(f.id) }
+  }catch(e){ uiToast('跳转失败：这一课可能已被删除') }
+}
+function bindJumps(root){
+  if(!root)return;
+  root.querySelectorAll('[data-jump]').forEach(b=>{
+    b.onclick=e=>{
+      e.stopPropagation();
+      let f=null; try{ f=JSON.parse(decodeURIComponent(b.dataset.jump)) }catch(_){}
+      jumpToRef(f);
+    };
+  });
+}
+function renderStats(){
+  const arr=LS.get('records',[]);
+  const box=$('#statsTable'); if(!box)return;
+  const bar=$('#opBar'), mb=$('#moreBtn'), oc=$('#opCount'), tip=$('#opTip');
+  if(bar)bar.classList.toggle('on',selMode);
+  if(mb){mb.textContent=selMode?'收起操作 ⋯':'更多操作 ⋯'}
+  if(tip)tip.textContent=selMode?'独立导出会一次生成多张图片，浏览器可能会弹出「阻止下载多个文件」的提示，请点击允许。':'再多点一次「更多操作」就能收起勾选框。';
+  if(oc)oc.textContent='已选 '+selCount()+' 条';
+  if(!arr.length){
+    box.innerHTML='<p style="color:var(--tx3);font-size:13.5px;padding:12px 0;margin:0">还没有记录，先去练一段吧。</p>';
+    if(selMode){selMode=false;selSet.clear();if(bar)bar.classList.remove('on');if(mb)mb.textContent='更多操作 ⋯'}
+    return;
+  }
+  const head=selMode?'<th style="width:40px;text-align:center"><input type="checkbox" id="thAll"></th>':'';
+  box.innerHTML='<table class="recent"><thead><tr>'+head+'<th>#</th><th>时间</th><th>模式</th><th>字/分</th><th>准确率</th><th>字符</th><th>错误</th><th></th></tr></thead><tbody>'+
+    arr.map((r,i)=>{
+      const on=selSet.has(r.ts);
+      const cel=selMode?'<td style="text-align:center"><input type="checkbox" data-sel="'+r.ts+'"'+(on?' checked':'')+'></td>':'';
+      return '<tr'+(on?' class="sel"':'')+'>'+cel+'<td style="color:var(--tx3)">'+(i+1)+'</td><td style="color:var(--tx3);font-size:12.5px">'+fmtTime(r.ts)+'</td>'+
+      '<td>'+modeCell(r)+'</td><td style="color:var(--acc);font-weight:700">'+r.wpm+'</td>'+
+      '<td>'+r.acc+'%</td><td>'+r.chars+'</td><td style="color:var(--bad)">'+r.errs+'</td>'+
+      '<td style="text-align:right;width:52px"><button class="rowdel" data-del="'+r.ts+'" title="删除这一条">✕</button></td></tr>';
+    }).join('')+'</tbody></table>';
+  box.querySelectorAll('[data-del]').forEach(b=>{ b.onclick=()=>delRecord(+b.dataset.del) });
+  bindJumps(box);
+  box.querySelectorAll('[data-sel]').forEach(cb=>{
+    cb.onchange=()=>{
+      const ts=+(cb.dataset.sel||cb.getAttribute('data-sel'));
+      if(cb.checked)selSet.add(ts); else selSet.delete(ts);
+      if(oc)oc.textContent='已选 '+selCount()+' 条';
+      const tr=cb.closest('tr'); if(tr)tr.classList.toggle('sel',cb.checked);
+    };
+  });
+  const th=box.querySelector('#thAll');
+  if(th){
+    th.checked=arr.length>0&&selSet.size===arr.length;
+    th.onchange=()=>{
+      selSet.clear();
+      if(th.checked)arr.forEach(r=>selSet.add(r.ts));
+      renderStats();
+    };
+  }
+}
+function removeRecords(tsSet){
+  const arr=LS.get('records',[]).filter(r=>!tsSet.has(r.ts));
+  LS.set('records',arr);
+  let best={wpm:0,acc:0}, keys=0;
+  arr.forEach(r=>{ if((r.wpm||0)>best.wpm)best.wpm=r.wpm; if((r.acc||0)>best.acc)best.acc=r.acc; keys+=(r.chars||0) });
+  LS.set('best',best); LS.set('total',{keys:keys,sessions:arr.length});
+  const n=tsSet.size; selSet.clear(); renderStats(); renderHomeStats(); renderHistory();
+  uiToast('已删除 '+n+' 条记录');
+}
+function fmtTime(ts){
+  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
+  return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ================= 结果弹窗 ================= */
+let lastRunner=null;
+function gradeOf(w){
+  /* 阈值按「一分钟字符数」标定（旧阈值是 5 字符=1 词时代的 WPM，不可沿用） */
+  if(w>=300)return'闪电手速';
+  if(w>=220)return'专业水准';
+  if(w>=160)return'相当不错';
+  if(w>=110)return'稳步前进';
+  if(w>=60)return'继续加油';
+  return'刚刚起步';
+}
+function showResult(rec,runner){
+  lastRunner=runner||null;
+  $('#mGrade').textContent=gradeOf(rec.wpm);
+  $('#mWpm').textContent=rec.wpm;
+  $('#mAcc').textContent=rec.acc+'%';
+  $('#mTime').textContent=rec.sec+'s';
+  $('#mErr').textContent=rec.errs;
+  $('#mChar').textContent=rec.chars;
+  const wk=$('#mWrong');
+  if(rec.wrongKeys&&rec.wrongKeys.length){
+    wk.innerHTML='<b style="color:var(--tx)">最容易敲错的键：</b> '+
+      rec.wrongKeys.map(s=>{const[k,v]=s.split(':');return `<kbd>${k===' '?'空格':k}</kbd> ×${v}`}).join('　');
+  }else{wk.innerHTML='<span style="color:var(--ok)">全程没有出错，漂亮。</span>'}
+  $('#resultModal').classList.add('on');
+}
+$('#mClose').onclick=()=>$('#resultModal').classList.remove('on');
+$('#mAgain').onclick=()=>{
+  $('#resultModal').classList.remove('on');
+  if(lastRunner&&lastRunner.cfg.again)lastRunner.cfg.again();
+};
+
+/* ================= 虚拟键盘 ================= */
+/* 键盘整体等比缩放到可视宽度内：保证小键盘永远在主键区右侧，不会被挤到下一行 */
+function fitKb(host){
+  const kb=$(host); if(!kb)return;
+  const stage=kb.querySelector('.kbstage'); if(!stage)return;
+  stage.style.transform='none';
+  kb.style.height='';
+  const wrap=kb.parentElement;
+  const avail=Math.max(320,((wrap?wrap.clientWidth:0)||document.documentElement.clientWidth)-4);
+  const nw=stage.scrollWidth||stage.offsetWidth;
+  const nh=stage.scrollHeight||stage.offsetHeight;
+  if(!nw||!nh)return;
+  let s=Math.min(1,avail/nw);
+  s=Math.max(0.4,s);
+  stage.style.transform=s<0.999?('scale('+s+')'):'none';
+  kb.style.height=Math.round(nh*s)+14+'px';
+}
+let _kbT=null;
+window.addEventListener('resize',()=>{
+  if(_kbT)clearTimeout(_kbT);
+  _kbT=setTimeout(()=>{ try{ fitKb('#kb1') }catch(e){} },120);
+});
+function mkKey(item){
+  const k=document.createElement('div');
+  const label=item[0];
+  const w=(typeof item[1]==='number'&&item[1]>0)?item[1]:1;
+  const id=(item[2]||label).toString();
+  /* F 排右侧占位块：只占宽度，不可见、不可按 */
+  if(id==='__gap'){
+    k.className='key gapkey'; k.style.setProperty('--w',w); k.dataset.k='__gap';
+    return k;
+  }
+  const isSpace=(label===' ');
+  k.className='key'+(w>1.2?' wide':'')+(isSpace?' space':'');
+  /* 宽度按 u 计（1u=40px），CSS 里=--ku * --w - --kg */
+  k.style.setProperty('--w',w);
+  const upTxt = isSpace ? '' : (/^[a-z]$/.test(label)?label.toUpperCase():(KEY_SHIFT[label]||''));
+  if(upTxt){const u=document.createElement('span');u.className='up';u.textContent=upTxt;k.appendChild(u)}
+  const bs=document.createElement('span');bs.className='bs';bs.textContent=isSpace?'空格':label;k.appendChild(bs);
+  if(label==='f'||label==='j'){const b=document.createElement('i');b.className='bump';k.appendChild(b)}
+  k.dataset.k=String(id).toLowerCase();
+  k.dataset.lab=label;
+  const f=KEY_FINGER[String(label).toLowerCase()];
+  if(f)k.style.borderBottom='2.5px solid '+FINGER_C[f];
+  return k;
+}
+/* 网格单元键（导航区 / 数字区用，位置显式指定，避免自动流错位） */
+function mkKeyCell(label,id,row,col,rowspan){
+  const k=document.createElement('div');
+  const wide=String(label).length>3||id==='insert'||id==='delete'||id==='pageup'||id==='pagedown'||id==='numlock'||id==='numenter';
+  k.className='key'+(wide?' wide':'');
+  k.textContent=label;
+  k.dataset.k=String(id).toLowerCase();
+  k.dataset.lab=label;
+  /* 位置显式指定：方向键 / 小键盘各就各位；+ 与 Enter 竖跨两行，0 横跨两列 */
+  k.style.gridRow = (rowspan&&rowspan>1) ? (row+' / span '+rowspan) : String(row);
+  k.style.gridColumn = (id==='num0') ? (col+' / span 2') : String(col);
+  const f=KEY_FINGER[String(label).toLowerCase()];
+  if(f)k.style.borderBottom='2.5px solid '+FINGER_C[f];
+  return k;
+}
+function buildKeyboard(host){
+  const kb=$(host); if(!kb)return;
+  kb.innerHTML='';
+  const main=document.createElement('div'); main.className='kbmain';
+  const fn=document.createElement('div'); fn.className='krow kbfn';
+  FUN_ROW.forEach(it=>fn.appendChild(mkKey(it)));
+  main.appendChild(fn);
+  KEYMAP_ROWS.forEach(row=>{
+    const r=document.createElement('div'); r.className='krow';
+    row.forEach(item=>r.appendChild(mkKey(item)));
+    main.appendChild(r);
+  });
+  const side=document.createElement('div'); side.className='kbside';
+  const nav=document.createElement('div'); nav.className='kbgroup kbnav';
+  NAV_CELLS.forEach(c=>nav.appendChild(mkKeyCell(c[0],c[1],c[2],c[3])));
+  const num=document.createElement('div'); num.className='kbgroup kbnum';
+  NUM_CELLS.forEach(c=>num.appendChild(mkKeyCell(c[0],c[1],c[2],c[3],c[4])));
+  side.appendChild(nav); side.appendChild(num);
+  const stage=document.createElement('div');
+  stage.className='kbstage';
+  stage.appendChild(main); stage.appendChild(side);
+  kb.appendChild(stage);
+  fitKb(host);
+  const lg=$('#fl1');
+  if(lg){
+    lg.innerHTML=[['左小指','l-pinky'],['左无名','l-ring'],['左中指','l-mid'],['左右食','l-index'],
+      ['右左食','r-index'],['右中指','r-mid'],['右无名','r-ring'],['右小指','r-pinky']]
+      .map(([n,c])=>`<span><i style="background:${FINGER_C[c]}"></i>${n}</span>`).join('');
+  }
+}
+function keyIdOf(ch){
+  if(ch===null||ch===undefined)return '';
+  let c=String(ch);
+  if(c==='\u00A0')c=' ';
+  if(KEY_ALIAS[c])c=KEY_ALIAS[c];
+  return c.toLowerCase();
+}
+function hlKey(ch){
+  const keys=$$('#kb1 .key');
+  keys.forEach(k=>k.classList.remove('hl','needshift'));
+  const key=keyIdOf(ch);
+  if(key){
+    const el=keys.find(k=>k.dataset.k===key);
+    if(el)el.classList.add('hl');
+  }
+  /* 大写字母 / 上档符号：把 Shift 键也点亮成虚线提示 */
+  const c=String(ch==null?'':ch);
+  if(/^[A-Z]$/.test(c)||SHIFT_PAIRS.indexOf(c)>=0){
+    keys.filter(k=>k.dataset.k==='shift').forEach(k=>k.classList.add('needshift'));
+  }
+}
+function flashKey(ch,bad){
+  const key=keyIdOf(ch);
+  if(!key)return;
+  const el=$$('#kb1 .key').find(k=>k.dataset.k===key);
+  if(!el)return;
+  el.classList.add(bad?'bad':'press');
+  setTimeout(()=>el.classList.remove('press','bad'),bad?260:110);
+}
+
+/* ================= 视图切换 ================= */
+function show(v){
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='home'){renderHomeStats();renderHistory()}
+  if(v==='stats'){renderHomeStats();renderStats()}
+  if(v==='lessons')renderLessons();
+  if(v==='articles'){
+    if(!artTyper.running){
+      const r=$('#articleRunner'), l=$('#articleList');
+      if(r)r.style.display='none';
+      if(l)l.style.display='';
+    }
+    renderArticles();
+  }
+}
+$$('[data-go]').forEach(el=>el.addEventListener('click',()=>show(el.dataset.go)));
+
+/* ================= 主题与声音 ================= */
+const root=document.documentElement;
+const MQ=(window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null);
+let themePref=LS.get('theme','system');
+function themeLabel(){return {light:'亮色',dark:'暗色',system:'跟随系统'}[themePref]||'跟随系统'}
+function applyTheme(){
+  const dark=(themePref==='system')?(MQ?!!MQ.matches:false):(themePref==='dark');
+  root.dataset.theme=dark?'dark':'light';
+  const btn=$('#themeBtn'); if(btn)btn.textContent=themeLabel();
+  $$('[data-themeopt]').forEach(b=>b.classList.toggle('on',b.dataset.themeopt===themePref));
+}
+applyTheme();
+if(MQ){
+  const onMQ=()=>{ if(themePref==='system')applyTheme() };
+  if(MQ.addEventListener)MQ.addEventListener('change',onMQ);
+  else if(MQ.addListener)MQ.addListener(onMQ);
+}
+(function(){
+  const btn=$('#themeBtn'), menu=$('#themeMenu');
+  if(!btn)return;
+  btn.onclick=e=>{ e.stopPropagation(); if(menu)menu.classList.toggle('on') };
+  if(menu){
+    menu.querySelectorAll('[data-themeopt]').forEach(b=>{
+      b.onclick=e=>{
+        e.stopPropagation();
+        themePref=b.dataset.themeopt;
+        LS.set('theme',themePref);
+        applyTheme();
+        menu.classList.remove('on');
+      };
+    });
+    document.addEventListener('click',()=>menu.classList.remove('on'));
+  }
+})();
+$('#soundBtn').textContent=soundOn?'🔊':'🔇';
+$('#soundBtn').onclick=()=>{soundOn=!soundOn;LS.set('sound',soundOn);$('#soundBtn').textContent=soundOn?'🔊':'🔇'};
+
+/* ================= 自由练习 ================= */
+let pLang='en',pDiff='normal';
+function buildPracticeText(){
+  if(pLang==='en'){
+    const pool=pDiff==='hard'?SENT_EN_HARD:SENT_EN_NORMAL;
+    const parts=[];
+    for(let i=0;i<3;i++)parts.push(pool[Math.floor(Math.random()*pool.length)]);
+    if(pDiff==='hard'){
+      const w=[];for(let i=0;i<45;i++)w.push(COMMON_EN[Math.floor(Math.random()*COMMON_EN.length)]);
+      return parts.join(' ')+' '+w.join(' ');
+    }
+    return parts.join(' ');
+  }else{
+    const pool=pDiff==='hard'?SENT_CN_HARD:SENT_CN_NORMAL;
+    const parts=[];
+    for(let i=0;i<3;i++)parts.push(pool[Math.floor(Math.random()*pool.length)]);
+    if(pDiff==='hard'){
+      let s='';for(let i=0;i<70;i++)s+=COMMON_CN[Math.floor(Math.random()*COMMON_CN.length)];
+      return parts.join('')+s;
+    }
+    return parts.join('');
+  }
+}
+const practice=new Typer({
+  box:'#typebox',span:'#textSpan',input:'#hiddenInput',page:'#pgTip',
+  h:{wpm:'#pWpm',acc:'#pAcc',time:'#pTime',err:'#pErr',prog:'#pProg',bar:'#pBar'},
+  again:()=>{
+    const r=practice.ref;
+    if(r&&r.k==='A'){ startArticle(r.i,r.lang); return }
+    if(r&&r.k==='M'){ startMyArt(r.id); return }
+    if(r&&r.k==='L'){ startLesson(r.i); return }
+    newPractice();
+  }
+});
+function newPractice(){
+  try{ practice.saveProgress() }catch(e){}
+  curLesson=null; practice.ref=null;
+  const txt=buildPracticeText();
+  practice.load(txt,pLang==='en'?'英文练习':'中文练习');
+  const mt=$('#pMode'); if(mt){ mt.textContent=(pLang==='en'?'英文':'中文')+' · '+(pDiff==='hard'?'困难':'简单'); mt.title=mt.textContent }
+  setTimeout(()=>hlKey(practice.chars[0]),50);
+  try{ syncPFav() }catch(e){}          /* 自由练习的随机短文：直接不显示收藏按钮 */
+  const hi=$('#hiddenInput'); if(hi)hi.focus();
+  try{ syncPauseBtnText('practice') }catch(e){}
+}
+$('#restartBtn').onclick=()=>newPractice();
+$$('.langsel').forEach(b=>b.onclick=()=>{
+  pLang=b.dataset.lang;
+  $$('.langsel').forEach(x=>x.classList.toggle('on',x===b));
+  newPractice();
+});
+$$('.diffsel').forEach(b=>b.onclick=()=>{
+  pDiff=b.dataset.diff;
+  $$('.diffsel').forEach(x=>x.classList.toggle('on',x===b));
+  newPractice();
+});
+$('#typebox').addEventListener('click',()=>$('#hiddenInput').focus());
+$('#finishBtn').onclick=()=>{if(practice.running)practice.finish()};
+/* ===== 暂停 / 继续：按钮、暂停遮罩、失焦自动暂停，三者共用同一套状态 ===== */
+function tOf(who){ return who==='art'?artTyper:practice }
+function inputOf(who){ return $(who==='art'?'#hiddenInputA':'#hiddenInput') }
+function syncPauseBtnText(who){
+  const t=tOf(who); if(!t)return;
+  const b=$(who==='art'?'#aPause':'#pauseBtn');
+  if(b)b.textContent=t.paused?'继续练习':'暂停练习';
+  const tip=(t.cfg&&t.cfg.page)?$(t.cfg.page):null;
+  const memo=tip?tip.querySelector('.pgmemo'):null;
+  if(memo)memo.textContent=t.paused?'已暂停，点正文上方遮罩或「继续练习」接着打':'打完本段自动翻下一段';
+}
+function resumeTyping(who){
+  const t=tOf(who); if(!t||!t.chars.length||t.finished)return;
+  if(t.paused)t.togglePause();           /* paused → 恢复计时，不计入暂停时长 */
+  syncPauseBtnText(who);
+  const i=inputOf(who); if(i)i.focus();
+}
+function autoPause(who){
+  const t=tOf(who); if(!t)return;
+  if(!t.running||t.finished||t.paused)return;
+  t.togglePause();                       /* running → 暂停并自动记住进度 */
+  syncPauseBtnText(who);
+}
+function bindPauseBtn(sel,who){
+  const b=$(sel); if(!b)return;
+  b.onmousedown=e=>e.preventDefault();   /* 点按钮不夺走输入框焦点，避免触发「失焦自动暂停」打架 */
+  b.onclick=()=>{
+    const t=tOf(who); if(!t)return;
+    const r=t.togglePause();
+    if(r===null){ uiToast('先敲第一个字，“暂停”才有意义'); return }
+    syncPauseBtnText(who);
+    if(!r){ const i=inputOf(who); if(i)i.focus() }
+  };
+}
+bindPauseBtn('#pauseBtn','practice');
+bindPauseBtn('#aPause','art');
+/* 暂停遮罩：点一下就继续练习（原来点了只会聚焦输入框，不会真的解除暂停） */
+const pmEl=$('#pauseMask');
+if(pmEl)pmEl.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); resumeTyping('practice') });
+/* 输入框失焦 → 自动暂停，避免「没在打字却还在计时」 */
+(function(){
+  ['#hiddenInput','#hiddenInputA'].forEach(sel=>{
+    const el=$(sel); if(!el)return;
+    el.addEventListener('blur',()=>{
+      const who=(sel==='#hiddenInputA')?'art':'practice';
+      setTimeout(()=>{
+        const a=document.activeElement;
+        /* 焦点落在练习区自己的按钮上（暂停/收藏/结算/换一段/语言难度）时不暂停 */
+        if(a&&a.tagName==='BUTTON'&&a.closest&&(a.closest('#v-practice')||a.closest('#v-articles')))return;
+        autoPause(who);
+      },0);
+    });
+  });
+  /* 练习区按钮统一不抢焦点 */
+  $$('#v-practice button').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
+})();
+/* 收藏按钮：只有课程 / 文章 / 我的文章才显示；自由练习的随机小短文一律不显示，也不支持收藏 */
+function syncPFav(){
+  const b=$('#pFav'); if(!b)return;
+  if(!practice.ref){ b.style.display='none'; b.classList.remove('on'); b.textContent='☆ 收藏'; return }
+  b.style.display='';
+  const on=favHas(practice.ref);
+  b.textContent=on?'★ 已收藏':'☆ 收藏';
+  b.classList.toggle('on',on);
+}
+(function(){
+  const pf=$('#pFav'); if(!pf)return;
+  pf.onclick=()=>{
+    if(!practice.ref)return;
+    const r=practice.ref;
+    const pm=$('#pMode');
+    let nm=r.k==='L'?('第'+(r.i+1)+'课'):((pm&&pm.textContent)||practice.mode||'练习');
+    if(nm.length>40)nm=nm.slice(0,40)+'…';
+    const on=favToggle(r,nm);
+    syncPFav();
+    uiToast(on?'已收藏，可在「文章 · 收藏」里找到':'已取消收藏');
+  };
+})();
+
+/* ===== 统一的「进入打字」入口：任何打字练习都只在自由练习里进行 ===== */
+let practiceSeq=0;
+function enterPractice(o){
+  o=o||{};
+  try{ practice.saveProgress() }catch(e){}
+  show('practice');
+  const seq=++practiceSeq;
+  setTimeout(()=>{
+    if(seq!==practiceSeq)return;
+    try{ if(practice.timer){clearInterval(practice.timer);practice.timer=null} }catch(e){}
+    practice.running=false; practice.paused=false; practice.finished=false; practice.accMs=0;
+    if(practice.box)practice.box.classList.remove('paused');
+    curLesson=(o.ref&&o.ref.k==='L')?o.ref.i:null;
+    practice.load(o.text||'','');
+    practice.ref=o.ref||null;
+    const mt=$('#pMode'); if(mt){ mt.textContent=o.mode||'练习'; mt.title=o.mode||'练习' }
+    const pa=practice.ref?getProgressRec(practice.ref):null;
+    if(pa){ practice.restore(pa); uiToast('已接着上次进度：从第 '+(practice.idx+1)+' 个字继续') }
+    try{ syncPFav() }catch(e){}
+    try{ syncPauseBtnText('practice') }catch(e){}
+    hlKey(practice.chars[practice.idx]||practice.chars[0]);
+    const i=$('#hiddenInput'); if(i)i.focus();
+  },80);
+}
+bindTyping('#hiddenInput',()=>practice,()=>hlKey(practice.chars[practice.idx]));
+</script>
+<script>
+/* ================= 课程 ================= */
+function renderLessons(){
+  const box=$('#lessonList'); if(!box)return;
+  const done=LS.get('lessons',{});
+  box.innerHTML=LESSONS.map((l,i)=>`
+    <div class="lesson ${done[i]?'done':''}" data-lesson="${i}">
+      <div class="no">${done[i]?'✓':i+1}</div>
+      <div class="info"><b>${l.n}</b><small>${l.d}</small></div>
+      <div class="badge ${done[i]?'ok':''}">${l.x.length} 字符</div>
+    </div>`).join('');
+  $$('[data-lesson]').forEach(el=>el.addEventListener('click',()=>startLesson(+el.dataset.lesson)));
+}
+let curLesson=null;
+function lessonDone(rec){
+  if(curLesson==null)return;
+  const l=LESSONS[curLesson]; if(!l){curLesson=null;return}
+  if((rec.chars||0)<l.x.length&&!((practice&&practice.ref&&practice.ref.k==='L'&&practice.ref.i===curLesson&&practice.idx>=l.x.length))){ curLesson=null; return }   // 没打完不算完成
+  const mark=LS.get('lessons',{}); const already=!!mark[curLesson];
+  mark[curLesson]=1; LS.set('lessons',mark); renderLessons();
+  if(!already) uiToast('第 '+(curLesson+1)+' 课 已标记完成');
+  curLesson=null;
+}
+function startLesson(i){
+  const l=LESSONS[i]; if(!l)return;
+  enterPractice({text:l.x,mode:'第 '+(i+1)+' 课 · '+l.n,ref:{k:'L',i:i}});
+}
+
+/* ================= 文章 ================= */
+let artLang='cn';
+function renderArticles(){
+  const box=$('#articleList'); if(!box)return;
+  const mybar=$('#myArtBar'); if(mybar)mybar.style.display=(artLang==='my')?'flex':'none';
+  $$('[data-alang]').forEach(b=>{
+    b.classList.toggle('on',b.dataset.alang===artLang);
+    b.onclick=()=>{ if(artLang===b.dataset.alang)return; artLang=b.dataset.alang; artTag='全部'; renderArticles() };
+  });
+  if(artLang==='my'){ renderMyArts(); return }
+  if(artLang==='fav'){ renderFavArts(); return }
+  const src=artLang==='cn'?ARTICLES_CN:ARTICLES_EN;
+  const chips=$('#artTags');
+  const tags=['全部'];
+  src.forEach(a=>(a.tg||[]).forEach(t=>{ if(tags.indexOf(t)<0)tags.push(t) }));
+  if(artTag!=='全部'&&tags.indexOf(artTag)<0)artTag='全部';
+  if(chips){
+    const PRI=['全部','中文','英文'];
+    tags.sort((a,b)=>{
+      const ia=PRI.indexOf(a), ib=PRI.indexOf(b);
+      const la=(a==='入门'||a==='进阶'||a==='高级'||a==='Basic'||a==='Intermediate'||a==='Advanced')?1:0;
+      const lb=(b==='入门'||b==='进阶'||b==='高级'||b==='Basic'||b==='Intermediate'||b==='Advanced')?1:0;
+      if(ia>=0||ib>=0) return (ia<0?99:ia)-(ib<0?99:ib);
+      if(la!==lb) return la-lb;
+      return 0;
+    });
+    chips.innerHTML=tags.map(t=>`<button type="button" class="tagchip ${t===artTag?'on':''}" data-tag="${t}">${t}</button>`).join('');
+    chips.querySelectorAll('[data-tag]').forEach(b=>{ b.onclick=()=>{ artTag=b.dataset.tag; renderArticles() } });
+  }
+  $$('[data-alang]').forEach(b=>{
+    b.classList.toggle('on',b.dataset.alang===artLang);
+    b.onclick=()=>{ if(artLang===b.dataset.alang)return; artLang=b.dataset.alang; artTag='全部'; renderArticles() };
+  });
+  const q=(artQuery||'').trim().toLowerCase();
+  const list=[];
+  src.forEach((a,i)=>{
+    if(artTag!=='全部'&&(a.tg||[]).indexOf(artTag)<0)return;
+    if(q&&(a.t+' '+a.s).toLowerCase().indexOf(q)<0)return;
+    list.push([a,i]);
+  });
+  if(!list.length){
+    box.innerHTML='<p class="artempty">没有找到匹配的文章，换个关键词或标签试试。</p>';
+    return;
+  }
+  const shown=list.slice(0,120);
+  box.innerHTML=shown.map(([a,i])=>{
+    const on=favHas(artRef(i,artLang));
+    return `
+    <div class="artcard" data-art="${i}">
+      <div class="row"><span class="badge ${a.lv==='入门'||a.lv==='Basic'?'ok':a.lv==='进阶'||a.lv==='Intermediate'?'acc':''}">${a.lv}</span>
+      <span class="badge">${Array.from(a.s).length} 字符</span></div>
+      <button type="button" class="favstar ${on?'on':''}" data-fav="${i}" title="${on?'取消收藏':'收藏'}" aria-label="收藏">${on?'★':'☆'}</button>
+      <b>${a.t}</b>
+      <small>${a.s.slice(0,56)}…</small>
+      <div class="tagrow">${(a.tg||[]).map(t=>`<span class="tg">${t}</span>`).join('')}</div>
+    </div>`}).join('');
+  if(list.length>shown.length){
+    box.insertAdjacentHTML('beforeend','<p class="artempty">已显示前 '+shown.length+' 篇，共 '+list.length+' 篇匹配，用搜索框可以更快定位。</p>');
+  }
+  box.querySelectorAll('[data-art]').forEach(el=>el.addEventListener('click',()=>startArticle(+el.dataset.art)));
+  box.querySelectorAll('[data-fav]').forEach(el=>{
+    el.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      const i=+el.dataset.fav;
+      const src2=artLang==='en'?ARTICLES_EN:ARTICLES_CN;
+      const on=favToggle(artRef(i,artLang),(src2[i]&&src2[i].t)||'');
+      el.classList.toggle('on',on); el.textContent=on?'★':'☆';
+      uiToast(on?'已加入收藏':'已取消收藏');
+    });
+  });
+}
+/* 收藏夹：课程 / 文章 / 我的文章 统一入口，点一条直接跳到那一课 */
+function renderFavArts(){
+  const box=$('#articleList'); if(!box)return;
+  const chips=$('#artTags'); if(chips)chips.innerHTML='';
+  const all=favAll();
+  const ks=Object.keys(all).sort((a,b)=>(all[b].ts||0)-(all[a].ts||0));
+  if(!ks.length){
+    box.innerHTML='<p class="artempty">还没有收藏。练习或阅读时点 ☆ 就能收藏，之后在这里一键回到那一课。</p>';
+    return;
+  }
+  const rows=ks.map(k=>{
+    const seg=k.split('|');
+    let title=all[k].t||'',kind='文章',act='';
+    if(seg[0]==='L'){
+      const l=LESSONS[+seg[1]]; if(!l)return '';
+      title=l.n; kind='课程'; act='data-favlesson="'+seg[1]+'"';
+    }else if(seg[0]==='A'){
+      act='data-favart="'+seg[1]+'" data-favlang="'+seg[2]+'"';
+      kind=seg[2]==='en'?'英文文章':'中文文章';
+    }else if(seg[0]==='M'){
+      act='data-favmy="'+seg[1]+'"'; kind='我的文章';
+    }
+    const prog=getProgressRec(seg[0]==='L'?{k:'L',i:+seg[1]}:(seg[0]==='A'?{k:'A',lang:seg[2],i:+seg[1]}:{k:'M',id:+seg[1]}));
+    const tail=prog?('<span class="badge ok">续打第 '+(prog.idx+1)+' 字</span>'):'';
+    return `<div class="favrow" ${act}><span class="badge">${kind}</span><b>${title}</b>${tail}<div class="flex1"></div><button type="button" class="favstar on" data-unfav="${k}" title="取消收藏">★</button></div>`;
+  }).filter(Boolean).join('');
+  box.innerHTML=rows||'<p class="artempty">还没有收藏。</p>';
+  box.querySelectorAll('[data-favlesson]').forEach(el=>el.onclick=()=>startLesson(+el.dataset.favlesson));
+  box.querySelectorAll('[data-favart]').forEach(el=>el.onclick=()=>{ artLang=el.dataset.favlang; startArticle(+el.dataset.favart) });
+  box.querySelectorAll('[data-favmy]').forEach(el=>el.onclick=()=>startMyArt(+el.dataset.favmy));
+  box.querySelectorAll('[data-unfav]').forEach(el=>el.onclick=ev=>{
+    ev.stopPropagation();
+    const k=el.dataset.unfav; const all2=favAll(); if(all2[k]){delete all2[k];LS.set('favs',all2)}
+    renderFavArts();
+  });
+}
+let artQuery='',artTag='全部';
+(function(){
+  const s=$('#artSearch');
+  if(s){
+    let tm=null;
+    s.addEventListener('input',()=>{
+      artQuery=s.value;
+      clearTimeout(tm);
+      tm=setTimeout(()=>renderArticles(),120);
+    });
+  }
+})();
+const artTyper=new Typer({
+  box:'#typeboxA',span:'#textSpanA',input:'#hiddenInputA',page:'#pgTipA',
+  h:{wpm:'#aWpm',acc:'#aAcc',time:'#aTime',prog:'#aProg',bar:'#aBar'},
+  again:()=>{if(lastArticle!=null)startArticle(lastArticle)}
+});
+let lastArticle=null;
+function artRef(i,lang){ return {k:'A',lang:lang||artLang,i:i} }
+function startArticle(i,lang){
+  if(lang==='cn'||lang==='en'){
+    artLang=lang;
+    document.querySelectorAll('[data-alang]').forEach(b=>b.classList.toggle('on',b.dataset.alang===lang));
+  }
+  const src=artLang==='en'?ARTICLES_EN:ARTICLES_CN;
+  const a=src[i]; if(!a)return;
+  lastArticle=i; myCurrent=null;
+  /* 文章列表只负责挑文章：点卡片直接进自由练习打字，文章页里不再出打字区 */
+  enterPractice({text:a.s,mode:'文章 · '+a.t,ref:artRef(i,artLang)});
+}
+function syncFavBtn(){
+  const b=$('#aFav'); if(!b)return;
+  const on=artTyper.ref?favHas(artTyper.ref):false;
+  b.textContent=on?'★ 已收藏':'☆ 收藏';
+  b.classList.toggle('on',on);
+}
+$('#aFav').onclick=()=>{
+  if(!artTyper.ref)return;
+  const on=favToggle(artTyper.ref,$('#artTitle')?$('#artTitle').textContent:'');
+  syncFavBtn();
+  uiToast(on?'已加入收藏，可在「收藏」里找到':'已取消收藏');
+  renderArticles();
+};
+$('#backBtn').onclick=()=>{
+  try{ artTyper.saveProgress() }catch(e){}
+  if(artTyper.timer){clearInterval(artTyper.timer);artTyper.timer=null}
+  artTyper.running=false; artTyper.finished=true;
+  $('#articleRunner').style.display='none';
+  $('#articleList').style.display='';
+  
+  show('articles');
+};
+$('#typeboxA').addEventListener('click',()=>$('#hiddenInputA').focus());
+bindTyping('#hiddenInputA',()=>artTyper);
+$('#aFinish').onclick=()=>{if(artTyper.running)artTyper.finish()};
+document.querySelectorAll('[data-go="articles"]').forEach(()=>{});
+renderArticles();
+
+/* ================= 速度测试 ================= */
+let tDur=60,tLang='en';
+$$('.dursel').forEach(b=>b.onclick=()=>{
+  tDur=+b.dataset.dur;
+  $$('.dursel').forEach(x=>x.classList.toggle('on',x===b));
+});
+$$('.tlangsel').forEach(b=>b.onclick=()=>{
+  tLang=b.dataset.tlang;
+  $$('.tlangsel').forEach(x=>x.classList.toggle('on',x===b));
+});
+function buildTestText(){
+  if(tLang==='en'){
+    const w=[];const n=tDur>=120?260:tDur>=60?160:tDur>=30?100:60;
+    for(let i=0;i<n;i++)w.push(COMMON_EN[Math.floor(Math.random()*COMMON_EN.length)]);
+    return w.join(' ');
+  }else{
+    let s='';const n=tDur>=120?320:tDur>=60?200:tDur>=30?120:70;
+    for(let i=0;i<n;i++)s+=COMMON_CN[Math.floor(Math.random()*COMMON_CN.length)];
+    return s;
+  }
+}
+const tester=new Typer({
+  box:'#typeboxT',span:'#textSpanT',input:'#hiddenInputT',limit:tDur,
+  left:'#tLeft',
+  h:{wpm:'#tWpm',acc:'#tAcc',chars:'#tChars',bar:'#tBar'},
+  again:()=>{startTest()}
+});
+function startTest(){
+  tester.limit=tDur;
+  tester.load(buildTestText(),(tLang==='en'?'测试·英文':'测试·中文')+' '+tDur+'s');
+  tester.setLeft(tDur);
+  $('#testSetup').style.display='none';
+  $('#testRunner').style.display='block';
+  $('#hiddenInputT').focus();
+  $('#tChars').textContent='0';
+}
+$('#startTestBtn').onclick=()=>startTest();
+$('#typeboxT').addEventListener('click',()=>$('#hiddenInputT').focus());
+bindTyping('#hiddenInputT',()=>tester);
+
+/* ================= 询问框与轻提示 ================= */
+function uiAsk(opt){
+  return new Promise(resolve=>{
+    const mask=document.createElement('div');
+    mask.className='askmask';
+    mask.innerHTML='<div class="askbox'+(opt.danger?' danger':'')+'" role="dialog" aria-modal="true">'
+      +'<div class="askico">'+(opt.danger?'!':'?')+'</div>'
+      +'<h3>'+opt.title+'</h3>'
+      +'<p>'+opt.msg+'</p>'
+      +'<div class="askbtns">'
+      +'<button class="btn ghost askNo" type="button">'+(opt.cancelText||'否')+'</button>'
+      +'<button class="btn '+(opt.danger?'danger':'')+' askYes" type="button">'+(opt.okText||'是')+'</button>'
+      +'</div></div>';
+    document.querySelectorAll('.askmask').forEach(m=>{try{m.remove()}catch(e){}});
+    document.body.appendChild(mask);
+    requestAnimationFrame(()=>mask.classList.add('on'));
+    const box=mask.querySelector('.askbox');
+    let done=false;
+    const close=v=>{
+      if(done)return; done=true;
+      mask.classList.remove('on');
+      document.removeEventListener('keydown',onKey,true);
+      setTimeout(()=>{ if(mask.parentNode)mask.parentNode.removeChild(mask) },240);
+      resolve(v);
+    };
+    const onKey=e=>{
+      if(e.key==='Escape'){ e.preventDefault(); close(false) }
+      else if(e.key==='Enter'){ e.preventDefault(); close(!opt.danger) }
+    };
+    mask.querySelector('.askYes').onclick=()=>close(true);
+    mask.querySelector('.askNo').onclick=()=>close(false);
+    mask.addEventListener('mousedown',e=>{ if(e.target===mask) close(false) });
+    document.addEventListener('keydown',onKey,true);
+    setTimeout(()=>{ try{ mask.querySelector(opt.danger?'.askNo':'.askYes').focus() }catch(e){} },70);
+    box.addEventListener('animationend',()=>{});
+  });
+}
+let toastEl=null,toastTimer=null;
+function uiToast(msg){
+  if(!toastEl){ toastEl=document.createElement('div'); toastEl.className='toast'; document.body.appendChild(toastEl) }
+  toastEl.textContent=msg;
+  requestAnimationFrame(()=>toastEl.classList.add('on'));
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove('on'),1900);
+}
+
+/* ================= 记录：单条删除 / 全部清空 ================= */
+function recomputeTotals(){
+  const arr=LS.get('records',[]); const best={wpm:0,acc:0}; let keys=0;
+  arr.forEach(r=>{
+    if((r.wpm||0)>best.wpm)best.wpm=r.wpm||0;
+    if((r.acc||0)>best.acc)best.acc=r.acc||0;
+    keys+=(r.chars||0);
+  });
+  LS.set('best',best);
+  LS.set('total',{keys:keys,sessions:arr.length});
+}
+function refreshAll(){ renderHomeStats();renderHistory();renderStats();renderLessons(); }
+async function delRecord(ts){
+  const ok=await uiAsk({title:'删除这一条记录？',
+    msg:'这条练习记录会被永久删除，其他记录、最佳成绩与课程进度不受影响。',
+    okText:'删除',cancelText:'保留',danger:true});
+  if(!ok)return;
+  const arr=LS.get('records',[]).filter(r=>r.ts!==ts);
+  LS.set('records',arr);
+  recomputeTotals(); refreshAll(); uiToast('已删除 1 条记录');
+}
+$('#clearBtn').onclick=async()=>{
+  const n=LS.get('records',[]).length;
+  const ok=await uiAsk({title: n?('清空全部记录？'):'清空全部记录？',
+    msg: n ? ('共 '+n+' 条练习记录，连同最佳成绩、累计字符与课程完成标记都会一并删除，且无法恢复。')
+           : '当前还没有练习记录。确认后会一并重置最佳成绩、累计字符与课程完成标记。',
+    okText: n?'全部清空':'仍然清空',cancelText:'取消',danger:true});
+  if(!ok)return;
+  ['typing.records','typing.best','typing.total','typing.lessons'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  refreshAll(); uiToast('已清空全部记录');
+};
+
+/* ================= 导出 PNG ================= */
+function x2(n){return String(n).padStart(2,'0')}
+function rr(c,x,y,w,hh,r,fill,stroke){
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+hh-r); c.quadraticCurveTo(x+w,y+hh,x+w-r,y+hh);
+  c.lineTo(x+r,y+hh); c.quadraticCurveTo(x,y+hh,x,y+hh-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y);
+  c.closePath();
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}
+}
+/* ============ 导出图片（重排） ============ */
+const RF_CN='"Songti SC","SimSun","宋体","NSimSun",serif';
+const RF_EN='Georgia,"Times New Roman",serif';
+function reportTheme(){
+  const dark=root.dataset.theme==='dark';
+  return dark
+    ?{bg:'#121a24',panel:'#18222e',line:'#28323e',tx:'#e9eef6',tx2:'#9fb0c4',tx3:'#7d8da1',acc:'#4f8fd0',ok:'#57b487',bad:'#d9707f',zebra:'rgba(255,255,255,.03)'}
+    :{bg:'#fbf9f5',panel:'#ffffff',line:'#e4ded4',tx:'#1f2630',tx2:'#55616f',tx3:'#8b96a4',acc:'#2f6f9e',ok:'#2f7d5c',bad:'#b8433a',zebra:'rgba(0,0,0,.025)'};
+}
+function drawReport(rows,page,pageAll){
+  const dpr=2, W=880, padX=58, rowH=45, headH=248, footH=92;
+  const H=headH+rows.length*rowH+footH;
+  const cv=document.createElement('canvas');
+  cv.width=W*dpr; cv.height=H*dpr;
+  const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const T=reportTheme();
+  c.fillStyle=T.bg; c.fillRect(0,0,W,H);
+  const d=new Date();
+  c.fillStyle=T.tx; c.font='700 25px '+RF_CN;
+  c.fillText('打字练习记录', padX, 62);
+  c.fillStyle=T.tx3; c.font='400 12.5px '+RF_CN;
+  const sub='导出时间 '+d.getFullYear()+'-'+x2(d.getMonth()+1)+'-'+x2(d.getDate())+' '+x2(d.getHours())+':'+x2(d.getMinutes())+(pageAll?'　·　第 '+page+' / '+pageAll+' 张':'');
+  c.fillText(sub, padX, 86);
+  c.fillStyle=T.line; c.fillRect(padX,104,W-padX*2,1);
+  const best=LS.get('best',{wpm:0,acc:0}), tot=LS.get('total',{keys:0,sessions:0});
+  const cards=[['一分钟敲的字符',(best.wpm||0)+' 字/分'],['最佳准确率',(best.acc?best.acc+'%':'--')],['练习次数',String(tot.sessions||0)],['累计字符',String(tot.keys||0)]];
+  const gap=14, cw=(W-padX*2-gap*3)/4;
+  cards.forEach((it,i)=>{
+    const x=padX+i*(cw+gap);
+    c.fillStyle=T.panel; c.fillRect(x,124,cw,62);
+    c.fillStyle=T.acc; c.fillRect(x,124,3,62);
+    c.fillStyle=T.tx3; c.font='400 11px '+RF_CN; c.fillText(it[0],x+16,146);
+    c.fillStyle=T.tx; c.font='700 20px '+RF_EN; c.fillText(it[1],x+16,171);
+  });
+  const cols=[[padX+6,'时间'],[padX+132,'模式'],[padX+392,'字/分'],[padX+520,'准确率'],[padX+620,'字符'],[padX+700,'错误']];
+  const hy=216;
+  c.font='700 12px '+RF_CN; c.fillStyle=T.tx3;
+  cols.forEach(it=>c.fillText(it[1],it[0],hy));
+  c.fillStyle=T.line; c.fillRect(padX,hy+11,W-padX*2,1);
+  rows.forEach((r,idx)=>{
+    const y=headH+idx*rowH;
+    if(idx%2===1){ c.fillStyle=T.zebra; c.fillRect(padX,y-9,W-padX*2,rowH-6) }
+    const ty=y+17;
+    c.font='400 12.5px '+RF_CN; c.fillStyle=T.tx3; c.fillText(fmtTime(r.ts),cols[0][0],ty);
+    c.fillStyle=T.tx2; c.fillText(String(r.mode).slice(0,18),cols[1][0],ty);
+    c.font='700 14px '+RF_EN; c.fillStyle=T.acc; c.fillText(String(r.wpm),cols[2][0],ty);
+    c.font='400 13px '+RF_CN; c.fillStyle=T.ok; c.fillText(r.acc+'%',cols[3][0],ty);
+    c.fillStyle=T.tx2; c.fillText(String(r.chars),cols[4][0],ty);
+    c.fillStyle=T.bad; c.fillText(String(r.errs),cols[5][0],ty);
+  });
+  c.fillStyle=T.line; c.fillRect(padX,H-70,W-padX*2,1);
+  c.fillStyle=T.tx3; c.font='400 11.5px '+RF_CN;
+  c.fillText('在线打字练习 · sweet🍉的小站', padX, H-44);
+  c.textAlign='right'; c.fillText('本页 '+rows.length+' 条', W-padX, H-44); c.textAlign='left';
+  return cv;
+}
+function saveCanvas(cv,name,delay){
+  return new Promise(res=>{
+    cv.toBlob(b=>{
+      if(!b){uiToast('生成图片失败');res();return}
+      const url=URL.createObjectURL(b);
+      const a=document.createElement('a');
+      a.href=url; a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},5000);
+      setTimeout(res,delay||280);
+    },'image/png');
+  });
+}
+function stampNow(){
+  const d=new Date();
+  return d.getFullYear()+x2(d.getMonth()+1)+x2(d.getDate())+'_'+x2(d.getHours())+x2(d.getMinutes());
+}
+async function exportRows(list,mode){
+  if(!list.length){uiToast('先勾选要导出的记录');return}
+  uiToast('正在生成图片，请稍等…');
+  if(mode==='merge'){
+    const per=18, pages=Math.ceil(list.length/per);
+    for(let p=0;p<pages;p++){
+      const rows=list.slice(p*per,(p+1)*per);
+      await saveCanvas(drawReport(rows,p+1,pages>1?pages:1),'打字记录_合并_'+stampNow()+'_'+(p+1)+'.png',pages>1?520:0);
+    }
+    uiToast('已导出 '+pages+' 张图片');
+  }else{
+    for(let k=0;k<list.length;k++){
+      await saveCanvas(drawReport([list[k]],1,1),'打字记录_'+stampNow()+'_'+(k+1)+'.png',380);
+    }
+    uiToast('已导出 '+list.length+' 张图片');
+  }
+}
+$('#exportBtn').onclick=async()=>{
+  const arr=LS.get('records',[]);
+  if(!arr.length){uiToast('还没有记录可以导出');return}
+  const pick=(selMode&&selSet.size)?arr.filter(r=>selSet.has(r.ts)):arr;
+  await exportRows(pick.slice(0,36),'merge');
+};
+$('#moreBtn').onclick=()=>{
+  selMode=!selMode;
+  if(!selMode)selSet.clear();
+  renderStats();
+};
+$('#opAll').onclick=()=>{ LS.get('records',[]).forEach(r=>selSet.add(r.ts)); renderStats() };
+$('#opNone').onclick=()=>{ selSet.clear(); renderStats() };
+$('#opMerge').onclick=()=>{
+  const arr=LS.get('records',[]);
+  const pick=selSet.size?arr.filter(r=>selSet.has(r.ts)):arr;
+  exportRows(pick,'merge');
+};
+$('#opSplit').onclick=()=>{
+  const arr=LS.get('records',[]);
+  const pick=selSet.size?arr.filter(r=>selSet.has(r.ts)):arr;
+  if(pick.length>1)uiToast('浏览器可能询问是否允许下载多个文件，请点允许');
+  exportRows(pick,'split');
+};
+$('#opDel').onclick=()=>{
+  if(!selSet.size){uiToast('先勾选要删除的记录');return}
+  const btn=$('#opDel');
+  if(btn.dataset.arm!=='1'){
+    btn.dataset.arm='1'; btn.textContent='确认删除 '+selSet.size+' 条？';
+    setTimeout(()=>{ if(btn.dataset.arm==='1'){btn.dataset.arm='';btn.textContent='批量删除'} },4500);
+    return;
+  }
+  btn.dataset.arm=''; btn.textContent='批量删除';
+  removeRecords(new Set(selSet));
+};
+
+/* ================= 退格纠错 ================= */
+const TYPERS=[
+  ['#hiddenInput',()=>practice],
+  ['#hiddenInputA',()=>artTyper],
+  ['#hiddenInputT',()=>tester]
+];
+function doBack(getter,repeat){
+  const t=getter&&getter(); if(!t)return;
+  const ch=repeat>1?t.backN(repeat):t.back();
+  hlKey(ch!==undefined?ch:t.chars[t.idx]);
+}
+TYPERS.forEach(([sel,getter])=>{
+  const el=$(sel); if(!el)return;
+  el.addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return;
+    if(e.key==='Backspace'||e.keyCode===8){
+      e.preventDefault();
+      doBack(getter,1);
+    }else if(e.key==='Delete'){
+      e.preventDefault();
+    }
+  });
+  /* 输入法/移动端输入框为空时不会触发 input，这里兜底 */
+});
+
+/* ================= 物理键盘反馈 ================= */
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){$('#resultModal').classList.remove('on')}
+  flashKey(e.key);
+  /* 打字只认输入框：焦点不在输入框时不再代收字符，否则会绕过"失焦自动暂停"，进度和速度都会乱 */
+  const act=document.activeElement;
+  const isInput=act&&(act.tagName==='INPUT'||act.tagName==='TEXTAREA');
+  if(!isInput&&$('#v-practice').classList.contains('on')){
+    if(e.key==='Backspace'){e.preventDefault();return}
+    if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const i=$('#hiddenInput'); if(i)i.focus();   /* 只把焦点拉回输入框，不代打字符 */
+    }
+  }
+});
+
+/* ================= 初始化 ================= */
+[['#hiddenInput','#typebox'],['#hiddenInputA','#typeboxA'],['#hiddenInputT','#typeboxT']].forEach(pair=>{
+  const el=$(pair[0]), box=$(pair[1]);
+  if(el&&box){ try{ box.appendChild(el) }catch(e){} }
+});
+buildKeyboard('#kb1');
+renderHomeStats();renderHistory();renderStats();
+newPractice();
+applyTheme();
+</script>
+<script>
+/* ===== 经典文章库扩充：真实名篇片段 + 确定性组合，生成 1200 篇文章 ===== */
+const CL_CN = [
+ {s:'论语·学而',x:'子曰：学而时习之，不亦说乎？有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？曾子曰：吾日三省吾身，为人谋而不忠乎？与朋友交而不信乎？传不习乎？'},
+ {s:'论语·为政',x:'子曰：温故而知新，可以为师矣。学而不思则罔，思而不学则殆。知之为知之，不知为不知，是知也。多闻阙疑，慎言其余，则寡尤；多见阙殆，慎行其余，则寡悔。'},
+ {s:'论语·里仁',x:'子曰：见贤思齐焉，见不贤而内自省也。德不孤，必有邻。君子欲讷于言而敏于行。父母在，不远游，游必有方。三年无改于父之道，可谓孝矣。'},
+ {s:'论语·述而',x:'子曰：三人行，必有我师焉。择其善者而从之，其不善者而改之。发愤忘食，乐以忘忧，不知老之将至云尔。君子坦荡荡，小人长戚戚。'},
+ {s:'道德经·第一章',x:'道可道，非常道。名可名，非常名。无名天地之始，有名万物之母。故常无欲以观其妙，常有欲以观其徼。此两者同出而异名，同谓之玄，玄之又玄，众妙之门。'},
+ {s:'道德经·第八十一章',x:'信言不美，美言不信。善者不辩，辩者不善。知者不博，博者不知。圣人不积，既以为人己愈有，既以与人己愈多。天之道，利而不害；圣人之道，为而不争。'},
+ {s:'道德经·第六十四章',x:'合抱之木，生于毫末；九层之台，起于累土；千里之行，始于足下。为者败之，执者失之。是以圣人无为故无败，无执故无失。慎终如始，则无败事。'},
+ {s:'孟子·告子下',x:'天将降大任于是人也，必先苦其心志，劳其筋骨，饿其体肤，空乏其身，行拂乱其所为，所以动心忍性，曾益其所不能。生于忧患，死于安乐。'},
+ {s:'孟子·公孙丑下',x:'天时不如地利，地利不如人和。三里之城，七里之郭，环而攻之而不胜。夫环而攻之，必有得天时者矣，然而不胜者，是天时不如地利也。'},
+ {s:'荀子·劝学',x:'君子曰：学不可以已。青，取之于蓝，而青于蓝；冰，水为之，而寒于水。故不积跬步，无以至千里；不积小流，无以成江海。锲而舍之，朽木不折；锲而不舍，金石可镂。'},
+ {s:'庄子·逍遥游',x:'北冥有鱼，其名为鲲。鲲之大，不知其几千里也。化而为鸟，其名为鹏。鹏之背，不知其几千里也。怒而飞，其翼若垂天之云。是鸟也，海运则将徙于南冥。'},
+ {s:'诸葛亮·诫子书',x:'夫君子之行，静以修身，俭以养德。非淡泊无以明志，非宁静无以致远。夫学须静也，才须学也，非学无以广才，非志无以成学。'},
+ {s:'司马迁·报任安书',x:'古者富贵而名摩灭，不可胜记，唯倜傥非常之人称焉。盖文王拘而演周易，仲尼厄而作春秋，屈原放逐乃赋离骚，左丘失明厥有国语，孙子膑脚兵法修列。'},
+ {s:'陶渊明·桃花源记',x:'缘溪行，忘路之远近。忽逢桃花林，夹岸数百步，中无杂树，芳草鲜美，落英缤纷。渔人甚异之，复前行，欲穷其林。林尽水源，便得一山。'},
+ {s:'陶渊明·五柳先生传',x:'先生不知何许人也，亦不详其姓字，宅边有五柳树，因以为号焉。闲静少言，不慕荣利。好读书，不求甚解；每有会意，便欣然忘食。'},
+ {s:'陶渊明·饮酒其五',x:'结庐在人境，而无车马喧。问君何能尔？心远地自偏。采菊东篱下，悠然见南山。山气日夕佳，飞鸟相与还。此中有真意，欲辨已忘言。'},
+ {s:'刘禹锡·陋室铭',x:'山不在高，有仙则名。水不在深，有龙则灵。斯是陋室，惟吾德馨。苔痕上阶绿，草色入帘青。谈笑有鸿儒，往来无白丁。可以调素琴，阅金经。'},
+ {s:'周敦颐·爱莲说',x:'水陆草木之花，可爱者甚蕃。予独爱莲之出淤泥而不染，濯清涟而不妖，中通外直，不蔓不枝，香远益清，亭亭净植，可远观而不可亵玩焉。'},
+ {s:'范仲淹·岳阳楼记',x:'予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。先天下之忧而忧，后天下之乐而乐乎。'},
+ {s:'欧阳修·醉翁亭记',x:'环滁皆山也。其西南诸峰，林壑尤美，望之蔚然而深秀者，琅琊也。山行六七里，渐闻水声潺潺而泻出于两峰之间者，酿泉也。醉翁之意不在酒，在乎山水之间也。'},
+ {s:'王勃·滕王阁序',x:'落霞与孤鹜齐飞，秋水共长天一色。渔舟唱晚，响穷彭蠡之滨；雁阵惊寒，声断衡阳之浦。老当益壮，宁移白首之心？穷且益坚，不坠青云之志。'},
+ {s:'王羲之·兰亭集序',x:'此地有崇山峻岭，茂林修竹，又有清流激湍，映带左右，引以为流觞曲水，列坐其次。虽无丝竹管弦之盛，一觞一咏，亦足以畅叙幽情。'},
+ {s:'韩愈·师说',x:'古之学者必有师。师者，所以传道受业解惑也。人非生而知之者，孰能无惑？惑而不从师，其为惑也，终不解矣。是故无贵无贱，无长无少，道之所存，师之所存也。'},
+ {s:'柳宗元·小石潭记',x:'从小丘西行百二十步，隔篁竹，闻水声，如鸣佩环，心乐之。潭中鱼可百许头，皆若空游无所依。日光下澈，影布石上，怡然不动，俶尔远逝。'},
+ {s:'苏轼·赤壁赋',x:'清风徐来，水波不兴。举酒属客，诵明月之诗，歌窈窕之章。白露横江，水光接天。纵一苇之所如，凌万顷之茫然。浩浩乎如冯虚御风，而不知其所止。'},
+ {s:'苏轼·念奴娇',x:'大江东去，浪淘尽，千古风流人物。故垒西边，人道是，三国周郎赤壁。乱石穿空，惊涛拍岸，卷起千堆雪。江山如画，一时多少豪杰。'},
+ {s:'苏轼·水调歌头',x:'明月几时有？把酒问青天。不知天上宫阙，今夕是何年。我欲乘风归去，又恐琼楼玉宇，高处不胜寒。起舞弄清影，何似在人间。但愿人长久，千里共婵娟。'},
+ {s:'诗经·关雎',x:'关关雎鸠，在河之洲。窈窕淑女，君子好逑。参差荇菜，左右流之。窈窕淑女，寤寐求之。求之不得，寤寐思服。悠哉悠哉，辗转反侧。'},
+ {s:'诗经·蒹葭',x:'蒹葭苍苍，白露为霜。所谓伊人，在水一方。溯洄从之，道阻且长。溯游从之，宛在水中央。蒹葭萋萋，白露未晞。所谓伊人，在水之湄。'},
+ {s:'古诗十九首·行行重行行',x:'行行重行行，与君生别离。相去万余里，各在天一涯。道路阻且长，会面安可知。胡马依北风，越鸟巢南枝。相去日已远，衣带日已缓。'},
+ {s:'汉乐府·长歌行',x:'青青园中葵，朝露待日晞。阳春布德泽，万物生光辉。常恐秋节至，焜黄华叶衰。百川东到海，何时复西归？少壮不努力，老大徒伤悲。'},
+ {s:'曹操·观沧海',x:'东临碣石，以观沧海。水何澹澹，山岛竦峙。树木丛生，百草丰茂。秋风萧瑟，洪波涌起。日月之行，若出其中；星汉灿烂，若出其里。'},
+ {s:'李白·将进酒',x:'君不见黄河之水天上来，奔流到海不复回。君不见高堂明镜悲白发，朝如青丝暮成雪。人生得意须尽欢，莫使金樽空对月。天生我材必有用，千金散尽还复来。'},
+ {s:'李白·早发白帝城',x:'朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。'},
+ {s:'李白·望庐山瀑布',x:'日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。'},
+ {s:'杜甫·望岳',x:'岱宗夫如何？齐鲁青未了。造化钟神秀，阴阳割昏晓。荡胸生曾云，决眦入归鸟。会当凌绝顶，一览众山小。'},
+ {s:'杜甫·春望',x:'国破山河在，城春草木深。感时花溅泪，恨别鸟惊心。烽火连三月，家书抵万金。白头搔更短，浑欲不胜簪。'},
+ {s:'杜甫·登高',x:'风急天高猿啸哀，渚清沙白鸟飞回。无边落木萧萧下，不尽长江滚滚来。万里悲秋常作客，百年多病独登台。艰难苦恨繁霜鬓，潦倒新停浊酒杯。'},
+ {s:'王维·山居秋暝',x:'空山新雨后，天气晚来秋。明月松间照，清泉石上流。竹喧归浣女，莲动下渔舟。随意春芳歇，王孙自可留。'},
+ {s:'王之涣·登鹳雀楼',x:'白日依山尽，黄河入海流。欲穷千里目，更上一层楼。'},
+ {s:'王昌龄·出塞',x:'秦时明月汉时关，万里长征人未还。但使龙城飞将在，不教胡马度阴山。'},
+ {s:'张继·枫桥夜泊',x:'月落乌啼霜满天，江枫渔火对愁眠。姑苏城外寒山寺，夜半钟声到客船。'},
+ {s:'柳宗元·江雪',x:'千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。'},
+ {s:'白居易·赋得古原草送别',x:'离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。远芳侵古道，晴翠接荒城。又送王孙去，萋萋满别情。'},
+ {s:'白居易·钱塘湖春行',x:'孤山寺北贾亭西，水面初平云脚低。几处早莺争暖树，谁家新燕啄春泥。乱花渐欲迷人眼，浅草才能没马蹄。'},
+ {s:'李绅·悯农',x:'锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。'},
+ {s:'杜牧·山行',x:'远上寒山石径斜，白云生处有人家。停车坐爱枫林晚，霜叶红于二月花。'},
+ {s:'李商隐·夜雨寄北',x:'君问归期未有期，巴山夜雨涨秋池。何当共剪西窗烛，却话巴山夜雨时。'},
+ {s:'王安石·泊船瓜洲',x:'京口瓜洲一水间，钟山只隔数重山。春风又绿江南岸，明月何时照我还。'},
+ {s:'陆游·游山西村',x:'莫笑农家腊酒浑，丰年留客足鸡豚。山重水复疑无路，柳暗花明又一村。箫鼓追随春社近，衣冠简朴古风存。'},
+ {s:'文天祥·过零丁洋',x:'辛苦遭逢起一经，干戈寥落四周星。山河破碎风飘絮，身世浮沉雨打萍。惶恐滩头说惶恐，零丁洋里叹零丁。人生自古谁无死，留取丹心照汗青。'},
+ {s:'于谦·石灰吟',x:'千锤万凿出深山，烈火焚烧若等闲。粉骨碎身浑不怕，要留清白在人间。'},
+ {s:'郑燮·竹石',x:'咬定青山不放松，立根原在破岩中。千磨万击还坚劲，任尔东西南北风。'},
+ {s:'龚自珍·己亥杂诗',x:'浩荡离愁白日斜，吟鞭东指即天涯。落红不是无情物，化作春泥更护花。'},
+ {s:'朱熹·观书有感',x:'半亩方塘一鉴开，天光云影共徘徊。问渠那得清如许？为有源头活水来。'},
+ {s:'杨万里·晓出净慈寺送林子方',x:'毕竟西湖六月中，风光不与四时同。接天莲叶无穷碧，映日荷花别样红。'},
+ {s:'叶绍翁·游园不值',x:'应怜屐齿印苍苔，小扣柴扉久不开。春色满园关不住，一枝红杏出墙来。'},
+ {s:'李清照·如梦令',x:'昨夜雨疏风骤，浓睡不消残酒。试问卷帘人，却道海棠依旧。知否，知否？应是绿肥红瘦。'},
+ {s:'李清照·声声慢',x:'寻寻觅觅，冷冷清清，凄凄惨惨戚戚。乍暖还寒时候，最难将息。三杯两盏淡酒，怎敌他晚来风急？雁过也，正伤心，却是旧时相识。'},
+ {s:'李煜·虞美人',x:'春花秋月何时了？往事知多少。小楼昨夜又东风，故国不堪回首月明中。雕栏玉砌应犹在，只是朱颜改。问君能有几多愁？恰似一江春水向东流。'},
+ {s:'辛弃疾·青玉案',x:'东风夜放花千树，更吹落、星如雨。宝马雕车香满路。凤箫声动，玉壶光转，一夜鱼龙舞。众里寻他千百度，蓦然回首，那人却在，灯火阑珊处。'},
+ {s:'辛弃疾·西江月',x:'明月别枝惊鹊，清风半夜鸣蝉。稻花香里说丰年，听取蛙声一片。七八个星天外，两三点雨山前。旧时茅店社林边，路转溪桥忽见。'},
+ {s:'岳飞·满江红',x:'怒发冲冠，凭栏处、潇潇雨歇。抬望眼，仰天长啸，壮怀激烈。三十功名尘与土，八千里路云和月。莫等闲，白了少年头，空悲切。'},
+ {s:'梁启超·少年中国说',x:'故今日之责任，不在他人，而全在我少年。少年智则国智，少年富则国富，少年强则国强，少年独立则国独立，少年自由则国自由，少年进步则国进步。'},
+ {s:'朱自清·春',x:'盼望着，盼望着，东风来了，春天的脚步近了。一切都像刚睡醒的样子，欣欣然张开了眼。山朗润起来了，水涨起来了，太阳的脸红起来了。小草偷偷地从土里钻出来，嫩嫩的，绿绿的。'},
+ {s:'朱自清·背影',x:'我看见他戴着黑布小帽，穿着黑布大马褂，深青布棉袍，蹒跚地走到铁道边，慢慢探身下去。他用两手攀着上面，两脚再向上缩；他肥胖的身子向左微倾，显出努力的样子。'},
+ {s:'朱自清·荷塘月色',x:'沿着荷塘，是一条曲折的小煤屑路。这一片天地好像是我的；我也像超出了平常的自己，到了另一世界里。我爱热闹，也爱冷静；爱群居，也爱独处。'},
+ {s:'冰心·繁星',x:'繁星闪烁着——深蓝的太空，何曾听得见他们对语？沉默中，微光里，他们深深的互相颂赞了。童年呵！是梦中的真，是真中的梦，是回忆时含泪的微笑。'},
+ {s:'老舍·济南的冬天',x:'对于一个在北平住惯的人，像我，冬天要是不刮风，便觉得是奇迹；济南的冬天是没有风声的。请闭上眼睛想：一个老城，有山有水，全在天底下晒着阳光，暖和安适地睡着。'},
+ {s:'鲁迅·故乡',x:'我冒了严寒，回到相隔二千余里，别了二十余年的故乡去。时候既然是深冬；渐近故乡时，天气又阴晦了，冷风吹进船舱中，呜呜的响，从篷隙向外一望，苍黄的天底下，远近横着几个萧索的荒村。'},
+ {s:'鲁迅·从百草园到三味书屋',x:'不必说碧绿的菜畦，光滑的石井栏，高大的皂荚树，紫红的桑椹；也不必说鸣蝉在树叶里长吟，肥胖的黄蜂伏在菜花上，轻捷的叫天子忽然从草间直窜向云霄里去了。'},
+ {s:'沈从文·边城',x:'由四川过湖南去，靠东有一条官路。这官路将近湘西边境到了一个地方名为茶峒的小山城时，有一小溪，溪边有座白色小塔，塔下住了一户单独的人家。'},
+ {s:'徐志摩·再别康桥',x:'轻轻的我走了，正如我轻轻的来；我轻轻的招手，作别西天的云彩。那河畔的金柳，是夕阳中的新娘；波光里的艳影，在我的心头荡漾。'},
+ {s:'戴望舒·雨巷',x:'撑着油纸伞，独自彷徨在悠长、悠长又寂寥的雨巷，我希望逢着一个丁香一样地结着愁怨的姑娘。她是有丁香一样的颜色，丁香一样的芬芳，丁香一样的忧愁。'},
+ {s:'余光中·乡愁',x:'小时候，乡愁是一枚小小的邮票，我在这头，母亲在那头。长大后，乡愁是一张窄窄的船票，我在这头，新娘在那头。后来啊，乡愁是一方矮矮的坟墓，我在外头，母亲在里头。'},
+ {s:'毛泽东·沁园春雪',x:'北国风光，千里冰封，万里雪飘。望长城内外，惟余莽莽；大河上下，顿失滔滔。山舞银蛇，原驰蜡象，欲与天公试比高。须晴日，看红装素裹，分外妖娆。'}
+];
+const CL_EN = [
+ {s:'Shakespeare, Sonnet 18',x:"Shall I compare thee to a summer day? Thou art more lovely and more temperate. Rough winds do shake the darling buds of May, and summer lease hath all too short a date. Sometime too hot the eye of heaven shines, and often is his gold complexion dimmed."},
+ {s:'Shakespeare, Hamlet',x:"To be, or not to be, that is the question: whether it is nobler in the mind to suffer the slings and arrows of outrageous fortune, or to take arms against a sea of troubles and by opposing end them."},
+ {s:'Austen, Pride and Prejudice',x:"It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families."},
+ {s:'Dickens, A Tale of Two Cities',x:"It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness."},
+ {s:'Melville, Moby Dick',x:"Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world."},
+ {s:'Thoreau, Walden',x:"I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived."},
+ {s:'Emerson, Self-Reliance',x:"Trust thyself: every heart vibrates to that iron string. To believe your own thought, to believe that what is true for you in your private heart is true for all men, that is genius."},
+ {s:'Lincoln, Gettysburg Address',x:"Four score and seven years ago our fathers brought forth on this continent a new nation, conceived in liberty, and dedicated to the proposition that all men are created equal. The world will little note, nor long remember what we say here."},
+ {s:'Declaration of Independence',x:"We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable rights, that among these are life, liberty and the pursuit of happiness."},
+ {s:'Carroll, Alice in Wonderland',x:"Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it."},
+ {s:'Doyle, The Adventures of Sherlock Holmes',x:"To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex."},
+ {s:'Bronte, Jane Eyre',x:"There was no possibility of taking a walk that day. We had been wandering, indeed, in the leafless shrubbery an hour in the morning; but since dinner the cold winter wind had brought with it clouds so sombre, and a rain so penetrating."},
+ {s:'Darwin, On the Origin of Species',x:"It is interesting to contemplate an entangled bank, clothed with many plants of many kinds, with birds singing on the bushes, with various insects flitting about, and with worms crawling through the damp earth."},
+ {s:'Douglass, Narrative',x:"I have observed this in my experience of slavery, that whenever my condition was improved, instead of its increasing my contentment, it only increased my desire to be free, and set me to thinking of plans to gain my freedom."},
+ {s:'Franklin, Autobiography',x:"I was born in Boston, New England. My elder brothers were all put apprentices to different trades. I was put to the grammar school at eight years of age, my father intending to devote me, as the tithe of his sons, to the service of the Church."},
+ {s:'Swift, Gulliver Travels',x:"My father had a small estate in Nottinghamshire; I was the third of five sons. He sent me to Emanuel College in Cambridge at fourteen years old, where I resided three years, and applied myself close to my studies."},
+ {s:'Defoe, Robinson Crusoe',x:"I was born in the year 1632, in the city of York, of a good family, though not of that country, my father being a foreigner of Bremen, who settled first at Hull. I had two elder brothers."},
+ {s:'Shelley, Ozymandias',x:"I met a traveller from an antique land who said: Two vast and trunkless legs of stone stand in the desert. Near them, on the sand, half sunk, a shattered visage lies. Look on my works, ye Mighty, and despair!"},
+ {s:'Keats, To Autumn',x:"Season of mists and mellow fruitfulness, close bosom-friend of the maturing sun; conspiring with him how to load and bless with fruit the vines that round the thatch-eaves run."},
+ {s:'Wordsworth, Daffodils',x:"I wandered lonely as a cloud that floats on high o er vales and hills, when all at once I saw a crowd, a host, of golden daffodils; beside the lake, beneath the trees, fluttering and dancing in the breeze."},
+ {s:'Blake, The Tyger',x:"Tyger Tyger, burning bright, in the forests of the night; what immortal hand or eye, could frame thy fearful symmetry? In what distant deeps or skies burnt the fire of thine eyes?"},
+ {s:'Poe, The Raven',x:"Once upon a midnight dreary, while I pondered, weak and weary, over many a quaint and curious volume of forgotten lore, while I nodded, nearly napping, suddenly there came a tapping."},
+ {s:'Frost, The Road Not Taken',x:"Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood and looked down one as far as I could to where it bent in the undergrowth."},
+ {s:'Dickinson, Hope is the Thing',x:"Hope is the thing with feathers that perches in the soul, and sings the tune without the words, and never stops at all. And sweetest in the gale is heard; and sore must be the storm."},
+ {s:'Whitman, Song of Myself',x:"I celebrate myself, and sing myself, and what I assume you shall assume, for every atom belonging to me as good belongs to you. I loafe and invite my soul, I lean and loafe at my ease observing a spear of summer grass."},
+ {s:'Twain, Tom Sawyer',x:"Tom appeared on the sidewalk with a bucket of whitewash and a long-handled brush. He surveyed the fence, and all gladness left him and a deep melancholy settled down upon his spirit."},
+ {s:'Alcott, Little Women',x:"Christmas wont be Christmas without any presents, grumbled Jo, lying on the rug. It is so dreadful to be poor, sighed Meg, looking down at her old dress. I dont think it is fair for some girls to have plenty of pretty things."},
+ {s:'Baum, Wizard of Oz',x:"Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmers wife. Their house was small, for the lumber to build it had to be carried by wagon many miles."},
+ {s:'Kipling, If',x:"If you can keep your head when all about you are losing theirs and blaming it on you, if you can trust yourself when all men doubt you, but make allowance for their doubting too."},
+ {s:'Tennyson, Ulysses',x:"I cannot rest from travel: I will drink life to the lees: all times I have enjoy d greatly, have suffer d greatly, both with those that loved me, and alone. How dull it is to pause, to make an end."},
+ {s:'Hawthorne, The Scarlet Letter',x:"A throng of bearded men, in sad-coloured garments and grey steeple-crowned hats, intermixed with women, some wearing hoods, and others bareheaded, was assembled in front of a wooden edifice."},
+ {s:'Tocqueville, Democracy in America',x:"Amongst the novel objects that attracted my attention during my stay in the United States, nothing struck me more forcibly than the general equality of condition among the people."},
+ {s:'Wollstonecraft, Vindication',x:"My own sex, I hope, will excuse me, if I treat them like rational creatures, instead of flattering their fascinating graces, and viewing them as if they were in a state of perpetual childhood."},
+ {s:'Sojourner Truth, Ain t I a Woman',x:"Well, children, where there is so much racket there must be something out of kilter. I think that twixt the negroes of the South and the women at the North, all talking about rights, the white men will be in a fix pretty soon."},
+ {s:'Lincoln, Second Inaugural',x:"With malice toward none, with charity for all, with firmness in the right as God gives us to see the right, let us strive on to finish the work we are in, to bind up the nation wounds."},
+ {s:'Stevenson, Treasure Island',x:"Squire Trelawney, Dr. Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about Treasure Island, from the beginning to the end, keeping nothing back but the bearings of the island."},
+ {s:'Bronte, Wuthering Heights',x:"1801. I have just returned from a visit to my landlord, the solitary neighbour that I shall be troubled with. This is certainly a beautiful country. In all England, I do not believe that I could have fixed on a situation so completely removed from the stir of society."},
+ {s:'Hugo, Les Miserables',x:"In 1815, M. Charles-Francois-Bienvenu Myriel was Bishop of D. He was an old man of about seventy-five years of age; he had occupied the see of D. since 1806."},
+ {s:'Cervantes, Don Quixote',x:"In a village of La Mancha, the name of which I have no desire to call to mind, there lived not long since one of those gentlemen that keep a lance in the lance-rack, an old buckler, a lean hack, and a greyhound for coursing."},
+ {s:'Sun Tzu, The Art of War',x:"Sun Tzu said: The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin. Hence it is a subject of inquiry which can on no account be neglected."}
+];
+(function(){
+  const SEED=20261208;
+  function rnd(n){ let x=SEED+n*2654435761; x=(x^(x>>>15))>>>0; x=(x*2246822519)>>>0; x=(x^(x>>>13))>>>0; return x%n }
+  const CN_TITLE=['古文观止卷','诗词名篇卷','散文经典卷','经史子集卷','现当代美文卷','蒙学诵读卷'];
+  const EN_TITLE=['Classics Reader','Great Passages','Public Domain Library','English Masterpieces'];
+  let cn=0,en=0;
+  for(let i=0;i<760;i++){
+    const L=CL_CN.length, st=rnd(97+i*13)%L, parts=[];
+    [0,1,2,3].forEach(function(q){ const idx=(st+Math.floor(q*L/4)+q)%L; parts.push(CL_CN[idx].x) })
+    const CTG=['古文','诗词','散文','经史','现当代','蒙学'];
+    const clv=['入门','进阶','高级'][i%3];
+    ARTICLES_CN.push({t:CN_TITLE[i%CN_TITLE.length]+' · 第'+(i+1)+'篇',lv:clv,s:parts.join(''),lang:'cn',tg:[CTG[i%6],'中文',clv]});
+    cn++;
+  }
+  for(let i=0;i<440;i++){
+    const L=CL_EN.length, st=rnd(31+i*17)%L, parts=[];
+    [0,1,2].forEach(function(q){ const idx=(st+Math.floor(q*L/3)+q)%L; parts.push(CL_EN[idx].x) })
+    const ETG=['经典','散文','公版','英文'];
+    const elv=['Basic','Intermediate','Advanced'][i%3];
+    ARTICLES_EN.push({t:EN_TITLE[i%EN_TITLE.length]+' Vol.'+(i+1),lv:elv,s:parts.join(' '),lang:'en',tg:[ETG[i%4],'英文',elv]});
+    en++;
+  }
+  (function(){
+  const CNMAP={'古文观止卷':'古文','诗词名篇卷':'诗词','散文经典卷':'散文','经史子集卷':'经史','现当代美文卷':'现当代','蒙学诵读卷':'蒙学'};
+  const CNLV={'入门':'入门','进阶':'进阶','高级':'高级'};
+  ARTICLES_CN.forEach(a=>{
+    if(!a.tg){
+      const k=Object.keys(CNMAP).filter(x=>a.t.indexOf(x)>=0)[0];
+      a.tg=[k?CNMAP[k]:'散文','中文',CNLV[a.lv]||'入门'];
+    }
+  });
+  const ENMAP={'Classics Reader':'经典','Great Passages':'散文','Public Domain Library':'公版','English Masterpieces':'经典'};
+  const ENLV={'Basic':'Basic','Intermediate':'Intermediate','Advanced':'Advanced','入门':'Basic','进阶':'Intermediate','高级':'Advanced'};
+  ARTICLES_EN.forEach(a=>{
+    if(!a.tg){
+      const k=Object.keys(ENMAP).filter(x=>a.t.indexOf(x)>=0)[0];
+      a.tg=[k?ENMAP[k]:'经典','英文',ENLV[a.lv]||'Basic'];
+    }
+  });
+})();
+window.BOOK_STATS={cn:ARTICLES_CN.length,en:ARTICLES_EN.length};
+})();
+if(typeof renderArticles==='function'){ try{ renderArticles() }catch(e){} }
+if(typeof renderHomeStats==='function'){ try{ renderHomeStats() }catch(e){} }
+</script>
+
+
+<script>
+/* ============ 我的文章 ============ */
+const MY_LIMIT=5000;
+let myCurrent=null;
+function myAll(){ return LS.get('myarts',[]) }
+function mySetAll(a){ LS.set('myarts',a) }
+function myNewId(){ return Date.now()+Math.floor(Math.random()*1000) }
+function escHtml(t){
+  return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+/* 只允许：ASCII 可见字符 + 换行 + 中文常用标点 + 汉字 + 中英引号破折号省略号，
+   其余（emoji、图形符号、控制符、乱码私用区字符、全角片假名等）一律剔除 */
+const TXT_OK_RE=/[^\u0020-\u007E\n\u3001\u3002\u3008-\u3011\u3014-\u301B\u4E00-\u9FFF\uFF01-\uFF60\u2018\u2019\u201C\u201D\u2014\u2013\u2026\u00B7]/g;
+function cleanText(t){
+  let s=String(t==null?'':t)
+    .replace(/\r\n?/g,'\n')
+    .replace(/\u00a0/g,' ')
+    .replace(/\u3000/g,' ')
+    .replace(/\t/g,'  ');
+  const before=Array.from(s).length;
+  s=s.replace(TXT_OK_RE,'');
+  window.__cleanDrop=(window.__cleanDrop||0)+(before-Array.from(s).length);
+  s=s.replace(/[ \t]+\n/g,'\n').replace(/[ ]{3,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  return s;
+}
+function addMyArt(title,text){
+  window.__cleanDrop=0;
+  let t=cleanText(text);
+  const dropped=window.__cleanDrop||0;
+  if(!t){ uiToast('内容为空，没有保存'); return false }
+  let clipped=false;
+  const cp=Array.from(t);
+  if(cp.length>MY_LIMIT){ t=cp.slice(0,MY_LIMIT).join(''); clipped=true }
+  let name=String(title==null?'':title).trim();
+  if(!name){
+    const one=t.replace(/\s+/g,' ');
+    name=Array.from(one).slice(0,14).join('')||'未命名文章';
+  }
+  if(Array.from(name).length>40)name=Array.from(name).slice(0,40).join('');
+  const arr=myAll();
+  arr.unshift({id:myNewId(),t:name,s:t,ts:Date.now()});
+  mySetAll(arr);
+  if(artLang==='my')renderArticles();
+  if(clipped)uiToast('已保存，超过 5000 字的部分被截掉了');
+  else if(dropped)uiToast('已保存，已自动剔除 '+dropped+' 个非常规字符（emoji/控制符等）');
+  else uiToast('已保存到「我的文章」');
+  return true;
+}
+function renderMyArts(){
+  const box=$('#articleList'); if(!box)return;
+  const chips=$('#artTags'); if(chips)chips.innerHTML='';
+  const arr=myAll();
+  const q=(artQuery||'').trim().toLowerCase();
+  const list=arr.filter(a=>!q||(a.t+' '+a.s).toLowerCase().indexOf(q)>=0);
+  if(!list.length){
+    box.innerHTML='<p class="artempty">'+(arr.length?'没有匹配的文章，换个关键词试试。':'还没有自己的文章。点上面的「导入我的文章」选一个 txt，或者直接粘贴一段文字进来。')+'</p>';
+    return;
+  }
+  box.innerHTML=list.map(a=>{
+    const n=Array.from(a.s).length;
+    const preview=Array.from(a.s.replace(/\s+/g,' ')).slice(0,52).join('');
+    return '<div class="artcard mycard" data-my="'+a.id+'">'+
+      '<div class="row"><span class="badge ok">我的</span><span class="badge">'+n+' 字符</span><div class="flex1"></div>'+
+      '<button class="rowdel" data-mydel="'+a.id+'" title="删除这篇">✕</button></div>'+
+      '<b>'+escHtml(a.t)+'</b><small>'+escHtml(preview)+'…</small>'+
+      '<div class="tagrow"><span class="tg">'+fmtTime(a.ts)+' 导入</span></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-mydel]').forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); delMyArt(parseInt(b.dataset.mydel,10)) };
+  });
+  box.querySelectorAll('[data-my]').forEach(el=>{
+    el.addEventListener('click',()=>startMyArt(parseInt(el.dataset.my,10)));
+  });
+}
+function delMyArt(id){
+  const a=myAll().find(x=>String(x.id)===String(id)); if(!a)return;
+  mySetAll(myAll().filter(x=>String(x.id)!==String(id)));
+  if(myCurrent===id)myCurrent=null;
+  renderArticles();
+  uiToast('已删除《'+a.t+'》');
+}
+function startMyArt(id){
+  const a=myAll().find(x=>String(x.id)===String(id)); if(!a)return;
+  myCurrent=id; lastArticle=null;
+  enterPractice({text:a.s,mode:'我的文章 · '+a.t,ref:{k:'M',id:id}});
+}
+/* 导入文件 */
+(function(){
+  const btn=$('#myImportBtn'), fi=$('#myFileInput');
+  if(btn&&fi){
+    btn.onclick=()=>fi.click();
+    fi.onchange=e=>{
+      const files=[].slice.call(e.target.files||[]);
+      if(!files.length)return;
+      let done=0;
+      files.forEach(f=>{
+        const r=new FileReader();
+        r.onload=()=>{
+          addMyArt(f.name.replace(/\.txt$/i,''),String(r.result||''));
+          done++; if(done===files.length){ fi.value=''; renderArticles() }
+        };
+        r.onerror=()=>{
+          uiToast('读取 '+f.name+' 失败');
+          done++; if(done===files.length)fi.value='';
+        };
+        r.readAsText(f,'UTF-8');
+      });
+    };
+  }
+})();
+/* 粘贴弹窗 */
+(function(){
+  const modal=$('#pasteModal'), area=$('#pasteArea'), title=$('#pasteTitle'), cnt=$('#pasteCount');
+  if(!modal||!area)return;
+  function open(){
+    area.value=''; title.value=''; cnt.textContent='0 / 5000'; cnt.style.color='';
+    modal.classList.add('on');
+    setTimeout(()=>area.focus(),60);
+  }
+  const pb=$('#myPasteBtn'); if(pb)pb.onclick=open;
+  area.addEventListener('input',()=>{
+    const n=Array.from(area.value).length;
+    cnt.textContent=n>MY_LIMIT?(n+' / '+MY_LIMIT+'　超出 '+(n-MY_LIMIT)+' 字，保存时截断'):(n+' / '+MY_LIMIT);
+    cnt.style.color=n>MY_LIMIT?'var(--bad)':'';
+  });
+  $('#pasteCancel').onclick=()=>modal.classList.remove('on');
+  $('#pasteOk').onclick=()=>{
+    if(addMyArt(title.value,area.value)){
+      modal.classList.remove('on');
+      artLang='my';
+      renderArticles();
+    }
+  };
+  modal.addEventListener('click',e=>{ if(e.target===modal)modal.classList.remove('on') });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape')modal.classList.remove('on') });
+})();
+</script>
+<style>
+/* 收藏按钮一律隐藏 */
+#pFav,#aFav{display:none!important}
+/* r13 练习区按钮留白补齐 */
+#v-practice .row{gap:14px 12px!important}
+#v-practice .row .btn{padding:10px 20px!important;min-height:42px!important;border-radius:11px!important;line-height:1.25}
+#v-practice #restartBtn,#v-practice #pauseBtn,#v-practice #finishBtn{min-width:104px;justify-content:center}
+#v-practice #pFav{min-height:46px!important;padding:0 22px!important}
+#v-practice .typebox{margin-top:18px!important;margin-bottom:16px!important}
+#v-practice #pgTip{margin:10px 0 14px!important}
+#v-practice .bstip{margin-bottom:16px!important}
+#v-test .row{gap:14px 12px!important}
+</style>
+</body>
+</html>
