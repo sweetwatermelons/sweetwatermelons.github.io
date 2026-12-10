@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub 使用指南 · sweet🍉的小站</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#2b2a28;
+  background:radial-gradient(1200px 700px at 50% -10%,#fdfbf6 0%,#efe9df 45%,#e2d9cb 100%);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:#8a5a2b}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:18px 18px 8px;flex:1;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.5px}
+.brand span{font-size:12px;color:#8b8377}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);
+  color:#4a443c;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;
+  transition:.18s;font-family:inherit
+}
+.btn:hover{border-color:#b9a98f;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(180deg,#4d4438,#342d24);color:#fdf8ef;border-color:#342d24}
+
+.bookstage{perspective:2400px;perspective-origin:50% 42%;flex:1;display:flex;margin-top:4px}
+.book{
+  position:relative;width:100%;display:grid;grid-template-columns:1fr 1fr;
+  height:calc(100vh - 210px);min-height:440px;max-height:900px;
+  background:linear-gradient(90deg,#fffdf8,#fbf6ec 48%,#f6efe2 52%,#fffdf8);
+  border-radius:14px;
+  box-shadow:0 30px 60px -24px rgba(72,55,32,.45),0 2px 0 #fff inset,0 0 0 1px rgba(120,100,70,.14);
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);
+}
+.book.rockNext{transform:rotateY(-1.6deg) translateZ(-8px)}
+.book.rockPrev{transform:rotateY(1.6deg) translateZ(-8px)}
+.book::after{
+  content:'';position:absolute;left:50%;top:12px;bottom:12px;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(120,100,70,.28) 12%,rgba(120,100,70,.28) 88%,transparent);
+  transform:translateX(-.5px);pointer-events:none;z-index:3
+}
+.page{position:relative;padding:26px 30px 46px;overflow-y:auto;overscroll-behavior:contain}
+.page.left{border-radius:14px 4px 4px 14px}
+.page.right{border-radius:4px 14px 14px 4px}
+.page::-webkit-scrollbar{width:7px}
+.page::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.pgtag{display:inline-block;font-size:11px;letter-spacing:1px;color:#9a7a4e;border:1px solid #e2d3b8;background:#fdf7ea;border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.page h2{margin:2px 0 14px;font-size:19px;line-height:1.35;color:#3a332a;font-weight:700}
+.page h3{margin:18px 0 8px;font-size:14.5px;color:#6b5334;font-weight:700}
+.page p{margin:0 0 10px;font-size:13.6px;line-height:1.85;color:#403a33}
+.page ul,.page ol{margin:0 0 12px;padding-left:20px}
+.page li{margin:4px 0;font-size:13.4px;line-height:1.8}
+.page strong{color:#2f2a23}
+.page code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.4px;font-family:ui-monospace,Consolas,"Courier New",monospace;color:#8a4b1f}
+.page pre{background:#2f2a24;color:#f2ead9;border-radius:10px;padding:13px 15px;overflow:auto;margin:0 0 12px;box-shadow:0 8px 20px -14px #000}
+.page pre code{background:none;border:0;color:inherit;padding:0;font-size:12.3px;line-height:1.7}
+.page table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12.9px}
+.page th,.page td{border:1px solid #e4dac7;padding:6px 9px;text-align:left;vertical-align:top}
+.page th{background:#f7efdf;color:#6b5334;font-weight:600}
+.page blockquote{margin:0 0 12px;padding:8px 13px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;border-radius:0 8px 8px 0;font-size:13.3px}
+.page hr{border:0;border-top:1px dashed #e0d5c1;margin:14px 0}
+.page img{max-width:100%;border-radius:8px}
+.pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f;letter-spacing:1px}
+
+.flipper{
+  position:absolute;top:0;left:50%;width:50%;height:100%;
+  transform-style:preserve-3d;transform-origin:left center;
+  transform:rotateY(0deg);pointer-events:none;z-index:6;display:none;
+  will-change:transform
+}
+.flipper.on{display:block}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:26px 30px 46px;overflow:hidden;
+  background:linear-gradient(270deg,#fffdf8,#fbf6ec 60%,#f5ecdd);
+  box-shadow:0 8px 30px -10px rgba(60,45,25,.35)
+}
+.face.front{border-radius:4px 14px 14px 4px}
+.face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px;background:linear-gradient(90deg,#f5ecdd,#fbf6ec 40%,#fffdf8)}
+.face .pgtag{font-size:11px}
+.face h2{margin:2px 0 12px;font-size:19px;line-height:1.35;color:#3a332a}
+.face h3{margin:16px 0 7px;font-size:14px;color:#6b5334}
+.face p{margin:0 0 9px;font-size:13.4px;line-height:1.82;color:#403a33}
+.face ul,.face ol{margin:0 0 11px;padding-left:19px}
+.face li{margin:4px 0;font-size:13.2px;line-height:1.78}
+.face code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.2px;font-family:ui-monospace,Consolas,monospace;color:#8a4b1f}
+.face pre{background:#2f2a24;color:#f2ead9;border-radius:9px;padding:12px 14px;overflow:hidden;margin:0 0 11px}
+.face pre code{background:none;border:0;color:inherit;padding:0;font-size:12.1px;line-height:1.65}
+.face table{width:100%;border-collapse:collapse;margin:0 0 11px;font-size:12.7px}
+.face th,.face td{border:1px solid #e4dac7;padding:5px 8px;text-align:left}
+.face th{background:#f7efdf;color:#6b5334}
+.face blockquote{margin:0 0 11px;padding:7px 12px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;font-size:13.1px}
+.face .pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f}
+#shade{
+  position:absolute;inset:0;pointer-events:none;z-index:7;border-radius:4px 14px 14px 4px;
+  background:linear-gradient(90deg,rgba(60,45,25,.85),rgba(60,45,25,0) 55%);
+  opacity:0;mix-blend-mode:multiply
+}
+
+.navbar{display:flex;align-items:center;gap:12px;padding:14px 4px 6px}
+.pbar{flex:1;height:5px;background:rgba(150,132,105,.22);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#8a6a3c);border-radius:99px;transition:width .35s ease}
+.ptext{font-size:12px;color:#8b8377;min-width:96px;text-align:center}
+footer.bot{padding:6px 4px 22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.backlink{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:11px;padding:9px 18px;font-size:13.5px;transition:.18s;
+  box-shadow:0 6px 18px -14px rgba(70,50,25,.9)
+}
+.backlink:hover{border-color:#b9a98f;transform:translateY(-2px);color:#2f2a23}
+.backlink b{font-weight:600}
+.hint{font-size:11.5px;color:#a89c88;text-align:center;padding-bottom:10px}
+
+#mask{position:fixed;inset:0;background:rgba(40,32,22,.42);opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#mask.show{opacity:1;pointer-events:auto}
+#drawer{
+  position:fixed;top:0;left:0;bottom:0;width:330px;max-width:86vw;z-index:21;
+  background:linear-gradient(180deg,#fffdf8,#f7f0e4);box-shadow:22px 0 50px -30px rgba(40,30,15,.8);
+  transform:translateX(-102%);transition:transform .3s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;padding:18px 16px 16px
+}
+#drawer.open{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dhead h3{margin:0;font-size:15px;color:#43392c}
+.dclose{margin-left:auto;border:0;background:none;font-size:20px;color:#a99b84;cursor:pointer}
+#sInput{
+  width:100%;border:1px solid #e0d5c1;background:#fff;border-radius:10px;padding:9px 12px;
+  font-size:13px;font-family:inherit;color:#3a332a;outline:none
+}
+#sInput:focus{border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.18)}
+.sbar{display:flex;gap:8px;margin-bottom:10px}
+#sHist{min-height:26px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.hlabel{font-size:11px;color:#a89c88;margin-right:2px}
+.hempty{font-size:11.5px;color:#b3a68f}
+.hitem{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#5a5044;
+  background:#f4ecdd;border:1px solid #e6dcc9;border-radius:999px;padding:3px 8px 3px 10px;cursor:pointer
+}
+.hitem:hover{background:#efe4d0}
+.hdel{font-style:normal;font-size:13px;color:#b3a68f;padding:0 2px;cursor:pointer}
+.hdel:hover{color:#b4553c}
+.hclear{border:0;background:none;font-size:11.5px;color:#a2705a;cursor:pointer;text-decoration:underline;padding:2px 4px;font-family:inherit}
+#sRes{flex:1;overflow-y:auto;margin-top:2px}
+.sempty{font-size:12.5px;color:#a89c88;padding:8px 2px}
+.scount{font-size:11.5px;color:#a89c88;margin-bottom:8px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:#f6efdf;border-color:#e6dcc9}
+.sno{font-size:11px;color:#b09763;min-width:20px;text-align:center;border:1px solid #e2d3b8;border-radius:6px;padding:1px 0;background:#fdf7ea}
+.stitle{font-size:13px;color:#3f382f}
+.stag{font-size:11px;color:#a89c88;margin-top:2px}
+.dgroup{margin-bottom:6px}
+.dgtag{font-size:11px;color:#a88a5c;letter-spacing:1px;margin:10px 0 4px}
+.dtoc{font-size:12.8px;color:#4a443c;padding:6px 9px;border-radius:8px;cursor:pointer}
+.dtoc:hover{background:#f2e9d8}
+mark{background:#ffe9a8;padding:0 1px;border-radius:2px}
+
+@media(max-width:880px){
+  .wrap{padding:12px 12px 4px}
+  .book{grid-template-columns:1fr;height:calc(100vh - 220px);min-height:400px}
+  .page.left{display:none}
+  .page.right{border-radius:14px;padding:20px 18px 42px}
+  .flipper{display:none!important}
+  .book::after{display:none}
+  .navbar{gap:8px}
+  .ptext{min-width:74px;font-size:11.5px}
+}
+
+/* ===== r13 说明书补丁：无翻页音效 / 翻页全程无明暗变化 / 页码固定页底 / 放大镜 / 阅读标记 ===== */
+#soundBtn{display:none!important}
+#shade{display:none!important}
+body{
+  font-family:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"kern" 1,"liga" 1;letter-spacing:.12px
+}
+.page h2,.face h2{font-family:"Noto Serif SC","Songti SC",Georgia,"STSong",serif!important;letter-spacing:.4px}
+.page p,.face p{line-height:1.96!important;letter-spacing:.22px}
+.page{display:flex!important;flex-direction:column;overflow:hidden!important;padding-bottom:18px!important}
+#bodyL,#bodyR{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar{width:7px}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.page .pgno{position:static!important;flex:0 0 auto;margin-top:10px;padding-top:9px;border-top:1px dashed #ece1cd;text-align:center}
+#sBtn{display:inline-flex!important;align-items:center;justify-content:center;padding:0 12px!important;line-height:1}
+#sBtn svg{display:block}
+.mkbox{margin-top:14px;border-top:1px dashed #e6dcc9;padding-top:12px}
+.mkhead{display:flex;align-items:center;gap:10px;font-size:13px;color:#43392c;margin-bottom:8px}
+.mkhead b{font-size:13px;font-weight:600;letter-spacing:.3px}
+#mkAdd{margin-left:auto;border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:9px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.16s}
+#mkAdd:hover{border-color:#b9a98f;color:#2f2a23}
+.mklist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.mkitem{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e8dfcd;border-radius:9px;
+  background:#fffdf7;cursor:pointer;transition:.16s}
+.mkitem:hover{border-color:#cdb894;background:#fff9ec;transform:translateX(2px)}
+.mkitem.cur{background:linear-gradient(180deg,#fff6e3,#fdf0d8);border-color:#e0c89a}
+.mkno{flex:0 0 auto;font-size:10.5px;color:#9a7a4e;background:#f7efdf;border:1px solid #e6dcc9;border-radius:6px;padding:1px 5px}
+.mkt{flex:1 1 auto;font-size:12px;color:#463f36;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkdel{flex:0 0 auto;border:0;background:none;color:#b09a80;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.mkdel:hover{color:#a2705a}
+.mkempty{font-size:11.5px;color:#a89c88;line-height:1.7}
+
+#drawer{overflow-y:auto;overscroll-behavior:contain}
+#mkbox{flex:0 0 auto}
+.byline{flex:1 0 100%;text-align:center;font-size:11px;color:#a89c88;letter-spacing:.6px;margin-top:2px}
+
+/* r14 滚动条完全隐形（仍可滚动，不占位不显示） */
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL,#bodyR,.page{scrollbar-width:none!important;-ms-overflow-style:none!important}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar,.page::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb,.page::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
+.mklist,#drawer{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.mklist::-webkit-scrollbar,#drawer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+
+/* r15 顶部外链按钮 */
+.extbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.extbar .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 15px;font-size:13px}
+.extbar .btn:hover{color:#3a352e}
+.book{height:calc(100vh - 252px)!important}
+@media(max-width:880px){.book{height:calc(100vh - 262px)!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="extbar"><a class="btn" href="https://github.com/" target="_blank" rel="noopener">GitHub 官网</a><a class="btn" href="https://git-scm.com/" target="_blank" rel="noopener">Git 官网</a></div>
+  <header class="top">
+    <div class="brand"><h1>GitHub 使用指南</h1><span>从注册到 CI/CD · 一本翻着看的书</span></div>
+    <div class="tools">
+      <button class="btn" id="soundBtn" title="翻页音效">🔊</button>
+      <button class="btn" id="menuBtn">目录 / 搜索</button>
+      <button class="btn" id="fsBtn" title="全屏">⛶</button>
+    </div>
+  </header>
+  <div class="bookstage">
+    <div class="book" id="book">
+      <div class="page left"><span class="pgtag" id="tagL"></span><h2 id="titleL"></h2><div id="bodyL"></div><div class="pgno" id="noL"></div></div>
+      <div class="page right"><span class="pgtag" id="tagR"></span><h2 id="titleR"></h2><div id="bodyR"></div><div class="pgno" id="noR"></div></div>
+      <div class="flipper" id="flipper"><div class="face front" id="faceFront"></div><div class="face back" id="faceBack"></div></div>
+      <div id="shade"></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <button class="btn" id="prevBtn">‹ 上一页</button>
+    <div class="ptext" id="ptext"></div>
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <button class="btn primary" id="nextBtn">下一页 ›</button>
+  </div>
+  <div class="hint">快捷键：← → 翻页 · / 打开搜索 · Esc 关闭</div>
+</div>
+<footer class="bot"><a class="backlink" href="https://sweetwatermelons.github.io/articles.html">← <b>返回文章广场</b></a><div class="byline">GitHub 使用指南 · sweet🍉的小站</div></footer>
+<div id="mask"></div>
+<aside id="drawer">
+  <div class="dhead"><h3>目录 / 搜索</h3><button class="dclose" id="dclose">×</button></div>
+  <div class="sbar"><input id="sInput" placeholder="输入关键词，粗略搜索全书"><button class="btn" id="sBtn" title="搜索全书" aria-label="搜索全书"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.6 15.6 21 21"/></svg></button></div>
+  <div id="sHist"></div>
+  <div id="sRes"></div>
+</aside>
+<div id="src" style="display:none">
+<article class="pg" data-no="1" data-tag="入门" data-title="GitHub 是什么">
+<p>GitHub 是全球最大的代码托管与协作平台。它建立在 <strong>Git</strong> 之上——Git 是本地版本控制工具，GitHub 是让 Git 仓库可以被多人共享、审阅、自动化的云平台。</p>
+<h3>它到底提供什么</h3>
+<ul>
+<li><strong>仓库托管</strong>：代码、文档、配置，带完整历史。</li>
+<li><strong>协作流程</strong>：分支、Pull Request、Code Review、Issue 跟踪。</li>
+<li><strong>自动化</strong>：GitHub Actions 跑测试、构建、部署。</li>
+<li><strong>发布与展示</strong>：Releases、Packages、Pages 静态站点。</li>
+<li><strong>社区</strong>：Star、Fork、Watch、Discussions。</li>
+</ul>
+<h3>三个必分清的概念</h3>
+<table>
+<thead><tr><th>名词</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>Git</td><td>本地版本控制软件，装在自己电脑上，离线可用</td></tr>
+<tr><td>GitHub</td><td>托管 Git 仓库的网站，提供协作与自动化</td></tr>
+<tr><td>仓库（Repository）</td><td>一个项目，包含全部文件与历史记录</td></tr>
+</tbody>
+</table>
+<blockquote>重要认知：<strong>提交（commit）发生在本地</strong>，只有 <code>push</code> 之后才会出现在 GitHub 上。断网也能提交，联网再推。</blockquote>
+</article>
+<article class="pg" data-no="2" data-tag="入门" data-title="账号与安全设置">
+<h3>注册之后立刻做的四件事</h3>
+<ol>
+<li><strong>开启两步验证（2FA）</strong>：Settings → Password and authentication。GitHub 现在对贡献代码的账号强制要求 2FA。用验证器 App（Microsoft Authenticator、1Password）比短信可靠。</li>
+<li><strong>配置 SSH 密钥</strong>：比每次输密码方便，也更安全。</li>
+<li><strong>创建 Personal Access Token</strong>：命令行用 HTTPS 方式推送时，密码位要填 token，不再是账号密码。</li>
+<li><strong>检查邮箱隐私</strong>：Settings → Emails，勾选 "Keep my email addresses private"，避免提交记录暴露真实邮箱。</li>
+</ol>
+<h3>SSH 密钥三步</h3>
+<pre><code>ssh-keygen -t ed25519 -C "your_email@example.com"
+# 一路回车，默认保存到 ~/.ssh/id_ed25519
+
+# 复制公钥
+cat ~/.ssh/id_ed25519.pub</code></pre>
+<p>把输出内容粘到 GitHub → Settings → SSH and GPG keys → New SSH key。验证：</p>
+<pre><code>ssh -T git@github.com
+# 出现 Hi username! You've successfully authenticated 即成功</code></pre>
+<h3>Token 怎么用</h3>
+<pre><code>git clone https://github.com/user/repo.git
+# 提示密码时，粘贴 token（不是账号密码）</code></pre>
+<p>Token 在 Settings → Developer settings → Personal access tokens 创建，勾选最小必要权限，设置过期时间。</p>
+</article>
+<article class="pg" data-no="3" data-tag="入门" data-title="仓库页面导览">
+<p>打开任意仓库，你能看到这些区块：</p>
+<h3>顶部标签页</h3>
+<ul>
+<li><strong>Code</strong>：文件列表、分支切换、提交历史入口、右侧 About 信息。</li>
+<li><strong>Issues</strong>：问题与任务跟踪。</li>
+<li><strong>Pull requests</strong>：待合并的变更。</li>
+<li><strong>Actions</strong>：自动化流水线的运行记录。</li>
+<li><strong>Projects</strong>：看板式项目管理。</li>
+<li><strong>Wiki</strong>：项目文档区。</li>
+<li><strong>Security</strong>：依赖漏洞告警、代码扫描。</li>
+<li><strong>Insights</strong>：访问量、贡献者、提交频率。</li>
+</ul>
+<h3>右侧信息区</h3>
+<ul>
+<li><strong>About</strong>：项目简介、官网、Topics 标签。写好了能显著提升被发现率。</li>
+<li><strong>Releases</strong>：正式版本与更新日志。</li>
+<li><strong>Packages</strong>：发布的依赖包。</li>
+<li><strong>Contributors</strong>：贡献者列表。</li>
+<li><strong>Languages</strong>：语言占比条。</li>
+</ul>
+<h3>文件列表上的小细节</h3>
+<p>每个文件右侧的提交信息是"最后一次改动"，点击可以看该文件的历史。文件名旁的复制按钮可以直接拿到路径。</p>
+<h3>README 是门面</h3>
+<p>仓库根目录的 <code>README.md</code> 会自动渲染在文件列表下方。<strong>没有 README 的项目，别人三秒就关掉了</strong>。</p>
+</article>
+<article class="pg" data-no="4" data-tag="入门" data-title="创建第一个仓库">
+<h3>网页端创建</h3>
+<ol>
+<li>右上角 + → New repository。</li>
+<li>填 Repository name（用小写加连字符，如 <code>my-first-project</code>）。</li>
+<li>选 Public 或 Private。Public 免费且能参与开源；Private 只有你和协作者可见。</li>
+<li>勾选 "Add a README file"，让仓库不为空。</li>
+<li>选许可证（个人项目用 MIT 最省事）。</li>
+<li>Create repository。</li>
+</ol>
+<h3>把本地已有项目传上去</h3>
+<pre><code>cd my-project
+git init
+git add .
+git commit -m "chore: initial commit"
+git branch -M main
+git remote add origin https://github.com/username/my-project.git
+git push -u origin main</code></pre>
+<h3>关于默认分支名</h3>
+<p>老仓库默认 <code>master</code>，2020 年后新仓库默认 <code>main</code>。两者只是名字，没有功能差异，但混用会让命令报错。<strong>本地与远端保持一致</strong>。</p>
+<h3>一个仓库该放什么</h3>
+<ul>
+<li>一个仓库一个项目，不要把无关的东西堆在一起。</li>
+<li>代码 + README + LICENSE + .gitignore，这是最小完整集合。</li>
+<li>不要提交构建产物（dist、node_modules）、密钥文件、系统缓存。</li>
+</ul>
+</article>
+<article class="pg" data-no="5" data-tag="Git 基础" data-title="工作区、暂存区与提交">
+<p>Git 把文件状态分成三层，理解这三层，80% 的困惑就消失了。</p>
+<table>
+<thead><tr><th>层</th><th>说明</th><th>命令</th></tr></thead>
+<tbody>
+<tr><td>工作区</td><td>你能直接编辑的文件</td><td>—</td></tr>
+<tr><td>暂存区</td><td>准备提交的快照</td><td><code>git add</code></td></tr>
+<tr><td>版本库</td><td>已提交的历史</td><td><code>git commit</code></td></tr>
+</tbody>
+</table>
+<h3>日常五条命令</h3>
+<pre><code>git status              # 看当前状态，最常用
+git diff                # 看未暂存的改动
+git add file.txt        # 暂存单个文件
+git add .               # 暂存全部改动
+git commit -m "说明"    # 提交暂存区内容</code></pre>
+<h3>查看历史</h3>
+<pre><code>git log --oneline --graph --all
+git show &lt;commit-id&gt;
+git diff HEAD~1 HEAD    # 与上一次提交比较</code></pre>
+<h3>撤销的三把刀</h3>
+<ul>
+<li><code>git restore file</code>：丢弃工作区改动，回到上次提交的状态。<strong>不可恢复</strong>。</li>
+<li><code>git restore --staged file</code>：把文件从暂存区撤回工作区，改动仍在。</li>
+<li><code>git reset --soft HEAD~1</code>：撤销上一次提交，改动保留在暂存区。</li>
+</ul>
+<blockquote>危险命令 <code>git reset --hard</code> 会丢弃所有未提交改动。执行前先 <code>git stash</code> 或确认已推送。</blockquote>
+</article>
+<article class="pg" data-no="6" data-tag="Git 基础" data-title="提交信息的写法">
+<p>提交信息是写给未来的自己和同事看的。<strong>半年后你会需要它</strong>。</p>
+<h3>约定式提交（Conventional Commits）</h3>
+<pre><code>&lt;类型&gt;(&lt;范围&gt;): &lt;简述&gt;
+
+&lt;正文：为什么改，而不是改了什么&gt;
+
+&lt;脚注：关联 issue&gt;</code></pre>
+<h3>常用类型</h3>
+<table>
+<thead><tr><th>类型</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>feat</td><td>新增功能</td></tr>
+<tr><td>fix</td><td>修复缺陷</td></tr>
+<tr><td>docs</td><td>文档变更</td></tr>
+<tr><td>style</td><td>格式调整，不影响逻辑</td></tr>
+<tr><td>refactor</td><td>重构，不改变行为</td></tr>
+<tr><td>perf</td><td>性能优化</td></tr>
+<tr><td>test</td><td>测试相关</td></tr>
+<tr><td>chore</td><td>构建、依赖、杂活</td></tr>
+</tbody>
+</table>
+<h3>好与坏</h3>
+<pre><code># 好
+fix(auth): 修复 token 过期后仍可访问的问题
+
+# 坏
+update
+修复bug
+改了一下
+aaa</code></pre>
+<h3>三个原则</h3>
+<ul>
+<li>标题不超过 50 字符，用祈使句（"修复"而不是"修复了"）。</li>
+<li>一次提交只做一件事。功能与格式混在一起，回滚时会很痛苦。</li>
+<li>正文说明<strong>为什么</strong>，代码本身已经说明了"改了什么"。</li>
+</ul>
+</article>
+<article class="pg" data-no="7" data-tag="Git 基础" data-title="分支与合并">
+<p>分支是 Git 最强的地方：它让"同时推进多件事"变得廉价。</p>
+<pre><code>git branch                  # 列出本地分支
+git switch -c feature/login # 创建并切换到新分支
+git switch main             # 切回主分支
+git merge feature/login     # 把特性分支合并进来
+git branch -d feature/login # 删除已合并的分支</code></pre>
+<h3>常见的分支模型</h3>
+<ul>
+<li><strong>main</strong>：随时可发布的稳定版本。</li>
+<li><strong>develop</strong>：集成分支，功能在这里汇合（可选）。</li>
+<li><strong>feature/*</strong>：单个功能，从 main 切出，完成后合回。</li>
+<li><strong>fix/*</strong> 或 <strong>hotfix/*</strong>：紧急修复。</li>
+</ul>
+<h3>合并 vs 变基</h3>
+<table>
+<thead><tr><th></th><th>merge</th><th>rebase</th></tr></thead>
+<tbody>
+<tr><td>历史</td><td>保留分叉，有合并提交</td><td>线性，像从未分叉</td></tr>
+<tr><td>安全性</td><td>安全，不改已有提交</td><td>重写提交 ID</td></tr>
+<tr><td>适用</td><td>合入主分支</td><td>整理本地提交</td></tr>
+</tbody>
+</table>
+<blockquote>铁律：<strong>已经推送到共享分支的提交，不要 rebase</strong>。会破坏其他人的历史，导致重复提交与冲突地狱。</blockquote>
+<h3>解决冲突的基本流程</h3>
+<pre><code>git merge feature/login
+# 冲突文件里会出现 &lt;&lt;&lt;&lt;&lt;&lt;&lt; ======= &gt;&gt;&gt;&gt;&gt;&gt;&gt;
+# 手动编辑保留正确内容
+git add 冲突文件
+git commit</code></pre>
+</article>
+<article class="pg" data-no="8" data-tag="协作" data-title="Pull Request 全流程">
+<p>Pull Request（PR）是 GitHub 协作的核心：不是直接改主分支，而是<strong>先提一份变更申请，等人审阅后再合并</strong>。</p>
+<h3>标准七步</h3>
+<ol>
+<li>从 main 切出特性分支：<code>git switch -c feature/search</code></li>
+<li>提交若干次，保持每次提交聚焦。</li>
+<li>推送：<code>git push -u origin feature/search</code></li>
+<li>到 GitHub 点 "Compare &amp; pull request"，填标题与描述。</li>
+<li>写清楚：改了什么、为什么改、怎么验证。</li>
+<li>等 CI 通过，等 reviewer 批准。</li>
+<li>点 Merge，删除分支。</li>
+</ol>
+<h3>PR 描述模板</h3>
+<pre><code>## 改了什么
+- 新增搜索框，支持按标题过滤
+
+## 为什么
+- 用户反馈列表太长找不到目标
+
+## 怎么验证
+- [ ] 本地跑通 `npm test`
+- [ ] 手动输入关键词能正确过滤
+
+Closes #128</code></pre>
+<h3>三种合并方式</h3>
+<ul>
+<li><strong>Merge commit</strong>：保留全部提交与分叉，历史最完整。</li>
+<li><strong>Squash and merge</strong>：把多个提交压成一个，主分支历史干净。<strong>多数团队的选择</strong>。</li>
+<li><strong>Rebase and merge</strong>：逐个重放提交，无合并节点。</li>
+</ul>
+<h3>草稿 PR</h3>
+<p>还没写完时创建 Draft PR，可以早早在 CI 上跑测试、让别人提前看方向，但不会被误合并。</p>
+</article>
+<article class="pg" data-no="9" data-tag="协作" data-title="Code Review 怎么做">
+<h3>提 PR 的人</h3>
+<ul>
+<li>PR 尽量小。超过 400 行改动，审查质量会断崖下跌。</li>
+<li>自己先看一遍 diff。很多问题自己就能发现。</li>
+<li>在描述里标出"需要重点看哪里"，节省对方时间。</li>
+<li>被指出问题时，用新的提交修正，不要 force push 覆盖（除非团队约定）。</li>
+</ul>
+<h3>审的人</h3>
+<ul>
+<li>先看整体思路，再看细节。方向错了，抠语法没意义。</li>
+<li>区分"必须改"与"建议"：用 "nit:" 前缀标注非阻塞的小意见。</li>
+<li>对事不对人：说"这里在并发下可能读到旧值"，不要说"你这写得有问题"。</li>
+<li>给具体方案，而不是只说"不好"。</li>
+</ul>
+<h3>GitHub 的审查工具</h3>
+<ul>
+<li><strong>行内评论</strong>：鼠标悬停行号左侧的 + 号。</li>
+<li><strong>Suggested change</strong>：直接给出替换代码，作者一键采纳。</li>
+<li><strong>Review 三种结论</strong>：Comment（仅评论）、Approve（通过）、Request changes（必须改）。</li>
+<li><strong>Files changed</strong> 页可以只看单个提交、只看某个文件。</li>
+</ul>
+<h3>常见的无效评论</h3>
+<p>"这里可以优化"、"不太优雅"、"建议再看看" —— 这些没有提供可执行信息，只会增加往返次数。</p>
+</article>
+<article class="pg" data-no="10" data-tag="协作" data-title="Issue 与任务跟踪">
+<p>Issue 不只是"报 bug"，它是项目的公开待办清单。</p>
+<h3>一个高质量 issue 包含</h3>
+<ul>
+<li><strong>环境</strong>：系统、版本、浏览器。</li>
+<li><strong>复现步骤</strong>：编号列出，精确到按钮。</li>
+<li><strong>期望结果</strong>与<strong>实际结果</strong>。</li>
+<li><strong>证据</strong>：报错日志、截图、录屏。</li>
+</ul>
+<h3>issue 模板</h3>
+<p>仓库根目录建 <code>.github/ISSUE_TEMPLATE/bug_report.md</code>，新建 issue 时会自动带出表单，避免用户漏填关键信息。</p>
+<h3>标签（Labels）</h3>
+<ul>
+<li><code>bug</code> / <code>enhancement</code> / <code>documentation</code>：类型</li>
+<li><code>good first issue</code>：适合新人上手，能吸引贡献者</li>
+<li><code>help wanted</code>：需要外部协助</li>
+<li><code>priority: high</code>：优先级</li>
+</ul>
+<h3>关联与自动关闭</h3>
+<p>PR 描述里写 <code>Closes #128</code> 或 <code>Fixes #128</code>，合并时对应 issue 会自动关闭。</p>
+<h3>里程碑与看板</h3>
+<ul>
+<li><strong>Milestone</strong>：把一批 issue 归到"v1.2 发布"这样的目标下，能看到完成百分比。</li>
+<li><strong>Projects</strong>：看板视图（待办 / 进行中 / 待审 / 完成），支持自动流转。</li>
+</ul>
+</article>
+<article class="pg" data-no="11" data-tag="协作" data-title="Fork 与开源贡献">
+<p>你没有权限直接往别人仓库推代码时，用 Fork。</p>
+<h3>Fork 是什么</h3>
+<p>把别人的仓库完整复制一份到你账号下，你在自己的副本上随便改，改好后向上游（original）发 PR。</p>
+<h3>标准贡献流程</h3>
+<ol>
+<li>点仓库右上角 Fork。</li>
+<li>克隆你那份：<code>git clone git@github.com:you/repo.git</code></li>
+<li>加上游地址：<code>git remote add upstream https://github.com/original/repo.git</code></li>
+<li>切分支改代码，提交并推到你的 fork。</li>
+<li>在你的 fork 页点 "Contribute" → Open pull request。</li>
+</ol>
+<h3>保持与上游同步</h3>
+<pre><code>git fetch upstream
+git switch main
+git merge upstream/main
+git push origin main</code></pre>
+<h3>贡献前的礼貌检查</h3>
+<ul>
+<li>读 <code>CONTRIBUTING.md</code>，里面写了分支命名、提交规范、测试要求。</li>
+<li>看看是否已有相同 issue 或 PR，避免重复劳动。</li>
+<li>大改动先开 issue 讨论，别直接写三千行再提 PR。</li>
+<li>遵守 <code>CODE_OF_CONDUCT.md</code> 的行为准则。</li>
+</ul>
+</article>
+<article class="pg" data-no="12" data-tag="自动化" data-title="GitHub Actions 入门">
+<p>Actions 是 GitHub 内置的 CI/CD：在仓库里发生事件（推送、PR、定时）时，自动在云端跑一段流程。</p>
+<h3>四个概念</h3>
+<table>
+<thead><tr><th>概念</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>Workflow</td><td>一个自动化流程，对应一个 yml 文件</td></tr>
+<tr><td>Job</td><td>流程中的一个任务，默认并行</td></tr>
+<tr><td>Step</td><td>任务中的一步，可以是命令或现成 action</td></tr>
+<tr><td>Runner</td><td>执行任务的虚拟机（ubuntu / windows / macos）</td></tr>
+</tbody>
+</table>
+<h3>文件位置</h3>
+<pre><code>.github/workflows/ci.yml</code></pre>
+<p>推到默认分支后自动生效。也可以在 Actions 标签页里点 "New workflow" 从模板创建。</p>
+<h3>免费额度</h3>
+<p>公开仓库完全免费；私有仓库每月有免费分钟数（Linux 消耗最少，Windows 与 macOS 按倍率计）。个人小项目基本用不完。</p>
+<blockquote>注意：Actions 的 yml 对缩进极其敏感，<strong>只能用空格，且每级两个空格</strong>。一个 Tab 就会让整个流程解析失败。</blockquote>
+</article>
+<article class="pg" data-no="13" data-tag="自动化" data-title="写一个可用的 CI">
+<h3>Node 项目示例</h3>
+<pre><code>name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test</code></pre>
+<h3>逐段解释</h3>
+<ul>
+<li><code>on</code>：触发条件。上面表示推送到 main 或对 main 提 PR 时触发。</li>
+<li><code>runs-on</code>：运行环境。</li>
+<li><code>actions/checkout</code>：把仓库代码取到 runner 上，<strong>几乎所有流程的第一步</strong>。</li>
+<li><code>setup-node</code> 的 <code>cache</code>：缓存依赖，能省一半时间。</li>
+<li><code>npm ci</code>：按 lock 文件精确安装，CI 里要用它而不是 <code>npm install</code>。</li>
+</ul>
+<h3>矩阵测试</h3>
+<pre><code>    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}</code></pre>
+<p>一次跑三个版本，确认兼容性。</p>
+<h3>常用现成 action</h3>
+<ul>
+<li><code>actions/cache</code>：缓存目录</li>
+<li><code>actions/upload-artifact</code>：上传构建产物</li>
+<li><code>docker/build-push-action</code>：构建镜像</li>
+<li><code>peaceiris/actions-gh-pages</code>：发布静态站点</li>
+</ul>
+</article>
+<article class="pg" data-no="14" data-tag="自动化" data-title="GitHub Pages 部署">
+<p>Pages 可以把仓库里的静态文件直接变成网站，免费、支持自定义域名、自带 HTTPS。</p>
+<h3>方式一：从分支部署</h3>
+<ol>
+<li>Settings → Pages → Source 选 "Deploy from a branch"。</li>
+<li>选分支（main）与目录（/ 或 /docs）。</li>
+<li>保存，一两分钟后访问 <code>https://username.github.io/repo</code>。</li>
+</ol>
+<h3>方式二：用 Actions 部署（推荐）</h3>
+<pre><code>name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - uses: actions/deploy-pages@v4</code></pre>
+<h3>用户名站点</h3>
+<p>仓库名如果是 <code>username.github.io</code>，访问地址直接是 <code>https://username.github.io</code>，不带子路径。<strong>适合放个人主页与工具集</strong>。</p>
+<h3>常见坑</h3>
+<ul>
+<li>路径大小写：Pages 区分大小写，本地 Windows 不区分，上线后 404 常见于此。</li>
+<li>构建产物要提交或由 action 生成，不能引用本地 node_modules。</li>
+<li>SPA 的路由需要 404.html 兜底。</li>
+</ul>
+</article>
+<article class="pg" data-no="15" data-tag="发布" data-title="Releases 与版本号">
+<p>Releases 是给"人"看的版本，Tag 是给"Git"看的标记。</p>
+<h3>打一个版本</h3>
+<pre><code>git tag -a v1.0.0 -m "首个稳定版"
+git push origin v1.0.0</code></pre>
+<p>然后在 GitHub → Releases → Draft a new release，选这个 tag，写更新说明，附上编译好的文件。</p>
+<h3>语义化版本 SemVer</h3>
+<table>
+<thead><tr><th>形式</th><th>含义</th><th>例子</th></tr></thead>
+<tbody>
+<tr><td>主版本.次版本.修订</td><td>不兼容改动 / 新功能 / 修 bug</td><td>2.4.1</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>1.0.0 → 2.0.0</strong>：有破坏性变更，使用者必须改代码。</li>
+<li><strong>1.0.0 → 1.1.0</strong>：新增功能，向下兼容。</li>
+<li><strong>1.0.0 → 1.0.1</strong>：只修 bug。</li>
+</ul>
+<h3>更新日志的写法</h3>
+<pre><code>## 新增
+- 支持按标签筛选
+
+## 修复
+- 修复导出 CSV 时中文乱码
+
+## 破坏性变更
+- `config.js` 中的 `apiUrl` 更名为 `baseUrl`</code></pre>
+<p>GitHub 有 "Auto-generate release notes" 按钮，会按 PR 与提交自动起草，再手动润色即可。</p>
+</article>
+<article class="pg" data-no="16" data-tag="协作" data-title="README 与 GitHub 专属写法">
+<p>GitHub 用 GFM（GitHub Flavored Markdown）渲染，在标准语法之外多了一些专属能力。</p>
+<h3>任务列表</h3>
+<pre><code>- [x] 已完成
+- [ ] 待办</code></pre>
+<h3>提及与引用</h3>
+<ul>
+<li><code>@username</code>：提及某人，会给他发通知。</li>
+<li><code>#123</code>：引用 issue 或 PR，自动变成链接。</li>
+<li><code>org/team</code>：提及团队。</li>
+<li><code>SHA</code>：直接粘提交哈希，自动链接。</li>
+</ul>
+<h3>代码永久链接</h3>
+<p>在文件页按 <kbd>y</kbd>，URL 会变成指向具体提交的永久链接，代码以后改动也不会失效。写文档引用代码时非常有用。</p>
+<h3>折叠块</h3>
+<pre><code>&lt;details&gt;
+&lt;summary&gt;点击展开完整日志&lt;/summary&gt;
+
+```text
+日志内容
+```
+
+&lt;/details&gt;</code></pre>
+<h3>提示框</h3>
+<pre><code>&gt; [!NOTE]
+&gt; 补充说明。
+
+&gt; [!WARNING]
+&gt; 危险操作提示。</code></pre>
+<h3>徽章</h3>
+<pre><code>![build](https://img.shields.io/badge/build-passing-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-blue)</code></pre>
+</article>
+<article class="pg" data-no="17" data-tag="协作" data-title="搜索与筛选技巧">
+<p>GitHub 的搜索支持限定符，组合起来威力很大。</p>
+<h3>常用限定符</h3>
+<table>
+<thead><tr><th>写法</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>language:python</code></td><td>按语言筛选</td></tr>
+<tr><td><code>stars:&gt;1000</code></td><td>星标数范围</td></tr>
+<tr><td><code>pushed:&gt;2026-01-01</code></td><td>最近有更新</td></tr>
+<tr><td><code>topic:cli</code></td><td>按主题标签</td></tr>
+<tr><td><code>path:src/</code></td><td>限定路径</td></tr>
+<tr><td><code>filename:docker-compose.yml</code></td><td>按文件名</td></tr>
+<tr><td><code>is:issue is:open</code></td><td>只看未关闭的 issue</td></tr>
+<tr><td><code>author:username</code></td><td>按作者</td></tr>
+<tr><td><code>in:readme</code></td><td>只在 README 中搜索</td></tr>
+</tbody>
+</table>
+<h3>组合示例</h3>
+<pre><code>markdown editor language:typescript stars:&gt;500 pushed:&gt;2026-06-01
+is:pr is:open review:required
+filename:package.json "axios"</code></pre>
+<h3>在仓库内搜索</h3>
+<p>进仓库后按 <kbd>/</kbd> 聚焦搜索框，结果可以按文件路径过滤，也可以直接跳到代码行。</p>
+<p>高级技巧：在代码搜索结果页按 <kbd>t</kbd> 可以打开文件模糊查找器。</p>
+</article>
+<article class="pg" data-no="18" data-tag="协作" data-title="键盘快捷键">
+<p>熟记十个快捷键，效率翻倍。</p>
+<table>
+<thead><tr><th>按键</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><kbd>s</kbd> 或 <kbd>/</kbd></td><td>聚焦搜索框</td></tr>
+<tr><td><kbd>g</kbd> 然后 <kbd>i</kbd></td><td>跳到 Issues</td></tr>
+<tr><td><kbd>g</kbd> 然后 <kbd>p</kbd></td><td>跳到 Pull requests</td></tr>
+<tr><td><kbd>g</kbd> 然后 <kbd>c</kbd></td><td>跳到 Code</td></tr>
+<tr><td><kbd>t</kbd></td><td>文件模糊查找</td></tr>
+<tr><td><kbd>y</kbd></td><td>把当前 URL 转成永久链接</td></tr>
+<tr><td><kbd>b</kbd></td><td>把当前 URL 缩短到最短形式</td></tr>
+<tr><td><kbd>l</kbd></td><td>跳到某一行代码</td></tr>
+<tr><td><kbd>e</kbd></td><td>在线编辑当前文件</td></tr>
+<tr><td><kbd>?</kbd></td><td>查看全部快捷键</td></tr>
+</tbody>
+</table>
+<h3>评论框里的快捷键</h3>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Enter</kbd>：提交评论</li>
+<li><kbd>Ctrl</kbd>+<kbd>B</kbd>：粗体</li>
+<li><kbd>Ctrl</kbd>+<kbd>I</kbd>：斜体</li>
+<li><kbd>Ctrl</kbd>+<kbd>K</kbd>：插入链接</li>
+</ul>
+<h3>命令面板</h3>
+<p>在任意页面按 <kbd>Ctrl</kbd>+<kbd>K</kbd>（Mac 是 <kbd>Cmd</kbd>+<kbd>K</kbd>）打开命令面板，可以直接跳转仓库、切换页面、搜索文档。</p>
+</article>
+<article class="pg" data-no="19" data-tag="协作" data-title="项目与团队协作">
+<h3>Projects 看板</h3>
+<p>Projects 是跨仓库的任务面板，支持三种视图：</p>
+<ul>
+<li><strong>Table</strong>：类表格，适合批量编辑字段。</li>
+<li><strong>Board</strong>：看板，按状态分列。</li>
+<li><strong>Roadmap</strong>：时间线，按起止日期排布。</li>
+</ul>
+<p>可以设置自动规则，如"issue 关闭时自动移到 Done 列"。</p>
+<h3>团队与权限</h3>
+<table>
+<thead><tr><th>角色</th><th>权限</th></tr></thead>
+<tbody>
+<tr><td>Read</td><td>只读</td></tr>
+<tr><td>Triage</td><td>管理 issue 与 PR，不能改代码</td></tr>
+<tr><td>Write</td><td>推送代码、合并 PR</td></tr>
+<tr><td>Maintain</td><td>管理仓库设置（不含危险操作）</td></tr>
+<tr><td>Admin</td><td>全部权限，含删除仓库</td></tr>
+</tbody>
+</table>
+<h3>保护分支</h3>
+<p>Settings → Branches → Add branch protection rule：</p>
+<ul>
+<li>禁止直接推送 main，必须走 PR</li>
+<li>要求至少一人批准</li>
+<li>要求 CI 通过才能合并</li>
+<li>要求分支与最新 main 同步</li>
+</ul>
+<p>这几条是小团队避免事故的最低配置。</p>
+<h3>CODEOWNERS</h3>
+<pre><code># .github/CODEOWNERS
+*            @team/core
+/docs/       @team/writers</code></pre>
+<p>改到对应路径时，系统自动请求相应负责人审阅。</p>
+</article>
+<article class="pg" data-no="20" data-tag="安全" data-title="安全与最佳实践">
+<h3>绝不要提交密钥</h3>
+<p>API Key、数据库密码、私钥一旦 push，就永远留在历史里，即使删掉文件也能被翻出来。<strong>提交前检查 diff</strong>。</p>
+<p>正确做法：</p>
+<pre><code># .env 加入 .gitignore
+.env
+.env.local
+*.pem
+
+# 提供示例文件
+.env.example</code></pre>
+<p>万一泄露：立刻在服务商处<strong>吊销该密钥</strong>，它已经进入公开互联网，改代码没用。</p>
+<h3>Dependabot</h3>
+<p>Settings → Code security：开启 Dependabot alerts 与 security updates，依赖出现已知漏洞时会自动开 PR 升级。</p>
+<h3>Secret Scanning</h3>
+<p>GitHub 会自动扫描常见密钥格式，检测到会通知你，并对公开仓库的泄露密钥通知服务商。</p>
+<h3>分支保护与强制审查</h3>
+<p>即使只有你一个人开发，也建议开启"必须走 PR"。给自己留一次冷静检查的机会。</p>
+<h3>大文件</h3>
+<p>Git 不适合存二进制。超过 50MB 会警告，超过 100MB 直接拒绝。需要时用 Git LFS：</p>
+<pre><code>git lfs install
+git lfs track "*.psd"
+git add .gitattributes</code></pre>
+</article>
+<article class="pg" data-no="21" data-tag="实战" data-title="常见问题排查">
+<h3>push 被拒绝：non-fast-forward</h3>
+<pre><code>git pull --rebase origin main
+git push</code></pre>
+<p>原因：远端有你本地没有的提交。先同步再推。</p>
+<h3>权限被拒：Permission denied (publickey)</h3>
+<pre><code>ssh -T git@github.com   # 测试密钥
+ssh-add ~/.ssh/id_ed25519</code></pre>
+<p>确认公钥已加到 GitHub，且用的是 SSH 地址而不是 HTTPS。</p>
+<h3>误提交了不该提交的文件</h3>
+<pre><code>git rm --cached secret.txt
+echo "secret.txt" &gt;&gt; .gitignore
+git commit -m "chore: 移除误提交的密钥文件"</code></pre>
+<p>注意：这只让后续提交不含它，历史里仍然存在。真正的敏感信息必须吊销。</p>
+<h3>想撤销最近一次提交</h3>
+<pre><code>git reset --soft HEAD~1   # 保留改动
+git commit --amend        # 或直接改写提交信息</code></pre>
+<h3>合并后发现问题想回滚</h3>
+<pre><code>git revert &lt;commit-id&gt;</code></pre>
+<p><code>revert</code> 生成一个反向提交，安全，不改历史。在共享分支上永远优先用它，而不是 <code>reset</code>。</p>
+<h3>提交显示的作者不对</h3>
+<pre><code>git config user.name "你的名字"
+git config user.email "你的邮箱"</code></pre>
+</article>
+<article class="pg" data-no="22" data-tag="实战" data-title="命令行与效率工具">
+<h3>GitHub CLI</h3>
+<pre><code>gh auth login
+gh repo clone user/repo
+gh pr create --title "标题" --body "说明"
+gh pr list
+gh pr checkout 42
+gh issue list --label bug
+gh run list
+gh release create v1.0.0</code></pre>
+<p>把常用操作搬到终端，不用来回切浏览器。装好后 <code>gh &lt;命令&gt; --help</code> 看全部能力。</p>
+<h3>VS Code 集成</h3>
+<ul>
+<li><strong>GitHub Pull Requests and Issues</strong> 扩展：在编辑器里建 PR、审代码、看评论。</li>
+<li><strong>GitLens</strong>：逐行看是谁在哪个提交改的。</li>
+<li>内置源代码管理面板：冲突解决可视化。</li>
+</ul>
+<h3>别名提速</h3>
+<pre><code>git config --global alias.st status
+git config --global alias.co checkout
+git config --global alias.br branch
+git config --global alias.last "log -1 HEAD"
+git config --global alias.lg "log --oneline --graph --all"</code></pre>
+<h3>几个救命命令</h3>
+<pre><code>git stash            # 临时收起改动
+git stash pop        # 恢复
+git reflog           # 所有 HEAD 移动记录，找回"丢失"的提交
+git cherry-pick abc123  # 只挑某个提交到当前分支
+git bisect start     # 二分查找引入 bug 的提交</code></pre>
+</article>
+<article class="pg" data-no="23" data-tag="实战" data-title="速查表">
+<h3>日常命令</h3>
+<table>
+<thead><tr><th>目的</th><th>命令</th></tr></thead>
+<tbody>
+<tr><td>克隆</td><td><code>git clone &lt;url&gt;</code></td></tr>
+<tr><td>看状态</td><td><code>git status</code></td></tr>
+<tr><td>暂存</td><td><code>git add .</code></td></tr>
+<tr><td>提交</td><td><code>git commit -m "..."</code></td></tr>
+<tr><td>推送</td><td><code>git push</code></td></tr>
+<tr><td>拉取</td><td><code>git pull --rebase</code></td></tr>
+<tr><td>新建分支</td><td><code>git switch -c feat/x</code></td></tr>
+<tr><td>切分支</td><td><code>git switch main</code></td></tr>
+<tr><td>合并</td><td><code>git merge feat/x</code></td></tr>
+<tr><td>看历史</td><td><code>git log --oneline --graph</code></td></tr>
+<tr><td>撤销工作区改动</td><td><code>git restore file</code></td></tr>
+<tr><td>撤销暂存</td><td><code>git restore --staged file</code></td></tr>
+<tr><td>安全回滚</td><td><code>git revert &lt;id&gt;</code></td></tr>
+</tbody>
+</table>
+<h3>协作流程一句话</h3>
+<blockquote>切分支 → 改代码 → 提交（小步、说清原因）→ 推送 → 提 PR（写清改了什么、为什么）→ 过 CI 与审查 → Squash 合并 → 删分支。</blockquote>
+<h3>三条铁律</h3>
+<ol>
+<li>不提交密钥与构建产物。</li>
+<li>不在共享分支上改写历史。</li>
+<li>一次提交只做一件事。</li>
+</ol>
+<p style="color:var(--ink3);font-size:13px;margin-top:20px">全书结束。用顶部搜索框搜 "PR""Actions""冲突""token" 都能直接跳到对应页。</p>
+</article>
+</div>
+<script>const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pages=$$('#src .pg').map((el,i)=>({no:i+1,tag:el.dataset.tag||'',title:el.dataset.title||('第 '+(i+1)+' 页'),html:el.innerHTML,plain:((el.dataset.title||'')+' '+el.textContent).replace(/\s+/g,' ').toLowerCase()}));
+const TOTAL=pages.length;
+let cur=0, turning=false;
+let AC=null, soundOn=true;
+try{ soundOn = localStorage.getItem('book.sound')!=='0' }catch(e){}
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)() }catch(e){} } return AC }
+function paperSound(dir){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  if(c.state==='suspended')c.resume();
+  const dur=0.40, sr=c.sampleRate, len=Math.floor(sr*dur);
+  const buf=c.createBuffer(1,len,sr), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++){
+    const p=i/len, env=Math.pow(1-p,1.5)*(0.45+0.55*Math.sin(p*Math.PI*3.2));
+    d[i]=(Math.random()*2-1)*env;
+  }
+  const src=c.createBufferSource(); src.buffer=buf;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.9;
+  bp.frequency.setValueAtTime(dir>0?1500:1150,c.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(dir>0?3300:2500,c.currentTime+dur*0.8);
+  const hs=c.createBiquadFilter(); hs.type='highshelf'; hs.frequency.value=2600; hs.gain.value=5;
+  const g=c.createGain();
+  g.gain.setValueAtTime(0.0001,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.20,c.currentTime+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+  src.connect(bp); bp.connect(hs); hs.connect(g); g.connect(c.destination);
+  src.start(); src.stop(c.currentTime+dur);
+}
+function thump(){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(160,c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(62,c.currentTime+0.12);
+  g.gain.setValueAtTime(0.085,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+0.16);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.18);
+}
+function singleMode(){return window.innerWidth<=880}
+function fillPage(side,p){
+  const tag=$('#tag'+side),title=$('#title'+side),body=$('#body'+side),no=$('#no'+side);
+  if(!p){tag.textContent='';title.textContent='';body.innerHTML='';no.textContent='';return}
+  tag.textContent=p.tag; title.textContent=p.title; body.innerHTML=p.html; no.textContent='— '+p.no+' —';
+}
+function fillFace(which,p){
+  const f=$('#face'+which);
+  if(!p){f.innerHTML='';return}
+  f.innerHTML='<div class="pgtag">'+p.tag+'</div><h2>'+p.title+'</h2><div>'+p.html+'</div><div class="pgno">— '+p.no+' —</div>';
+}
+function render(){
+  if(singleMode()){
+    fillPage('R',pages[cur]); fillPage('L',null);
+    $('#ptext').textContent=(cur+1)+' / '+TOTAL;
+    $('#pbarFill').style.width=(((cur+1)/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur>=TOTAL-1);
+  }else{
+    fillPage('L',pages[cur]); fillPage('R',pages[cur+1]);
+    const end=Math.min(cur+2,TOTAL);
+    $('#ptext').textContent=(cur+1)+'–'+end+' / '+TOTAL;
+    $('#pbarFill').style.width=((end/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur+2>=TOTAL);
+  }
+  applyMarks();
+}
+function turnNext(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur>=TOTAL-1)return;
+    turning=true; paperSound(1);
+    book.classList.add('rockNext');
+    setTimeout(()=>{cur++;render();},150);
+    setTimeout(()=>{book.classList.remove('rockNext');turning=false;thump()},520);
+    return;
+  }
+  if(cur+2>=TOTAL)return;
+  turning=true;
+  fillFace('Front',pages[cur+1]);
+  fillFace('Back',pages[cur+2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='none';
+  shade.style.opacity='0';
+  void flipper.offsetWidth;
+  book.classList.add('rockNext');
+  paperSound(1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='.35';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur+=2;render()} },560);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockNext');
+    turning=false; thump();
+  },870);
+}
+function turnPrev(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur<=0)return;
+    turning=true; paperSound(-1);
+    book.classList.add('rockPrev');
+    setTimeout(()=>{cur--;render();},150);
+    setTimeout(()=>{book.classList.remove('rockPrev');turning=false;thump()},520);
+    return;
+  }
+  if(cur<=0)return;
+  turning=true;
+  fillFace('Front',pages[cur-1]);
+  fillFace('Back',pages[cur-2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='none';
+  shade.style.opacity='.35';
+  void flipper.offsetWidth;
+  book.classList.add('rockPrev');
+  paperSound(-1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='0';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur=Math.max(0,cur-2);render()} },430);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockPrev');
+    turning=false; thump();
+  },870);
+}
+$('#nextBtn').onclick=turnNext;
+$('#prevBtn').onclick=turnPrev;
+function gotoPage(i){
+  i=Math.max(0,Math.min(TOTAL-1,i));
+  cur=singleMode()?i:i-(i%2);
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function applyMarks(){
+  $$('#bodyL mark,#bodyR mark').forEach(m=>{const t=m.textContent;m.replaceWith(document.createTextNode(t))});
+}
+function roughMatch(p,q){
+  if(!q)return false;
+  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.every(t=>p.plain.indexOf(t)>=0||p.title.toLowerCase().indexOf(t)>=0);
+}
+const sInput=$('#sInput'), sBtn=$('#sBtn'), sHist=$('#sHist'), sRes=$('#sRes');
+const HK='mdsearch.history.v1';
+function getHist(){ try{ return JSON.parse(localStorage.getItem(HK)||'[]') }catch(e){ return [] } }
+function setHist(a){ try{ localStorage.setItem(HK,JSON.stringify(a.slice(0,15))) }catch(e){} }
+function addHist(q){
+  q=(q||'').trim(); if(!q)return;
+  let a=getHist().filter(x=>x!==q); a.unshift(q); setHist(a); drawHist();
+}
+function drawHist(){
+  const a=getHist();
+  if(!sHist)return;
+  if(!a.length){ sHist.innerHTML='<span class="hempty">暂无搜索记录</span>'; return }
+  sHist.innerHTML='<span class="hlabel">最近搜索</span>'+a.map((x,i)=>'<span class="hitem" data-q="'+x.replace(/"/g,'&quot;')+'">'+x+'<b class="hdel" data-i="'+i+'" title="删除">×</b></span>').join('')+'<button class="hclear" id="hClear">清空全部</button>';
+  $$('.hitem',sHist).forEach(el=>{
+    el.onclick=e=>{ if(e.target.classList.contains('hdel'))return; sInput.value=el.dataset.q; doSearch() };
+  });
+  $$('.hdel',sHist).forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); const a2=getHist(); a2.splice(+b.dataset.i,1); setHist(a2); drawHist() };
+  });
+  const hc=$('#hClear',sHist);
+  if(hc)hc.onclick=()=>{ if(confirm('确定要清空全部搜索记录吗？此操作不可恢复。')){ setHist([]); drawHist() } };
+}
+function doSearch(){
+  const q=(sInput.value||'').trim();
+  if(!q){ sRes.innerHTML=''; return }
+  addHist(q);
+  const hits=pages.filter(p=>roughMatch(p,q));
+  if(!hits.length){ sRes.innerHTML='<div class="sempty">没有找到相关内容，换个词试试～</div>'; return }
+  sRes.innerHTML='<div class="scount">找到 '+hits.length+' 处相关内容</div>'+hits.map(p=>'<div class="srow" data-no="'+p.no+'"><span class="sno">'+p.no+'</span><div><div class="stitle">'+p.title+'</div><div class="stag">'+p.tag+'</div></div></div>').join('');
+  $$('.srow',sRes).forEach(r=>{
+    r.onclick=()=>{ gotoPage(+r.dataset.no-1); closeDrawer() };
+  });
+}
+if(sBtn)sBtn.onclick=doSearch;
+if(sInput)sInput.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch() } };
+drawHist();
+
+const drawer=$('#drawer'), mask=$('#mask');
+function openDrawer(){
+  drawer.classList.add('open'); mask.classList.add('show');
+  if(!sRes.innerHTML) showTOC();
+}
+function closeDrawer(){ drawer.classList.remove('open'); mask.classList.remove('show') }
+function tocHTML(){
+  const groups={},order=[];
+  pages.forEach(p=>{ if(!groups[p.tag]){groups[p.tag]=[];order.push(p.tag)} groups[p.tag].push(p) });
+  return '<div class="scount">全书 '+TOTAL+' 页</div>'+order.map(t=>'<div class="dgroup"><div class="dgtag">'+t+'</div>'+groups[t].map(p=>'<div class="dtoc" data-no="'+p.no+'">'+p.title+'</div>').join('')+'</div>').join('');
+}
+function showTOC(){ sRes.innerHTML=tocHTML(); bindTOC() }
+function bindTOC(){ $$('#sRes .dtoc').forEach(el=>el.onclick=()=>{ gotoPage(+el.dataset.no-1); closeDrawer() }) }
+if($('#dclose'))$('#dclose').onclick=closeDrawer;
+if($('#menuBtn'))$('#menuBtn').onclick=openDrawer;
+if(mask)mask.onclick=closeDrawer;
+if($('#soundBtn')){
+  const sb=$('#soundBtn');
+  sb.textContent=soundOn?'🔊':'🔇';
+  sb.onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('book.sound',soundOn?'1':'0')}catch(e){} sb.textContent=soundOn?'🔊':'🔇'; if(soundOn)paperSound(1) };
+}
+document.addEventListener('keydown',e=>{
+  if(/input|textarea/i.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); turnNext() }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); turnPrev() }
+  else if(e.key==='/'){ e.preventDefault(); openDrawer(); setTimeout(()=>sInput&&sInput.focus(),60) }
+  else if(e.key==='Escape'){ closeDrawer() }
+});
+if($('#fsBtn'))$('#fsBtn').onclick=()=>{ if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen() } else { document.exitFullscreen&&document.exitFullscreen() } };
+let rt=null;
+window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ cur=singleMode()?cur:cur-(cur%2); render() },180) });
+window.addEventListener('click',()=>{ ac() },{once:true});
+render();
+</script>
+
+<script>
+/* ===== r13 说明书补丁脚本：强制静音 / 阅读位置自动记录 / 阅读标记列表 ===== */
+(function(){
+  try{ if(typeof soundOn!=='undefined') soundOn=false; }catch(e){}
+  var file=(location.pathname.split('/').pop()||'guide.html');
+  var PKEY='bm.pos.'+file, MKEY='bm.marks.'+file;
+  function ls(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }
+  function ss(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
+  function pageNo(){
+    var t=((document.getElementById('noL')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('noR')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('ptext')||{}).textContent||'').match(/\d+/);
+    return t?parseInt(t[0],10):0;
+  }
+  function titleOf(n){ try{ return (pages[n-1]&&pages[n-1].title)||('第 '+n+' 页') }catch(e){ return '第 '+n+' 页' } }
+  function go(n){ try{ gotoPage(n-1) }catch(e){} try{ closeDrawer() }catch(e){} }
+  function panel(){
+    var d=document.getElementById('drawer'); if(!d) return null;
+    var box=document.getElementById('mkbox');
+    if(box) return box;
+    box=document.createElement('div'); box.id='mkbox'; box.className='mkbox';
+    box.innerHTML='<div class="mkhead"><b>阅读标记</b><button id="mkAdd" type="button">＋ 标记本页</button></div>'
+                 +'<div id="mkList" class="mklist"></div>';
+    d.appendChild(box);
+    return box;
+  }
+  function drawMarks(){
+    var box=panel(); if(!box) return;
+    var list=box.querySelector('#mkList'); if(!list) return;
+    var pos=ls(PKEY,null), marks=ls(MKEY,[]);
+    var h='';
+    if(pos&&pos.no) h+='<div class="mkitem cur" data-no="'+pos.no+'"><span class="mkno">P'+pos.no+'</span>'
+                      +'<span class="mkt">上次读到 · '+esc(titleOf(pos.no))+'</span></div>';
+    for(var i=0;i<marks.length;i++){
+      h+='<div class="mkitem" data-no="'+marks[i].no+'"><span class="mkno">P'+marks[i].no+'</span>'
+        +'<span class="mkt">'+esc(marks[i].title)+'</span>'
+        +'<button class="mkdel" type="button" data-del="'+marks[i].no+'" title="删除此标记">×</button></div>';
+    }
+    if(!h) h='<div class="mkempty">还没有标记。翻到想记住的那一页，点「＋ 标记本页」。</div>';
+    list.innerHTML=h;
+    Array.prototype.forEach.call(list.querySelectorAll('.mkitem'),function(el){
+      el.onclick=function(ev){ if(ev.target&&ev.target.className==='mkdel') return; go(parseInt(el.getAttribute('data-no'),10)); };
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('.mkdel'),function(b){
+      b.onclick=function(ev){ ev.stopPropagation(); ev.preventDefault();
+        var no=parseInt(b.getAttribute('data-del'),10);
+        ss(MKEY, ls(MKEY,[]).filter(function(x){return x.no!==no})); drawMarks();
+      };
+    });
+  }
+  var last=0, pend=0, pendT=0;
+  setInterval(function(){
+    var n=pageNo(); if(!n) return;
+    if(n!==last){ last=n; pend=n; pendT=Date.now(); return; }        /* 刚翻到新页，先观察 */
+    if(pend&&pend===n&&(Date.now()-pendT)>=1100){                    /* 同页停留够久才算「读到」 */
+      pend=0; ss(PKEY,{no:n,ts:Date.now()}); drawMarks();
+    }
+  },600);
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t&&t.id==='mkAdd'){
+      var n=pageNo(); if(!n) return;
+      var marks=ls(MKEY,[]);
+      marks=marks.filter(function(m){return m.no!==n});
+      marks.unshift({no:n,title:titleOf(n),ts:Date.now()});
+      ss(MKEY,marks); drawMarks();
+      var old=t.textContent; t.textContent='已标记 ✓';
+      setTimeout(function(){ t.textContent=old },1200);
+    }
+    if(t&&t.id==='menuBtn') setTimeout(drawMarks,80);
+  },true);
+  setTimeout(drawMarks,400);
+})();
+</script>
+</body>
+</html>
