@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML 使用指南 · sweet🍉的小站</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#2b2a28;
+  background:radial-gradient(1200px 700px at 50% -10%,#fdfbf6 0%,#efe9df 45%,#e2d9cb 100%);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:#8a5a2b}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:18px 18px 8px;flex:1;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.5px}
+.brand span{font-size:12px;color:#8b8377}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);
+  color:#4a443c;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;
+  transition:.18s;font-family:inherit
+}
+.btn:hover{border-color:#b9a98f;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(180deg,#4d4438,#342d24);color:#fdf8ef;border-color:#342d24}
+
+.bookstage{perspective:2400px;perspective-origin:50% 42%;flex:1;display:flex;margin-top:4px}
+.book{
+  position:relative;width:100%;display:grid;grid-template-columns:1fr 1fr;
+  height:calc(100vh - 210px);min-height:440px;max-height:900px;
+  background:linear-gradient(90deg,#fffdf8,#fbf6ec 48%,#f6efe2 52%,#fffdf8);
+  border-radius:14px;
+  box-shadow:0 30px 60px -24px rgba(72,55,32,.45),0 2px 0 #fff inset,0 0 0 1px rgba(120,100,70,.14);
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);
+}
+.book.rockNext{transform:rotateY(-1.6deg) translateZ(-8px)}
+.book.rockPrev{transform:rotateY(1.6deg) translateZ(-8px)}
+.book::after{
+  content:'';position:absolute;left:50%;top:12px;bottom:12px;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(120,100,70,.28) 12%,rgba(120,100,70,.28) 88%,transparent);
+  transform:translateX(-.5px);pointer-events:none;z-index:3
+}
+.page{position:relative;padding:26px 30px 46px;overflow-y:auto;overscroll-behavior:contain}
+.page.left{border-radius:14px 4px 4px 14px}
+.page.right{border-radius:4px 14px 14px 4px}
+.page::-webkit-scrollbar{width:7px}
+.page::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.pgtag{display:inline-block;font-size:11px;letter-spacing:1px;color:#9a7a4e;border:1px solid #e2d3b8;background:#fdf7ea;border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.page h2{margin:2px 0 14px;font-size:19px;line-height:1.35;color:#3a332a;font-weight:700}
+.page h3{margin:18px 0 8px;font-size:14.5px;color:#6b5334;font-weight:700}
+.page p{margin:0 0 10px;font-size:13.6px;line-height:1.85;color:#403a33}
+.page ul,.page ol{margin:0 0 12px;padding-left:20px}
+.page li{margin:4px 0;font-size:13.4px;line-height:1.8}
+.page strong{color:#2f2a23}
+.page code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.4px;font-family:ui-monospace,Consolas,"Courier New",monospace;color:#8a4b1f}
+.page pre{background:#2f2a24;color:#f2ead9;border-radius:10px;padding:13px 15px;overflow:auto;margin:0 0 12px;box-shadow:0 8px 20px -14px #000}
+.page pre code{background:none;border:0;color:inherit;padding:0;font-size:12.3px;line-height:1.7}
+.page table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12.9px}
+.page th,.page td{border:1px solid #e4dac7;padding:6px 9px;text-align:left;vertical-align:top}
+.page th{background:#f7efdf;color:#6b5334;font-weight:600}
+.page blockquote{margin:0 0 12px;padding:8px 13px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;border-radius:0 8px 8px 0;font-size:13.3px}
+.page hr{border:0;border-top:1px dashed #e0d5c1;margin:14px 0}
+.page img{max-width:100%;border-radius:8px}
+.pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f;letter-spacing:1px}
+
+.flipper{
+  position:absolute;top:0;left:50%;width:50%;height:100%;
+  transform-style:preserve-3d;transform-origin:left center;
+  transform:rotateY(0deg);pointer-events:none;z-index:6;display:none;
+  will-change:transform
+}
+.flipper.on{display:block}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:26px 30px 46px;overflow:hidden;
+  background:linear-gradient(270deg,#fffdf8,#fbf6ec 60%,#f5ecdd);
+  box-shadow:0 8px 30px -10px rgba(60,45,25,.35)
+}
+.face.front{border-radius:4px 14px 14px 4px}
+.face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px;background:linear-gradient(90deg,#f5ecdd,#fbf6ec 40%,#fffdf8)}
+.face .pgtag{font-size:11px}
+.face h2{margin:2px 0 12px;font-size:19px;line-height:1.35;color:#3a332a}
+.face h3{margin:16px 0 7px;font-size:14px;color:#6b5334}
+.face p{margin:0 0 9px;font-size:13.4px;line-height:1.82;color:#403a33}
+.face ul,.face ol{margin:0 0 11px;padding-left:19px}
+.face li{margin:4px 0;font-size:13.2px;line-height:1.78}
+.face code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.2px;font-family:ui-monospace,Consolas,monospace;color:#8a4b1f}
+.face pre{background:#2f2a24;color:#f2ead9;border-radius:9px;padding:12px 14px;overflow:hidden;margin:0 0 11px}
+.face pre code{background:none;border:0;color:inherit;padding:0;font-size:12.1px;line-height:1.65}
+.face table{width:100%;border-collapse:collapse;margin:0 0 11px;font-size:12.7px}
+.face th,.face td{border:1px solid #e4dac7;padding:5px 8px;text-align:left}
+.face th{background:#f7efdf;color:#6b5334}
+.face blockquote{margin:0 0 11px;padding:7px 12px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;font-size:13.1px}
+.face .pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f}
+#shade{
+  position:absolute;inset:0;pointer-events:none;z-index:7;border-radius:4px 14px 14px 4px;
+  background:linear-gradient(90deg,rgba(60,45,25,.85),rgba(60,45,25,0) 55%);
+  opacity:0;mix-blend-mode:multiply
+}
+
+.navbar{display:flex;align-items:center;gap:12px;padding:14px 4px 6px}
+.pbar{flex:1;height:5px;background:rgba(150,132,105,.22);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#8a6a3c);border-radius:99px;transition:width .35s ease}
+.ptext{font-size:12px;color:#8b8377;min-width:96px;text-align:center}
+footer.bot{padding:6px 4px 22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.backlink{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:11px;padding:9px 18px;font-size:13.5px;transition:.18s;
+  box-shadow:0 6px 18px -14px rgba(70,50,25,.9)
+}
+.backlink:hover{border-color:#b9a98f;transform:translateY(-2px);color:#2f2a23}
+.backlink b{font-weight:600}
+.hint{font-size:11.5px;color:#a89c88;text-align:center;padding-bottom:10px}
+
+#mask{position:fixed;inset:0;background:rgba(40,32,22,.42);opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#mask.show{opacity:1;pointer-events:auto}
+#drawer{
+  position:fixed;top:0;left:0;bottom:0;width:330px;max-width:86vw;z-index:21;
+  background:linear-gradient(180deg,#fffdf8,#f7f0e4);box-shadow:22px 0 50px -30px rgba(40,30,15,.8);
+  transform:translateX(-102%);transition:transform .3s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;padding:18px 16px 16px
+}
+#drawer.open{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dhead h3{margin:0;font-size:15px;color:#43392c}
+.dclose{margin-left:auto;border:0;background:none;font-size:20px;color:#a99b84;cursor:pointer}
+#sInput{
+  width:100%;border:1px solid #e0d5c1;background:#fff;border-radius:10px;padding:9px 12px;
+  font-size:13px;font-family:inherit;color:#3a332a;outline:none
+}
+#sInput:focus{border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.18)}
+.sbar{display:flex;gap:8px;margin-bottom:10px}
+#sHist{min-height:26px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.hlabel{font-size:11px;color:#a89c88;margin-right:2px}
+.hempty{font-size:11.5px;color:#b3a68f}
+.hitem{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#5a5044;
+  background:#f4ecdd;border:1px solid #e6dcc9;border-radius:999px;padding:3px 8px 3px 10px;cursor:pointer
+}
+.hitem:hover{background:#efe4d0}
+.hdel{font-style:normal;font-size:13px;color:#b3a68f;padding:0 2px;cursor:pointer}
+.hdel:hover{color:#b4553c}
+.hclear{border:0;background:none;font-size:11.5px;color:#a2705a;cursor:pointer;text-decoration:underline;padding:2px 4px;font-family:inherit}
+#sRes{flex:1;overflow-y:auto;margin-top:2px}
+.sempty{font-size:12.5px;color:#a89c88;padding:8px 2px}
+.scount{font-size:11.5px;color:#a89c88;margin-bottom:8px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:#f6efdf;border-color:#e6dcc9}
+.sno{font-size:11px;color:#b09763;min-width:20px;text-align:center;border:1px solid #e2d3b8;border-radius:6px;padding:1px 0;background:#fdf7ea}
+.stitle{font-size:13px;color:#3f382f}
+.stag{font-size:11px;color:#a89c88;margin-top:2px}
+.dgroup{margin-bottom:6px}
+.dgtag{font-size:11px;color:#a88a5c;letter-spacing:1px;margin:10px 0 4px}
+.dtoc{font-size:12.8px;color:#4a443c;padding:6px 9px;border-radius:8px;cursor:pointer}
+.dtoc:hover{background:#f2e9d8}
+mark{background:#ffe9a8;padding:0 1px;border-radius:2px}
+
+@media(max-width:880px){
+  .wrap{padding:12px 12px 4px}
+  .book{grid-template-columns:1fr;height:calc(100vh - 220px);min-height:400px}
+  .page.left{display:none}
+  .page.right{border-radius:14px;padding:20px 18px 42px}
+  .flipper{display:none!important}
+  .book::after{display:none}
+  .navbar{gap:8px}
+  .ptext{min-width:74px;font-size:11.5px}
+}
+
+/* ===== r13 说明书补丁：无翻页音效 / 翻页全程无明暗变化 / 页码固定页底 / 放大镜 / 阅读标记 ===== */
+#soundBtn{display:none!important}
+#shade{display:none!important}
+body{
+  font-family:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"kern" 1,"liga" 1;letter-spacing:.12px
+}
+.page h2,.face h2{font-family:"Noto Serif SC","Songti SC",Georgia,"STSong",serif!important;letter-spacing:.4px}
+.page p,.face p{line-height:1.96!important;letter-spacing:.22px}
+.page{display:flex!important;flex-direction:column;overflow:hidden!important;padding-bottom:18px!important}
+#bodyL,#bodyR{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar{width:7px}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.page .pgno{position:static!important;flex:0 0 auto;margin-top:10px;padding-top:9px;border-top:1px dashed #ece1cd;text-align:center}
+#sBtn{display:inline-flex!important;align-items:center;justify-content:center;padding:0 12px!important;line-height:1}
+#sBtn svg{display:block}
+.mkbox{margin-top:14px;border-top:1px dashed #e6dcc9;padding-top:12px}
+.mkhead{display:flex;align-items:center;gap:10px;font-size:13px;color:#43392c;margin-bottom:8px}
+.mkhead b{font-size:13px;font-weight:600;letter-spacing:.3px}
+#mkAdd{margin-left:auto;border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:9px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.16s}
+#mkAdd:hover{border-color:#b9a98f;color:#2f2a23}
+.mklist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.mkitem{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e8dfcd;border-radius:9px;
+  background:#fffdf7;cursor:pointer;transition:.16s}
+.mkitem:hover{border-color:#cdb894;background:#fff9ec;transform:translateX(2px)}
+.mkitem.cur{background:linear-gradient(180deg,#fff6e3,#fdf0d8);border-color:#e0c89a}
+.mkno{flex:0 0 auto;font-size:10.5px;color:#9a7a4e;background:#f7efdf;border:1px solid #e6dcc9;border-radius:6px;padding:1px 5px}
+.mkt{flex:1 1 auto;font-size:12px;color:#463f36;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkdel{flex:0 0 auto;border:0;background:none;color:#b09a80;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.mkdel:hover{color:#a2705a}
+.mkempty{font-size:11.5px;color:#a89c88;line-height:1.7}
+
+#drawer{overflow-y:auto;overscroll-behavior:contain}
+#mkbox{flex:0 0 auto}
+.byline{flex:1 0 100%;text-align:center;font-size:11px;color:#a89c88;letter-spacing:.6px;margin-top:2px}
+
+/* r14 滚动条完全隐形（仍可滚动，不占位不显示） */
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL,#bodyR,.page{scrollbar-width:none!important;-ms-overflow-style:none!important}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar,.page::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb,.page::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
+.mklist,#drawer{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.mklist::-webkit-scrollbar,#drawer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>HTML 使用指南</h1><span>语义、结构、性能与无障碍 · 一本翻着看的书</span></div>
+    <div class="tools">
+      <button class="btn" id="soundBtn" title="翻页音效">🔊</button>
+      <button class="btn" id="menuBtn">目录 / 搜索</button>
+      <button class="btn" id="fsBtn" title="全屏">⛶</button>
+    </div>
+  </header>
+  <div class="bookstage">
+    <div class="book" id="book">
+      <div class="page left"><span class="pgtag" id="tagL"></span><h2 id="titleL"></h2><div id="bodyL"></div><div class="pgno" id="noL"></div></div>
+      <div class="page right"><span class="pgtag" id="tagR"></span><h2 id="titleR"></h2><div id="bodyR"></div><div class="pgno" id="noR"></div></div>
+      <div class="flipper" id="flipper"><div class="face front" id="faceFront"></div><div class="face back" id="faceBack"></div></div>
+      <div id="shade"></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <button class="btn" id="prevBtn">‹ 上一页</button>
+    <div class="ptext" id="ptext"></div>
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <button class="btn primary" id="nextBtn">下一页 ›</button>
+  </div>
+  <div class="hint">快捷键：← → 翻页 · / 打开搜索 · Esc 关闭</div>
+</div>
+<footer class="bot"><a class="backlink" href="https://sweetwatermelons.github.io/articles.html">← <b>返回文章广场</b></a><div class="byline">HTML 使用指南 · sweet🍉的小站</div></footer>
+<div id="mask"></div>
+<aside id="drawer">
+  <div class="dhead"><h3>目录 / 搜索</h3><button class="dclose" id="dclose">×</button></div>
+  <div class="sbar"><input id="sInput" placeholder="输入关键词，粗略搜索全书"><button class="btn" id="sBtn" title="搜索全书" aria-label="搜索全书"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.6 15.6 21 21"/></svg></button></div>
+  <div id="sHist"></div>
+  <div id="sRes"></div>
+</aside>
+<div id="src" style="display:none">
+<article class="pg" data-no="1" data-tag="基础" data-title="HTML 是什么">
+<p>HTML（HyperText Markup Language，超文本标记语言）不是编程语言，它没有变量、循环、判断，它唯一的职责是<strong>声明内容的结构与含义</strong>。浏览器读到 <code>&lt;h1&gt;</code> 就知道"这是一级标题"，读到 <code>&lt;table&gt;</code> 就知道"这是表格"，至于长什么样，那是 CSS 的事。</p>
+<p>一个最小可运行的页面：</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;我的页面&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;你好&lt;/h1&gt;
+  &lt;p&gt;这是一个段落。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>三个构成要素</h3>
+<ul>
+<li><strong>标签（tag）</strong>：尖括号包住的名字，如 <code>&lt;p&gt;</code>。成对出现时结束标签带斜杠 <code>&lt;/p&gt;</code>；不成对的叫空元素，如 <code>&lt;img&gt;</code>、<code>&lt;br&gt;</code>。</li>
+<li><strong>属性（attribute）</strong>：写在开始标签内，形如 <code>name="value"</code>，用空格分隔多个属性。</li>
+<li><strong>内容（content）</strong>：标签之间的文字、子标签，或者空。</li>
+</ul>
+<h3>HTML / CSS / JavaScript 的分工</h3>
+<table>
+<thead><tr><th>技术</th><th>职责</th><th>类比</th></tr></thead>
+<tbody>
+<tr><td>HTML</td><td>结构：这是什么</td><td>房间的墙与门</td></tr>
+<tr><td>CSS</td><td>表现：长什么样</td><td>刷墙、灯光、家具</td></tr>
+<tr><td>JavaScript</td><td>行为：能做什么</td><td>电路与开关</td></tr>
+</tbody>
+</table>
+<blockquote>被反复强调的原则：<strong>结构用 HTML，样式交给 CSS，行为交给 JavaScript</strong>。三者混写能跑，但三个月后没人愿意维护。</blockquote>
+</article>
+<article class="pg" data-no="2" data-tag="基础" data-title="文档骨架的每一行">
+<p>每个 HTML 文件都应该是这个形状，缺一行都可能出问题。</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;页面标题&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3>逐行说明</h3>
+<ul>
+<li><code>&lt;!DOCTYPE html&gt;</code>：必须是文件第一行。它触发浏览器的"标准模式"，漏写会进入怪异模式（quirks mode），盒模型计算、百分比高度、字体继承全部会变。</li>
+<li><code>&lt;html lang="zh-CN"&gt;</code>：根元素，全文档唯一。<code>lang</code> 影响读屏发音、字体回退顺序、翻译提示、搜索引擎语言判定。</li>
+<li><code>&lt;head&gt;</code>：放给机器读的信息，不直接渲染。</li>
+<li><code>&lt;meta charset="UTF-8"&gt;</code>：必须放在 head 最前 1024 字节内，否则中文可能变乱码。</li>
+<li><code>&lt;meta name="viewport"&gt;</code>：没有它，手机上页面会按 980px 宽度渲染再缩小，字小到看不清。</li>
+<li><code>&lt;body&gt;</code>：所有可见内容都在这里。一个文档只能有一个 body。</li>
+</ul>
+<h3>常见错误</h3>
+<p>把 <code>&lt;title&gt;</code> 写到 body 里、在 head 里放可见内容、body 后面又写 body —— 浏览器会容错，但结果不可预测。</p>
+</article>
+<article class="pg" data-no="3" data-tag="基础" data-title="head 里放什么">
+<p>head 是页面的身份证。用户看不见，但浏览器、爬虫、社交平台都靠它认识你的页面。</p>
+<pre><code>&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;meta name="description" content="一句话说明这个页面解决什么问题"&gt;
+&lt;meta name="author" content="作者名"&gt;
+&lt;title&gt;页面标题&lt;/title&gt;
+&lt;link rel="icon" href="favicon.ico"&gt;
+&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;</code></pre>
+<h3>title 与 description 的写法</h3>
+<ul>
+<li><code>title</code>：标签页文字，也是搜索结果的大标题。控制在 30 字内，把最关键的词放前面。</li>
+<li><code>description</code>：搜索结果的摘要。控制在 80 字内，写"能做什么"，不要堆关键词。</li>
+</ul>
+<h3>社交分享卡片</h3>
+<pre><code>&lt;meta property="og:title" content="标题"&gt;
+&lt;meta property="og:description" content="描述"&gt;
+&lt;meta property="og:image" content="https://example.com/cover.png"&gt;
+&lt;meta property="og:type" content="website"&gt;</code></pre>
+<p>微信、Twitter、Facebook、钉钉分享时抓取的就是这组字段。没有 og:image，分享出去的卡片就没有缩略图。</p>
+<h3>脚本与样式的加载时机</h3>
+<ul>
+<li><code>&lt;script&gt;</code>：立即下载并执行，会阻塞解析。</li>
+<li><code>&lt;script defer&gt;</code>：下载不阻塞，DOM 解析完成后按顺序执行，脚本里能安全访问元素。</li>
+<li><code>&lt;script async&gt;</code>：下载不阻塞，下载完立刻执行，顺序不保证，适合统计脚本。</li>
+<li><code>&lt;link rel="preload"&gt;</code>：提前加载关键资源，如字体、首屏大图。</li>
+</ul>
+</article>
+<article class="pg" data-no="4" data-tag="内容" data-title="标题、段落与换行">
+<p>标题从 <code>h1</code> 到 <code>h6</code> 共六级。它们表达的是<strong>层级关系</strong>，不是字号档位。</p>
+<pre><code>&lt;h1&gt;页面主标题&lt;/h1&gt;
+&lt;h2&gt;章节标题&lt;/h2&gt;
+&lt;h3&gt;小节标题&lt;/h3&gt;
+&lt;p&gt;这是一个段落，段落之间浏览器会自动留出间距。&lt;/p&gt;</code></pre>
+<h3>四条规则</h3>
+<ul>
+<li>一个页面通常只用一个 <code>h1</code>，它代表页面主题。</li>
+<li>不要跳级：有 h2 才用 h3，不要从 h1 直接跳到 h4。</li>
+<li>不要为了"字小一点"而用低级别标题，字号交给 CSS。</li>
+<li>不要用标题做按钮或导航，语义会乱。</li>
+</ul>
+<h3>换行与空格</h3>
+<pre><code>&lt;p&gt;第一段。&lt;/p&gt;
+&lt;p&gt;第二段&lt;br&gt;这里强制换行。&lt;/p&gt;</code></pre>
+<p>HTML 会把连续的空白（空格、Tab、换行）压缩成一个空格。<strong>源码里的回车不等于页面上的换行</strong>。</p>
+<blockquote><code>&lt;br&gt;</code> 只用于真正的语义换行：诗句、地址、代码以外的短行。用它来制造段落间距是典型误用，间距应该用 CSS 的 <code>margin</code>。</blockquote>
+<h3>水平分隔线</h3>
+<pre><code>&lt;hr&gt;</code></pre>
+<p>表示话题转换，不是装饰线条。想要装饰线，用 CSS 的 border。</p>
+</article>
+<article class="pg" data-no="5" data-tag="内容" data-title="文本语义标签">
+<p>外观相同的两个标签，语义可能完全不同。搜索引擎和读屏软件读的是语义。</p>
+<table>
+<thead><tr><th>标签</th><th>语义</th><th>默认外观</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;strong&gt;</code></td><td>重要，语气加重</td><td>粗体</td></tr>
+<tr><td><code>&lt;em&gt;</code></td><td>强调，重音</td><td>斜体</td></tr>
+<tr><td><code>&lt;mark&gt;</code></td><td>与搜索相关的高亮</td><td>黄底</td></tr>
+<tr><td><code>&lt;small&gt;</code></td><td>附属说明、免责声明</td><td>小字</td></tr>
+<tr><td><code>&lt;del&gt;</code></td><td>已删除的内容</td><td>删除线</td></tr>
+<tr><td><code>&lt;ins&gt;</code></td><td>新插入的内容</td><td>下划线</td></tr>
+<tr><td><code>&lt;code&gt;</code></td><td>代码标识</td><td>等宽</td></tr>
+<tr><td><code>&lt;kbd&gt;</code></td><td>键盘按键</td><td>等宽</td></tr>
+<tr><td><code>&lt;samp&gt;</code></td><td>程序输出</td><td>等宽</td></tr>
+<tr><td><code>&lt;sub&gt;</code> / <code>&lt;sup&gt;</code></td><td>下标 / 上标</td><td>位移</td></tr>
+<tr><td><code>&lt;abbr&gt;</code></td><td>缩写词</td><td>虚线下划线</td></tr>
+<tr><td><code>&lt;time&gt;</code></td><td>日期或时间</td><td>无</td></tr>
+</tbody>
+</table>
+<h3>b 与 strong 的取舍</h3>
+<p><code>&lt;b&gt;</code> 只表示"视觉上加粗"，没有语义；<code>&lt;strong&gt;</code> 表示"这段内容很重要"。同理 <code>&lt;i&gt;</code> 是视觉斜体（如书名、外语词组），<code>&lt;em&gt;</code> 才是重音强调。<strong>优先用 strong 与 em</strong>。</p>
+<pre><code>按 &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;C&lt;/kbd&gt; 复制。
+水的化学式是 H&lt;sub&gt;2&lt;/sub&gt;O。
+&lt;abbr title="HyperText Markup Language"&gt;HTML&lt;/abbr&gt;
+&lt;time datetime="2026-12-07"&gt;2026 年 12 月 7 日&lt;/time&gt;</code></pre>
+</article>
+<article class="pg" data-no="6" data-tag="内容" data-title="链接与锚点">
+<p><code>&lt;a&gt;</code> 是整个互联网"互联"的实现方式，也是最重要的标签之一。</p>
+<pre><code>&lt;a href="https://example.com"&gt;普通链接&lt;/a&gt;
+&lt;a href="https://example.com" target="_blank" rel="noopener"&gt;新窗口打开&lt;/a&gt;
+&lt;a href="#chapter-2"&gt;跳到第二章&lt;/a&gt;
+&lt;a href="mailto:hi@example.com"&gt;发邮件&lt;/a&gt;
+&lt;a href="tel:+8613800000000"&gt;打电话&lt;/a&gt;
+&lt;a href="/files/report.pdf" download="报告.pdf"&gt;下载&lt;/a&gt;</code></pre>
+<h3>target="_blank" 必须配 rel="noopener"</h3>
+<p>新窗口打开时，被打开的页面可以通过 <code>window.opener</code> 反向操纵你的页面（把原页面跳转到钓鱼站）。加 <code>rel="noopener"</code> 可以切断这个引用。现代浏览器默认已加，但显式写出更稳妥；如果还需要传递来源信息，用 <code>rel="noopener noreferrer"</code>。</p>
+<h3>锚点的正确做法</h3>
+<pre><code>&lt;h2 id="chapter-2"&gt;第二章&lt;/h2&gt;
+&lt;a href="#chapter-2"&gt;跳到第二章&lt;/a&gt;</code></pre>
+<p>id 必须全页唯一，不能以数字开头，不要用中文以外的空格。<code>name</code> 属性的旧写法已废弃。</p>
+<h3>链接文字要有意义</h3>
+<p>读屏软件会把页面里所有链接单独列成一串。写"查看部署文档"比写"点击这里"有用得多。<strong>不要用"更多""详情"作为唯一的链接文字</strong>。</p>
+<h3>相对路径速查</h3>
+<ul>
+<li><code>about.html</code>：同目录</li>
+<li><code>./about.html</code>：同目录，等价写法</li>
+<li><code>../about.html</code>：上一级目录</li>
+<li><code>/about.html</code>：站点根目录</li>
+</ul>
+</article>
+<article class="pg" data-no="7" data-tag="内容" data-title="图片、图注与响应式">
+<pre><code>&lt;img src="photo.jpg" alt="一句话描述图片内容" width="600" height="400"&gt;</code></pre>
+<h3>alt 三种写法</h3>
+<ul>
+<li><strong>有信息量</strong>：写清楚图里是什么。如 <code>alt="2024 年销售额同比增长 32% 的柱状图"</code>。</li>
+<li><strong>纯装饰</strong>：写 <code>alt=""</code>，让读屏软件跳过，避免噪音。</li>
+<li><strong>图片是链接</strong>：alt 写链接去向，如 <code>alt="返回首页"</code>。</li>
+</ul>
+<h3>为什么必须写宽高</h3>
+<p>浏览器在图片下载完成前不知道它多大，会先按 0 高度排版，图片到达后整页跳动。写上 <code>width</code> 和 <code>height</code> 能提前预留空间，避免布局偏移（CLS，是搜索引擎的体验指标之一）。</p>
+<h3>figure 与 figcaption</h3>
+<pre><code>&lt;figure&gt;
+  &lt;img src="chart.png" alt="四个季度的用户增长趋势"&gt;
+  &lt;figcaption&gt;图 1：四个季度的用户增长趋势&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+<p>这是 HTML 原生的图注方案，比用 <code>&lt;p&gt;</code> 假装图注更规范，读屏软件会把它和图片关联起来。</p>
+<h3>响应式图片</h3>
+<pre><code>&lt;img src="small.jpg"
+     srcset="small.jpg 480w, medium.jpg 900w, large.jpg 1400w"
+     sizes="(max-width: 600px) 480px, (max-width: 1000px) 900px, 1400px"
+     loading="lazy"
+     alt="示例图片"&gt;</code></pre>
+<ul>
+<li><code>srcset</code> + <code>sizes</code>：让浏览器按屏幕宽度挑最合适的文件。</li>
+<li><code>loading="lazy"</code>：首屏之外的图片延迟加载。</li>
+<li>格式优先 WebP / AVIF，体积比 JPEG 小 30% 以上。</li>
+</ul>
+</article>
+<article class="pg" data-no="8" data-tag="内容" data-title="三类列表">
+<h3>无序列表 ul</h3>
+<pre><code>&lt;ul&gt;
+  &lt;li&gt;苹果&lt;/li&gt;
+  &lt;li&gt;香蕉&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+<p>顺序不重要的一组条目。</p>
+<h3>有序列表 ol</h3>
+<pre><code>&lt;ol&gt;
+  &lt;li&gt;打开文件&lt;/li&gt;
+  &lt;li&gt;修改内容&lt;/li&gt;
+  &lt;li&gt;保存退出&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+<p>顺序重要的步骤。属性：<code>start</code> 起点、<code>reversed</code> 倒序、<code>type</code> 编号样式（1 / A / a / I / i）。</p>
+<h3>描述列表 dl</h3>
+<pre><code>&lt;dl&gt;
+  &lt;dt&gt;HTTP&lt;/dt&gt;
+  &lt;dd&gt;超文本传输协议，浏览器与服务器之间的通信规则。&lt;/dd&gt;
+&lt;/dl&gt;</code></pre>
+<p>术语与解释、键与值的配对。适合术语表、FAQ、参数说明。</p>
+<h3>导航用列表</h3>
+<pre><code>&lt;nav&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href="/"&gt;首页&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/docs"&gt;文档&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+<p>菜单本质是一组链接，用列表表达最准确，读屏软件会播报"列表，共 2 项"。</p>
+<h3>嵌套</h3>
+<p>子列表必须写在 <code>&lt;li&gt;</code> 内部，不能直接挂在 <code>&lt;ul&gt;</code> 下：</p>
+<pre><code>&lt;ul&gt;
+  &lt;li&gt;水果
+    &lt;ul&gt;
+      &lt;li&gt;苹果&lt;/li&gt;
+      &lt;li&gt;香蕉&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+</article>
+<article class="pg" data-no="9" data-tag="内容" data-title="表格">
+<pre><code>&lt;table&gt;
+  &lt;caption&gt;2024 年各季度营收&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;季度&lt;/th&gt;
+      &lt;th scope="col"&gt;营收（万元）&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;th scope="row"&gt;Q1&lt;/th&gt;
+      &lt;td&gt;120&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+  &lt;tfoot&gt;
+    &lt;tr&gt;&lt;td&gt;合计&lt;/td&gt;&lt;td&gt;120&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tfoot&gt;
+&lt;/table&gt;</code></pre>
+<h3>四件套</h3>
+<ul>
+<li><code>caption</code>：表格标题，读屏软件会先播报它。不要用 <code>&lt;h3&gt;</code> 代替。</li>
+<li><code>thead</code> / <code>tbody</code> / <code>tfoot</code>：划分表头、表体、表尾，便于样式与打印分页。</li>
+<li><code>th</code>：表头单元格，加 <code>scope="col"</code> 或 <code>scope="row"</code> 标明管辖范围。</li>
+<li><code>td</code>：普通单元格。</li>
+</ul>
+<h3>合并单元格</h3>
+<pre><code>&lt;td colspan="2"&gt;横跨两列&lt;/td&gt;
+&lt;td rowspan="3"&gt;纵跨三行&lt;/td&gt;</code></pre>
+<p>合并后记得删掉被覆盖的单元格，否则列数会错位。</p>
+<h3>不要用表格做布局</h3>
+<p>上世纪所有网页都是表格排版的，现在用 CSS Grid 或 Flexbox。<strong>表格只用于二维数据</strong>。用表格做布局会导致读屏软件把整页念成一张数据表。</p>
+</article>
+<article class="pg" data-no="10" data-tag="表单" data-title="表单基础结构">
+<p>表单是用户与页面交互的入口。每个输入框都必须有可点击的标签。</p>
+<pre><code>&lt;form action="/submit" method="post"&gt;
+  &lt;label for="email"&gt;邮箱&lt;/label&gt;
+  &lt;input type="email" id="email" name="email" required placeholder="you@example.com"&gt;
+
+  &lt;label for="pwd"&gt;密码&lt;/label&gt;
+  &lt;input type="password" id="pwd" name="pwd" minlength="8" required&gt;
+
+  &lt;button type="submit"&gt;登录&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<h3>label 的两种写法</h3>
+<ul>
+<li><code>for</code> 指向 input 的 <code>id</code>（推荐）：结构清晰，样式好控制。</li>
+<li>把 input 包在 label 内部：<code>&lt;label&gt;邮箱 &lt;input&gt;&lt;/label&gt;</code>，省一个 id。</li>
+</ul>
+<p>作用：点击标签文字就能聚焦输入框。对手机用户、运动障碍用户、读屏软件都很关键。</p>
+<h3>name 与 id 的区别</h3>
+<ul>
+<li><code>name</code>：提交表单时的字段名，后端靠它取值。没有 name 的字段不会被提交。</li>
+<li><code>id</code>：页面内的唯一标识，用于 label 关联和 CSS / JS 选取。</li>
+</ul>
+<h3>method 的选择</h3>
+<ul>
+<li><code>GET</code>：参数拼在 URL 上，可被收藏、可被缓存，只适合搜索类无副作用操作。</li>
+<li><code>POST</code>：参数在请求体中，适合提交、修改、删除。</li>
+</ul>
+</article>
+<article class="pg" data-no="11" data-tag="表单" data-title="输入类型与原生校验">
+<table>
+<thead><tr><th>type</th><th>用途</th><th>手机上的额外能力</th></tr></thead>
+<tbody>
+<tr><td>text</td><td>普通单行文本</td><td>—</td></tr>
+<tr><td>email</td><td>邮箱</td><td>键盘带 @ 键</td></tr>
+<tr><td>tel</td><td>电话</td><td>纯数字键盘</td></tr>
+<tr><td>url</td><td>网址</td><td>键盘带 / 与 .com</td></tr>
+<tr><td>number</td><td>数字</td><td>数字键盘 + 上下微调</td></tr>
+<tr><td>range</td><td>滑块</td><td>拖动选择</td></tr>
+<tr><td>date / time</td><td>日期时间</td><td>原生选择器</td></tr>
+<tr><td>file</td><td>文件上传</td><td>相机 / 相册</td></tr>
+<tr><td>checkbox</td><td>多选</td><td>—</td></tr>
+<tr><td>radio</td><td>单选</td><td>同名互斥</td></tr>
+<tr><td>color</td><td>颜色</td><td>取色器</td></tr>
+</tbody>
+</table>
+<h3>不写 JavaScript 也能校验</h3>
+<ul>
+<li><code>required</code>：必填</li>
+<li><code>minlength</code> / <code>maxlength</code>：字符长度</li>
+<li><code>min</code> / <code>max</code> / <code>step</code>：数值范围与步长</li>
+<li><code>pattern="[0-9]{6}"</code>：正则约束</li>
+<li><code>type="email"</code> 等类型自带格式校验</li>
+</ul>
+<p>浏览器会自己弹出提示气泡并阻止提交。<strong>先把原生能力用满，再写脚本补充</strong>。</p>
+<h3>placeholder 不是 label</h3>
+<p>placeholder 在用户开始输入后就消失了，用户中途会忘记这个框要填什么。<strong>永远保留可见的 label</strong>。</p>
+<h3>把错误提示关联到字段</h3>
+<pre><code>&lt;input id="phone" aria-describedby="phone-err" aria-invalid="true"&gt;
+&lt;span id="phone-err"&gt;请输入 11 位手机号&lt;/span&gt;</code></pre>
+</article>
+<article class="pg" data-no="12" data-tag="表单" data-title="下拉、多行与分组">
+<h3>下拉选择</h3>
+<pre><code>&lt;label for="city"&gt;城市&lt;/label&gt;
+&lt;select id="city" name="city"&gt;
+  &lt;optgroup label="华北"&gt;
+    &lt;option value="bj"&gt;北京&lt;/option&gt;
+    &lt;option value="tj"&gt;天津&lt;/option&gt;
+  &lt;/optgroup&gt;
+  &lt;option value="sh" selected&gt;上海&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+<p><code>selected</code> 设默认项，<code>optgroup</code> 做分组，<code>multiple</code> 允许多选。</p>
+<h3>多行文本</h3>
+<pre><code>&lt;label for="msg"&gt;留言&lt;/label&gt;
+&lt;textarea id="msg" name="msg" rows="5" maxlength="500"&gt;默认内容&lt;/textarea&gt;</code></pre>
+<p>注意 textarea 没有 <code>value</code> 属性，默认内容写在标签之间。</p>
+<h3>字段分组</h3>
+<pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;收货地址&lt;/legend&gt;
+  &lt;label&gt;省 &lt;input name="prov"&gt;&lt;/label&gt;
+  &lt;label&gt;市 &lt;input name="city"&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+<p><code>fieldset</code> + <code>legend</code> 是原生的分组语义，读屏软件会先念出组名。</p>
+<h3>按钮的三种类型</h3>
+<ul>
+<li><code>type="submit"</code>：提交表单（默认值）。</li>
+<li><code>type="reset"</code>：重置所有字段。</li>
+<li><code>type="button"</code>：纯按钮，需自己绑事件。</li>
+</ul>
+<blockquote>表单里放按钮时<strong>务必显式写 type</strong>。不写会被当成 submit，一点击就提交，这是最常见的"页面莫名刷新"原因。</blockquote>
+</article>
+<article class="pg" data-no="13" data-tag="结构" data-title="语义化布局标签">
+<p>HTML5 引入了一组"按含义命名"的容器。它们和 <code>div</code> 在显示上没有区别，区别在于<strong>含义</strong>。</p>
+<pre><code>&lt;body&gt;
+  &lt;header&gt;站点头部：logo、标题、导航&lt;/header&gt;
+  &lt;nav&gt;主导航&lt;/nav&gt;
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;h1&gt;文章标题&lt;/h1&gt;
+      &lt;section&gt;&lt;h2&gt;第一节&lt;/h2&gt;&lt;/section&gt;
+      &lt;section&gt;&lt;h2&gt;第二节&lt;/h2&gt;&lt;/section&gt;
+    &lt;/article&gt;
+    &lt;aside&gt;侧栏：相关链接、广告&lt;/aside&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;版权、备案、联系方式&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+<h3>每个标签的判据</h3>
+<table>
+<thead><tr><th>标签</th><th>什么时候用</th></tr></thead>
+<tbody>
+<tr><td><code>header</code></td><td>一组引导性内容：标题、logo、搜索框。可以出现在 body 内，也可以出现在 article 内。</td></tr>
+<tr><td><code>nav</code></td><td>主要导航链接组。页脚的备案链接不算主导航，不必包 nav。</td></tr>
+<tr><td><code>main</code></td><td>页面主体内容，全页只能有一个，且不能嵌在 article 里。</td></tr>
+<tr><td><code>article</code></td><td>独立成篇、能单独分发的内容：一篇博客、一条评论、一张卡片。</td></tr>
+<tr><td><code>section</code></td><td>有主题的一段内容，通常带小标题。没有标题就别用，用 div。</td></tr>
+<tr><td><code>aside</code></td><td>与主内容弱相关的补充：侧栏、注解、广告。</td></tr>
+<tr><td><code>footer</code></td><td>收尾信息：版权、作者、相关链接。</td></tr>
+</tbody>
+</table>
+<blockquote>判断 <code>article</code> 与 <code>section</code> 的方法：把这段内容单独拿去 RSS 阅读器里，能否独立成立？能就是 article，不能就是 section。</blockquote>
+</article>
+<article class="pg" data-no="14" data-tag="结构" data-title="div 与 span 的区别">
+<p>两者都没有语义，纯粹是容器。区别只有一个：<strong>div 是块级，span 是行内</strong>。</p>
+<ul>
+<li><code>div</code>：独占一行，可以设置宽高、margin、padding。</li>
+<li><code>span</code>：跟随文字流，宽高由内容决定，只适合包裹一小段文字来做样式。</li>
+</ul>
+<pre><code>&lt;div class="card"&gt;
+  &lt;span class="badge"&gt;新&lt;/span&gt;
+  &lt;p&gt;正文内容&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+<h3>使用顺序</h3>
+<p>先找语义标签（header / nav / main / article / section / aside / figure / time），找不到合适的再用 div。一个页面全是 div，读屏软件念出来就是"分组、分组、分组"。</p>
+<h3>常见误用</h3>
+<ul>
+<li>用 div 做按钮：应该是 <code>&lt;button&gt;</code>，否则键盘无法聚焦、回车无效。</li>
+<li>用 div 做链接：应该是 <code>&lt;a&gt;</code>。</li>
+<li>用 span 包一大段文字做块级布局：span 撑不起高度。</li>
+</ul>
+</article>
+<article class="pg" data-no="15" data-tag="结构" data-title="全局属性">
+<p>有些属性可以写在任何标签上，称为全局属性。</p>
+<table>
+<thead><tr><th>属性</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>页面内唯一标识，用于锚点、label 关联、JS 选取。同名 id 是错误。</td></tr>
+<tr><td><code>class</code></td><td>可重复的类名，空格分隔多个。样式与 JS 的主要钩子。</td></tr>
+<tr><td><code>style</code></td><td>行内样式。优先级高，难维护，仅用于动态计算或邮件模板。</td></tr>
+<tr><td><code>title</code></td><td>悬停提示。移动端无效，不要承载关键信息。</td></tr>
+<tr><td><code>hidden</code></td><td>隐藏元素，等同于 display:none。</td></tr>
+<tr><td><code>lang</code></td><td>语言标记，影响发音与翻译。</td></tr>
+<tr><td><code>dir</code></td><td>文字方向：ltr / rtl。</td></tr>
+<tr><td><code>tabindex</code></td><td>键盘 Tab 顺序。0 表示可聚焦并进入自然顺序，-1 表示可聚焦但不在顺序中。</td></tr>
+<tr><td><code>contenteditable</code></td><td>让元素内容可编辑，可做简易富文本。</td></tr>
+<tr><td><code>draggable</code></td><td>是否可拖拽。</td></tr>
+<tr><td><code>spellcheck</code></td><td>是否拼写检查。</td></tr>
+</tbody>
+</table>
+<h3>data-* 自定义数据</h3>
+<pre><code>&lt;button data-id="42" data-role="delete"&gt;删除&lt;/button&gt;
+
+&lt;script&gt;
+  const btn = document.querySelector('button');
+  console.log(btn.dataset.id);    // "42"
+  console.log(btn.dataset.role);  // "delete"
+&lt;/script&gt;</code></pre>
+<p>这是把数据挂到 DOM 上的标准做法，比乱造属性（如 <code>myid="42"</code>）规范，也不会污染样式选择器。</p>
+</article>
+<article class="pg" data-no="16" data-tag="媒体" data-title="音频与视频">
+<pre><code>&lt;video src="movie.mp4" controls width="640" poster="cover.jpg"&gt;
+  您的浏览器不支持视频标签。
+&lt;/video&gt;
+
+&lt;audio src="song.mp3" controls&gt;&lt;/audio&gt;</code></pre>
+<h3>常用属性</h3>
+<ul>
+<li><code>controls</code>：显示播放控件。不加就等于没有界面。</li>
+<li><code>poster</code>：视频封面图。</li>
+<li><code>preload</code>：<code>none</code> / <code>metadata</code> / <code>auto</code>，控制预加载程度。</li>
+<li><code>muted</code>：静音。注意移动端浏览器<strong>只允许自动播放静音视频</strong>。</li>
+<li><code>loop</code>、<code>autoplay</code>、<code>playsinline</code>（iOS 内联播放，不全屏）。</li>
+</ul>
+<h3>多格式回退</h3>
+<pre><code>&lt;video controls&gt;
+  &lt;source src="movie.webm" type="video/webm"&gt;
+  &lt;source src="movie.mp4" type="video/mp4"&gt;
+  &lt;track src="subs.vtt" kind="subtitles" srclang="zh" label="中文"&gt;
+  您的浏览器不支持视频。
+&lt;/video&gt;</code></pre>
+<p>浏览器按顺序挑第一个能播放的格式。最后的文字是兜底提示。</p>
+<h3>字幕轨道</h3>
+<p><code>&lt;track&gt;</code> 加载 WebVTT 字幕，对听障用户和外语学习者都必要。这不是可选项，是基础体验。</p>
+</article>
+<article class="pg" data-no="17" data-tag="媒体" data-title="iframe 与嵌入">
+<pre><code>&lt;iframe src="https://example.com/embed" width="560" height="315"
+        title="嵌入内容说明" loading="lazy" allowfullscreen&gt;&lt;/iframe&gt;</code></pre>
+<h3>什么时候需要 iframe</h3>
+<ul>
+<li>嵌入第三方内容：地图、视频、代码沙箱、支付表单。</li>
+<li>隔离运行不可信的 HTML（配合 <code>sandbox</code>）。</li>
+</ul>
+<h3>安全属性</h3>
+<ul>
+<li><code>sandbox</code>：限制 iframe 内的能力。默认几乎全部禁用，需要用 <code>allow-scripts</code>、<code>allow-same-origin</code> 等逐个放开。</li>
+<li><code>allow</code>：授权特定功能，如 <code>allow="camera; microphone"</code>。</li>
+<li><code>referrerpolicy</code>：控制是否发送来源信息。</li>
+<li><code>title</code>：必填，读屏软件靠它说明这个框是什么。</li>
+</ul>
+<blockquote>警惕：<code>sandbox="allow-scripts allow-same-origin"</code> 同时放开这两项，等于没有沙箱——脚本可以自己移除 sandbox 属性。<strong>除非内容完全可信，否则不要这样组合</strong>。</blockquote>
+<h3>性能提醒</h3>
+<p>每个 iframe 都是一份独立的文档环境，开销不小。加上 <code>loading="lazy"</code>，首屏之外再加载。</p>
+</article>
+<article class="pg" data-no="18" data-tag="细节" data-title="HTML 实体与转义">
+<p>有些字符在 HTML 里有特殊含义，必须写成实体。</p>
+<table>
+<thead><tr><th>字符</th><th>实体</th><th>为什么必须转义</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;</code></td><td><code>&amp;lt;</code></td><td>会被当成标签开始</td></tr>
+<tr><td><code>&gt;</code></td><td><code>&amp;gt;</code></td><td>会被当成标签结束</td></tr>
+<tr><td><code>&amp;</code></td><td><code>&amp;amp;</code></td><td>会被当成实体开始</td></tr>
+<tr><td><code>"</code></td><td><code>&amp;quot;</code></td><td>在属性值里会提前结束</td></tr>
+<tr><td><code>'</code></td><td><code>&amp;#39;</code></td><td>同上</td></tr>
+</tbody>
+</table>
+<h3>常用符号</h3>
+<ul>
+<li><code>&amp;nbsp;</code> 不换行空格</li>
+<li><code>&amp;copy;</code> ©　<code>&amp;reg;</code> ®　<code>&amp;trade;</code> ™</li>
+<li><code>&amp;times;</code> ×　<code>&amp;divide;</code> ÷　<code>&amp;plusmn;</code> ±</li>
+<li><code>&amp;mdash;</code> —　<code>&amp;ndash;</code> –　<code>&amp;hellip;</code> …</li>
+<li><code>&amp;larr;</code> ←　<code>&amp;rarr;</code> →　<code>&amp;uarr;</code> ↑</li>
+</ul>
+<h3>最容易踩的坑</h3>
+<p>写"a &lt; b"时若直接写小于号，浏览器会尝试解析后续内容为标签，整段排版崩掉。写代码示例、数学不等式、命令行提示符时<strong>务必转义</strong>。</p>
+<pre><code>&amp;lt;div&amp;gt; 显示为 &lt;div&gt;</code></pre>
+</article>
+<article class="pg" data-no="19" data-tag="细节" data-title="可访问性（a11y）要点">
+<p>可访问性不是给少数人做的额外工作，它同时改善所有人体验：键盘能操作、屏幕阅读器能朗读、弱网能加载。</p>
+<h3>五条硬性要求</h3>
+<ul>
+<li><strong>图片有 alt</strong>：装饰图写空字符串，有信息的图写清楚内容。</li>
+<li><strong>表单有 label</strong>：每个输入框都关联一个可见标签。</li>
+<li><strong>按钮用 button</strong>：不要用 div 加 onclick。button 天然可用 Tab 聚焦、空格触发。</li>
+<li><strong>颜色不是唯一信息</strong>：必填项不能只靠红框，要加文字说明。</li>
+<li><strong>对比度足够</strong>：正文与背景对比度至少 4.5:1。</li>
+</ul>
+<h3>ARIA 什么时候用</h3>
+<p>ARIA 是给"HTML 原生标签表达不了的东西"补语义的。第一条规则是：<strong>能用原生标签就不要用 ARIA</strong>。</p>
+<pre><code>&lt;!-- 不推荐 --&gt;
+&lt;div role="button" tabindex="0"&gt;提交&lt;/div&gt;
+
+&lt;!-- 推荐 --&gt;
+&lt;button&gt;提交&lt;/button&gt;</code></pre>
+<h3>常用 ARIA 属性</h3>
+<ul>
+<li><code>aria-label</code>：给没有可见文字的控件起名，如只有图标的关闭按钮。</li>
+<li><code>aria-describedby</code>：关联描述文字（错误提示）。</li>
+<li><code>aria-expanded</code>：折叠面板是否展开。</li>
+<li><code>aria-live</code>：内容变化时通知读屏软件，如 <code>aria-live="polite"</code> 用于提示消息。</li>
+<li><code>aria-hidden="true"</code>：对读屏软件隐藏纯装饰元素。</li>
+</ul>
+<h3>键盘可达性检查</h3>
+<p>只用 Tab、Shift+Tab、Enter、空格、方向键，能否完成页面所有操作？如果某个功能只能用鼠标，就是缺陷。</p>
+</article>
+<article class="pg" data-no="20" data-tag="进阶" data-title="SEO 与元数据">
+<h3>三件基础事</h3>
+<ul>
+<li><code>&lt;title&gt;</code>：每页唯一，包含核心关键词，不超过 30 字。</li>
+<li><code>&lt;meta name="description"&gt;</code>：80 字以内，像广告语一样写，决定点击率。</li>
+<li>语义化结构：用 <code>h1</code>-<code>h6</code> 表达大纲，用 <code>article</code> 标记正文。</li>
+</ul>
+<h3>结构化数据</h3>
+<pre><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "文章标题",
+  "datePublished": "2026-12-07",
+  "author": { "@type": "Person", "name": "作者" }
+}
+&lt;/script&gt;</code></pre>
+<p>这段 JSON-LD 让搜索引擎理解内容类型，有机会在结果页显示富摘要（作者、日期、评分）。</p>
+<h3>canonical 与重复内容</h3>
+<pre><code>&lt;link rel="canonical" href="https://example.com/page"&gt;</code></pre>
+<p>同一内容有多个网址（带参数、打印版、移动版）时，用 canonical 指明哪个是正本，避免权重分散。</p>
+<h3>robots</h3>
+<pre><code>&lt;meta name="robots" content="noindex, nofollow"&gt;</code></pre>
+<p>测试环境、后台页面应加上，避免被搜索引擎收录。</p>
+</article>
+<article class="pg" data-no="21" data-tag="进阶" data-title="性能优化清单">
+<h3>加载阶段</h3>
+<ul>
+<li>图片写 <code>width</code> / <code>height</code>，避免布局跳动（CLS）。</li>
+<li>首屏外图片加 <code>loading="lazy"</code>。</li>
+<li>关键 CSS 内联，其余异步加载。</li>
+<li>脚本加 <code>defer</code>，不要阻塞解析。</li>
+<li>字体用 <code>font-display: swap</code>，避免文字长时间不可见。</li>
+<li>用 <code>&lt;link rel="preconnect"&gt;</code> 提前建立第三方域名连接。</li>
+</ul>
+<h3>渲染阶段</h3>
+<ul>
+<li>减少 DOM 层级，深层嵌套会拖慢样式计算。</li>
+<li>避免大面积使用 <code>box-shadow</code> 与 <code>filter</code> 在滚动区域。</li>
+<li>动画只改 <code>transform</code> 与 <code>opacity</code>，这两个属性走合成层，不触发重排。</li>
+</ul>
+<h3>资源</h3>
+<ul>
+<li>图片优先 WebP / AVIF，配合 <code>srcset</code> 按屏宽分发。</li>
+<li>开启 gzip / brotli 压缩。</li>
+<li>静态资源加长缓存指纹，如 <code>app.8f3a2c.js</code>。</li>
+</ul>
+<h3>三个核心指标</h3>
+<table>
+<thead><tr><th>指标</th><th>含义</th><th>目标</th></tr></thead>
+<tbody>
+<tr><td>LCP</td><td>最大内容绘制时间</td><td>&lt; 2.5s</td></tr>
+<tr><td>CLS</td><td>累计布局偏移</td><td>&lt; 0.1</td></tr>
+<tr><td>INP</td><td>交互到下一次绘制</td><td>&lt; 200ms</td></tr>
+</tbody>
+</table>
+</article>
+<article class="pg" data-no="22" data-tag="进阶" data-title="Canvas 与 SVG">
+<p>两者都能画图，适用场景完全不同。</p>
+<table>
+<thead><tr><th>对比项</th><th>Canvas</th><th>SVG</th></tr></thead>
+<tbody>
+<tr><td>本质</td><td>像素位图，画完就固定</td><td>矢量图形，由 DOM 节点构成</td></tr>
+<tr><td>缩放</td><td>放大会模糊</td><td>无限缩放不变形</td></tr>
+<tr><td>交互</td><td>需自己算坐标</td><td>每个图形可单独绑事件</td></tr>
+<tr><td>性能</td><td>海量图元更快</td><td>节点过多会卡</td></tr>
+<tr><td>适合</td><td>游戏、图表、图像处理</td><td>图标、logo、地图、简单图表</td></tr>
+</tbody>
+</table>
+<h3>Canvas 最小示例</h3>
+<pre><code>&lt;canvas id="c" width="400" height="200"&gt;&lt;/canvas&gt;
+&lt;script&gt;
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.fillStyle = '#b4552d';
+  ctx.fillRect(20, 20, 120, 60);
+  ctx.font = '16px sans-serif';
+  ctx.fillStyle = '#2b2620';
+  ctx.fillText('Hello Canvas', 20, 120);
+&lt;/script&gt;</code></pre>
+<h3>SVG 最小示例</h3>
+<pre><code>&lt;svg width="200" height="100" viewBox="0 0 200 100"&gt;
+  &lt;circle cx="50" cy="50" r="30" fill="#b4552d" /&gt;
+  &lt;text x="100" y="56" font-size="14"&gt;SVG&lt;/text&gt;
+&lt;/svg&gt;</code></pre>
+<p>SVG 可以直接内联在 HTML 里，也就意味着它<strong>可以被 CSS 样式化和被 JS 操作</strong>，图标系统几乎都用它。</p>
+</article>
+<article class="pg" data-no="23" data-tag="实战" data-title="常见错误对照">
+<h3>1. 忘记写 doctype</h3>
+<p>结果：进入怪异模式，盒模型变成 content-box 与 border-box 混合，宽度计算全错。</p>
+<h3>2. 块级元素塞进行内元素</h3>
+<pre><code>&lt;!-- 错误 --&gt;
+&lt;span&gt;&lt;div&gt;内容&lt;/div&gt;&lt;/span&gt;
+
+&lt;!-- 正确 --&gt;
+&lt;div&gt;&lt;span&gt;内容&lt;/span&gt;&lt;/div&gt;</code></pre>
+<h3>3. 用 br 代替段落</h3>
+<p>整篇用 <code>&lt;br&gt;</code> 断行，语义上就是一整个段落，读屏软件会一口气念完。</p>
+<h3>4. 列表项里直接放 div</h3>
+<p><code>&lt;ul&gt;&lt;div&gt;...&lt;/div&gt;&lt;/ul&gt;</code> 是非法的，子元素只能是 <code>&lt;li&gt;</code>。</p>
+<h3>5. 一个页面多个 h1</h3>
+<p>不是致命错误，但会削弱页面主题，也影响大纲生成。</p>
+<h3>6. id 重复</h3>
+<p>JS 的 <code>getElementById</code> 只会返回第一个，锚点跳转也会错乱。</p>
+<h3>7. 图片不写 alt</h3>
+<p>读屏软件会念出整段文件名，如"IMG 2048 final final v2"。</p>
+<h3>8. 表单按钮不写 type</h3>
+<p>点击即提交，页面刷新，用户输入丢失。</p>
+<h3>9. 用表格布局</h3>
+<p>响应式几乎无法实现，读屏软件会把整页当成数据表。</p>
+<h3>10. 属性值不加引号</h3>
+<pre><code>&lt;div class=card&gt;       &lt;!-- 能跑，但一旦值里有空格就崩 --&gt;
+&lt;div class="card big"&gt;  &lt;!-- 正确 --&gt;</code></pre>
+</article>
+<article class="pg" data-no="24" data-tag="实战" data-title="版本演进与 HTML5 新东西">
+<h3>简史</h3>
+<ul>
+<li><strong>HTML 1.0 – 3.2</strong>（1991–1997）：奠定标签与表格、表单基础。</li>
+<li><strong>HTML 4.01</strong>（1999）：引入 CSS 分离思想，强调语义与可访问性。</li>
+<li><strong>XHTML</strong>（2000）：更严格的 XML 写法，要求所有标签闭合、小写。已被放弃。</li>
+<li><strong>HTML5</strong>（2014 正式推荐）：语义标签、音视频、Canvas、本地存储、表单增强。</li>
+<li><strong>Living Standard</strong>（现在）：不再有版本号，标准持续演进。</li>
+</ul>
+<h3>HTML5 带来的实用能力</h3>
+<ul>
+<li>语义标签：header / nav / main / article / section / aside / footer</li>
+<li><code>&lt;video&gt;</code> <code>&lt;audio&gt;</code>：告别 Flash</li>
+<li><code>&lt;canvas&gt;</code> 与内联 <code>&lt;svg&gt;</code></li>
+<li>表单新类型与新属性（email、date、required、pattern）</li>
+<li>本地存储：localStorage / sessionStorage / IndexedDB</li>
+<li>语义化输入：<code>datalist</code>、<code>output</code>、<code>progress</code>、<code>meter</code></li>
+<li>Web Components：<code>template</code>、<code>slot</code>、自定义元素</li>
+</ul>
+<h3>现在还需要知道的</h3>
+<p><code>&lt;dialog&gt;</code>（原生弹窗）、<code>&lt;picture&gt;</code>（艺术方向裁切）、<code>loading="lazy"</code>、<code>popover</code> 属性 —— 这些新特性正在替代大量 JS 库的工作。</p>
+</article>
+<article class="pg" data-no="25" data-tag="实战" data-title="标签速查表">
+<table>
+<thead><tr><th>分类</th><th>标签</th></tr></thead>
+<tbody>
+<tr><td>文档结构</td><td>html, head, body, title, meta, link, script, style</td></tr>
+<tr><td>分区</td><td>header, nav, main, article, section, aside, footer, div</td></tr>
+<tr><td>标题与段落</td><td>h1–h6, p, hr, br</td></tr>
+<tr><td>文本语义</td><td>strong, em, b, i, u, s, mark, small, del, ins, sub, sup, code, kbd, samp, var, abbr, cite, q, time</td></tr>
+<tr><td>列表</td><td>ul, ol, li, dl, dt, dd</td></tr>
+<tr><td>链接与媒体</td><td>a, img, picture, source, figure, figcaption, video, audio, track, iframe, canvas, svg</td></tr>
+<tr><td>表格</td><td>table, caption, thead, tbody, tfoot, tr, th, td, colgroup, col</td></tr>
+<tr><td>表单</td><td>form, label, input, textarea, select, option, optgroup, button, fieldset, legend, datalist, output, progress, meter</td></tr>
+<tr><td>交互</td><td>details, summary, dialog</td></tr>
+<tr><td>模板</td><td>template, slot</td></tr>
+</tbody>
+</table>
+<h3>记忆口诀</h3>
+<blockquote>结构分区块，标题定大纲；<br>
+文本讲语义，列表管条目；<br>
+表单必有标，表格分头体；<br>
+样式交 CSS，别用 div 堆。</blockquote>
+<p style="color:var(--ink3);font-size:13px;margin-top:20px">全书到此结束。用顶部搜索框输入任意关键词，比如"表格""alt""type"，可以直接定位到相关页。</p>
+</article>
+</div>
+<script>const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pages=$$('#src .pg').map((el,i)=>({no:i+1,tag:el.dataset.tag||'',title:el.dataset.title||('第 '+(i+1)+' 页'),html:el.innerHTML,plain:((el.dataset.title||'')+' '+el.textContent).replace(/\s+/g,' ').toLowerCase()}));
+const TOTAL=pages.length;
+let cur=0, turning=false;
+let AC=null, soundOn=true;
+try{ soundOn = localStorage.getItem('book.sound')!=='0' }catch(e){}
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)() }catch(e){} } return AC }
+function paperSound(dir){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  if(c.state==='suspended')c.resume();
+  const dur=0.40, sr=c.sampleRate, len=Math.floor(sr*dur);
+  const buf=c.createBuffer(1,len,sr), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++){
+    const p=i/len, env=Math.pow(1-p,1.5)*(0.45+0.55*Math.sin(p*Math.PI*3.2));
+    d[i]=(Math.random()*2-1)*env;
+  }
+  const src=c.createBufferSource(); src.buffer=buf;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.9;
+  bp.frequency.setValueAtTime(dir>0?1500:1150,c.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(dir>0?3300:2500,c.currentTime+dur*0.8);
+  const hs=c.createBiquadFilter(); hs.type='highshelf'; hs.frequency.value=2600; hs.gain.value=5;
+  const g=c.createGain();
+  g.gain.setValueAtTime(0.0001,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.20,c.currentTime+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+  src.connect(bp); bp.connect(hs); hs.connect(g); g.connect(c.destination);
+  src.start(); src.stop(c.currentTime+dur);
+}
+function thump(){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(160,c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(62,c.currentTime+0.12);
+  g.gain.setValueAtTime(0.085,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+0.16);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.18);
+}
+function singleMode(){return window.innerWidth<=880}
+function fillPage(side,p){
+  const tag=$('#tag'+side),title=$('#title'+side),body=$('#body'+side),no=$('#no'+side);
+  if(!p){tag.textContent='';title.textContent='';body.innerHTML='';no.textContent='';return}
+  tag.textContent=p.tag; title.textContent=p.title; body.innerHTML=p.html; no.textContent='— '+p.no+' —';
+}
+function fillFace(which,p){
+  const f=$('#face'+which);
+  if(!p){f.innerHTML='';return}
+  f.innerHTML='<div class="pgtag">'+p.tag+'</div><h2>'+p.title+'</h2><div>'+p.html+'</div><div class="pgno">— '+p.no+' —</div>';
+}
+function render(){
+  if(singleMode()){
+    fillPage('R',pages[cur]); fillPage('L',null);
+    $('#ptext').textContent=(cur+1)+' / '+TOTAL;
+    $('#pbarFill').style.width=(((cur+1)/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur>=TOTAL-1);
+  }else{
+    fillPage('L',pages[cur]); fillPage('R',pages[cur+1]);
+    const end=Math.min(cur+2,TOTAL);
+    $('#ptext').textContent=(cur+1)+'–'+end+' / '+TOTAL;
+    $('#pbarFill').style.width=((end/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur+2>=TOTAL);
+  }
+  applyMarks();
+}
+function turnNext(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur>=TOTAL-1)return;
+    turning=true; paperSound(1);
+    book.classList.add('rockNext');
+    setTimeout(()=>{cur++;render();},150);
+    setTimeout(()=>{book.classList.remove('rockNext');turning=false;thump()},520);
+    return;
+  }
+  if(cur+2>=TOTAL)return;
+  turning=true;
+  fillFace('Front',pages[cur+1]);
+  fillFace('Back',pages[cur+2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='none';
+  shade.style.opacity='0';
+  void flipper.offsetWidth;
+  book.classList.add('rockNext');
+  paperSound(1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='.35';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur+=2;render()} },560);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockNext');
+    turning=false; thump();
+  },870);
+}
+function turnPrev(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur<=0)return;
+    turning=true; paperSound(-1);
+    book.classList.add('rockPrev');
+    setTimeout(()=>{cur--;render();},150);
+    setTimeout(()=>{book.classList.remove('rockPrev');turning=false;thump()},520);
+    return;
+  }
+  if(cur<=0)return;
+  turning=true;
+  fillFace('Front',pages[cur-1]);
+  fillFace('Back',pages[cur-2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='none';
+  shade.style.opacity='.35';
+  void flipper.offsetWidth;
+  book.classList.add('rockPrev');
+  paperSound(-1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='0';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur=Math.max(0,cur-2);render()} },430);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockPrev');
+    turning=false; thump();
+  },870);
+}
+$('#nextBtn').onclick=turnNext;
+$('#prevBtn').onclick=turnPrev;
+function gotoPage(i){
+  i=Math.max(0,Math.min(TOTAL-1,i));
+  cur=singleMode()?i:i-(i%2);
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function applyMarks(){
+  $$('#bodyL mark,#bodyR mark').forEach(m=>{const t=m.textContent;m.replaceWith(document.createTextNode(t))});
+}
+function roughMatch(p,q){
+  if(!q)return false;
+  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.every(t=>p.plain.indexOf(t)>=0||p.title.toLowerCase().indexOf(t)>=0);
+}
+const sInput=$('#sInput'), sBtn=$('#sBtn'), sHist=$('#sHist'), sRes=$('#sRes');
+const HK='mdsearch.history.v1';
+function getHist(){ try{ return JSON.parse(localStorage.getItem(HK)||'[]') }catch(e){ return [] } }
+function setHist(a){ try{ localStorage.setItem(HK,JSON.stringify(a.slice(0,15))) }catch(e){} }
+function addHist(q){
+  q=(q||'').trim(); if(!q)return;
+  let a=getHist().filter(x=>x!==q); a.unshift(q); setHist(a); drawHist();
+}
+function drawHist(){
+  const a=getHist();
+  if(!sHist)return;
+  if(!a.length){ sHist.innerHTML='<span class="hempty">暂无搜索记录</span>'; return }
+  sHist.innerHTML='<span class="hlabel">最近搜索</span>'+a.map((x,i)=>'<span class="hitem" data-q="'+x.replace(/"/g,'&quot;')+'">'+x+'<b class="hdel" data-i="'+i+'" title="删除">×</b></span>').join('')+'<button class="hclear" id="hClear">清空全部</button>';
+  $$('.hitem',sHist).forEach(el=>{
+    el.onclick=e=>{ if(e.target.classList.contains('hdel'))return; sInput.value=el.dataset.q; doSearch() };
+  });
+  $$('.hdel',sHist).forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); const a2=getHist(); a2.splice(+b.dataset.i,1); setHist(a2); drawHist() };
+  });
+  const hc=$('#hClear',sHist);
+  if(hc)hc.onclick=()=>{ if(confirm('确定要清空全部搜索记录吗？此操作不可恢复。')){ setHist([]); drawHist() } };
+}
+function doSearch(){
+  const q=(sInput.value||'').trim();
+  if(!q){ sRes.innerHTML=''; return }
+  addHist(q);
+  const hits=pages.filter(p=>roughMatch(p,q));
+  if(!hits.length){ sRes.innerHTML='<div class="sempty">没有找到相关内容，换个词试试～</div>'; return }
+  sRes.innerHTML='<div class="scount">找到 '+hits.length+' 处相关内容</div>'+hits.map(p=>'<div class="srow" data-no="'+p.no+'"><span class="sno">'+p.no+'</span><div><div class="stitle">'+p.title+'</div><div class="stag">'+p.tag+'</div></div></div>').join('');
+  $$('.srow',sRes).forEach(r=>{
+    r.onclick=()=>{ gotoPage(+r.dataset.no-1); closeDrawer() };
+  });
+}
+if(sBtn)sBtn.onclick=doSearch;
+if(sInput)sInput.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch() } };
+drawHist();
+
+const drawer=$('#drawer'), mask=$('#mask');
+function openDrawer(){
+  drawer.classList.add('open'); mask.classList.add('show');
+  if(!sRes.innerHTML) showTOC();
+}
+function closeDrawer(){ drawer.classList.remove('open'); mask.classList.remove('show') }
+function tocHTML(){
+  const groups={},order=[];
+  pages.forEach(p=>{ if(!groups[p.tag]){groups[p.tag]=[];order.push(p.tag)} groups[p.tag].push(p) });
+  return '<div class="scount">全书 '+TOTAL+' 页</div>'+order.map(t=>'<div class="dgroup"><div class="dgtag">'+t+'</div>'+groups[t].map(p=>'<div class="dtoc" data-no="'+p.no+'">'+p.title+'</div>').join('')+'</div>').join('');
+}
+function showTOC(){ sRes.innerHTML=tocHTML(); bindTOC() }
+function bindTOC(){ $$('#sRes .dtoc').forEach(el=>el.onclick=()=>{ gotoPage(+el.dataset.no-1); closeDrawer() }) }
+if($('#dclose'))$('#dclose').onclick=closeDrawer;
+if($('#menuBtn'))$('#menuBtn').onclick=openDrawer;
+if(mask)mask.onclick=closeDrawer;
+if($('#soundBtn')){
+  const sb=$('#soundBtn');
+  sb.textContent=soundOn?'🔊':'🔇';
+  sb.onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('book.sound',soundOn?'1':'0')}catch(e){} sb.textContent=soundOn?'🔊':'🔇'; if(soundOn)paperSound(1) };
+}
+document.addEventListener('keydown',e=>{
+  if(/input|textarea/i.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); turnNext() }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); turnPrev() }
+  else if(e.key==='/'){ e.preventDefault(); openDrawer(); setTimeout(()=>sInput&&sInput.focus(),60) }
+  else if(e.key==='Escape'){ closeDrawer() }
+});
+if($('#fsBtn'))$('#fsBtn').onclick=()=>{ if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen() } else { document.exitFullscreen&&document.exitFullscreen() } };
+let rt=null;
+window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ cur=singleMode()?cur:cur-(cur%2); render() },180) });
+window.addEventListener('click',()=>{ ac() },{once:true});
+render();
+</script>
+
+<script>
+/* ===== r13 说明书补丁脚本：强制静音 / 阅读位置自动记录 / 阅读标记列表 ===== */
+(function(){
+  try{ if(typeof soundOn!=='undefined') soundOn=false; }catch(e){}
+  var file=(location.pathname.split('/').pop()||'guide.html');
+  var PKEY='bm.pos.'+file, MKEY='bm.marks.'+file;
+  function ls(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }
+  function ss(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
+  function pageNo(){
+    var t=((document.getElementById('noL')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('noR')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('ptext')||{}).textContent||'').match(/\d+/);
+    return t?parseInt(t[0],10):0;
+  }
+  function titleOf(n){ try{ return (pages[n-1]&&pages[n-1].title)||('第 '+n+' 页') }catch(e){ return '第 '+n+' 页' } }
+  function go(n){ try{ gotoPage(n-1) }catch(e){} try{ closeDrawer() }catch(e){} }
+  function panel(){
+    var d=document.getElementById('drawer'); if(!d) return null;
+    var box=document.getElementById('mkbox');
+    if(box) return box;
+    box=document.createElement('div'); box.id='mkbox'; box.className='mkbox';
+    box.innerHTML='<div class="mkhead"><b>阅读标记</b><button id="mkAdd" type="button">＋ 标记本页</button></div>'
+                 +'<div id="mkList" class="mklist"></div>';
+    d.appendChild(box);
+    return box;
+  }
+  function drawMarks(){
+    var box=panel(); if(!box) return;
+    var list=box.querySelector('#mkList'); if(!list) return;
+    var pos=ls(PKEY,null), marks=ls(MKEY,[]);
+    var h='';
+    if(pos&&pos.no) h+='<div class="mkitem cur" data-no="'+pos.no+'"><span class="mkno">P'+pos.no+'</span>'
+                      +'<span class="mkt">上次读到 · '+esc(titleOf(pos.no))+'</span></div>';
+    for(var i=0;i<marks.length;i++){
+      h+='<div class="mkitem" data-no="'+marks[i].no+'"><span class="mkno">P'+marks[i].no+'</span>'
+        +'<span class="mkt">'+esc(marks[i].title)+'</span>'
+        +'<button class="mkdel" type="button" data-del="'+marks[i].no+'" title="删除此标记">×</button></div>';
+    }
+    if(!h) h='<div class="mkempty">还没有标记。翻到想记住的那一页，点「＋ 标记本页」。</div>';
+    list.innerHTML=h;
+    Array.prototype.forEach.call(list.querySelectorAll('.mkitem'),function(el){
+      el.onclick=function(ev){ if(ev.target&&ev.target.className==='mkdel') return; go(parseInt(el.getAttribute('data-no'),10)); };
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('.mkdel'),function(b){
+      b.onclick=function(ev){ ev.stopPropagation(); ev.preventDefault();
+        var no=parseInt(b.getAttribute('data-del'),10);
+        ss(MKEY, ls(MKEY,[]).filter(function(x){return x.no!==no})); drawMarks();
+      };
+    });
+  }
+  var last=0, pend=0, pendT=0;
+  setInterval(function(){
+    var n=pageNo(); if(!n) return;
+    if(n!==last){ last=n; pend=n; pendT=Date.now(); return; }        /* 刚翻到新页，先观察 */
+    if(pend&&pend===n&&(Date.now()-pendT)>=1100){                    /* 同页停留够久才算「读到」 */
+      pend=0; ss(PKEY,{no:n,ts:Date.now()}); drawMarks();
+    }
+  },600);
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t&&t.id==='mkAdd'){
+      var n=pageNo(); if(!n) return;
+      var marks=ls(MKEY,[]);
+      marks=marks.filter(function(m){return m.no!==n});
+      marks.unshift({no:n,title:titleOf(n),ts:Date.now()});
+      ss(MKEY,marks); drawMarks();
+      var old=t.textContent; t.textContent='已标记 ✓';
+      setTimeout(function(){ t.textContent=old },1200);
+    }
+    if(t&&t.id==='menuBtn') setTimeout(drawMarks,80);
+  },true);
+  setTimeout(drawMarks,400);
+})();
+</script>
+</body>
+</html>
