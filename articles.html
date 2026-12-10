@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文章专区 · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: 40px 20px;
+  }
+  
+  .container { max-width: 1000px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  
+  /* ================= 优化后的标题区 ================= */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 40px; }
+  .title { font-size: 4.5rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8); }
+  .title .en { font-family: 'Georgia', serif; font-style: italic; transform: rotate(-3deg); }
+  .title .emoji { font-size: 4rem; display: inline-block; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(10deg); } }
+  .title .zh { font-size: 2.8rem; font-weight: 700; color: #0284c7; }
+  .underline { width: 60%; height: 4px; background: linear-gradient(90deg, transparent 0%, #ffb6c1 50%, transparent 100%); border-radius: 2px; margin-bottom: 10px; box-shadow: 0 0 12px rgba(255, 182, 193, 0.5); }
+  /* ================================================= */
+
+  /* 文章列表 */
+  .article-list {
+    display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px;
+  }
+  .article-card {
+    display: flex; align-items: center; justify-content: flex-start; gap: 24px;
+    background: #ffffff; border-radius: 22px; padding: 24px 30px;
+    text-decoration: none; color: #0f172a; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(3, 105, 161, 0.1); border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .article-card:hover {
+    transform: translateY(-5px); border-color: #38bdf8; box-shadow: 0 14px 32px rgba(56, 189, 248, 0.3);
+  }
+  .article-card img {
+    width: 52px; height: 52px; object-fit: contain; flex-shrink: 0;
+    transition: transform 0.3s;
+  }
+  .article-card:hover img {
+    transform: scale(1.1) rotate(5deg);
+  }
+  .article-info {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .article-title { font-size: 1.4rem; color: #0369a1; }
+  .article-desc { font-size: 0.95rem; color: #64748b; font-weight: 500; line-height: 1.5; }
+  
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700;
+    color: #0284c7; text-decoration: none; padding: 12px 28px; border-radius: 30px;
+    background: #ffffff; box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1); border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s; margin-top: 40px;
+  }
+  .back-link:hover { color: #ffffff; background: #38bdf8; transform: translateY(-2px); }
+  .back-link svg { width: 18px; height: 18px; fill: currentColor; }
+  
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
+  
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.8rem; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .title .emoji { font-size: 2.8rem; }
+    .title .zh { font-size: 2rem; }
+    .article-card { padding: 18px 20px; gap: 16px; }
+    .article-card img { width: 40px; height: 40px; }
+    .article-title { font-size: 1.2rem; }
+    .article-desc { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- 更新后的顶部标题区 -->
+    <div class="title-wrap">
+      <h1 class="title">
+        <span class="en">Articles</span>
+        <span class="emoji">📚</span>
+        <span class="zh">文章专区</span>
+      </h1>
+      <div class="underline"></div>
+    </div>
+    
+    <div class="article-list">
+      <!-- Github 指南 -->
+      <a href="https://sweetwatermelons.github.io/github.html" class="article-card">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1aaffccffe2.png" alt="GitHub">
+        <div class="article-info">
+          <span class="article-title">GitHub 使用指南</span>
+          <span class="article-desc">从零开始学习如何使用全球最大的代码托管平台</span>
+        </div>
+      </a>
+      
+      <!-- Markdown 指南 -->
+      <a href="https://sweetwatermelons.github.io/markdown.html" class="article-card">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1ab0797e2c4.png" alt="Markdown">
+        <div class="article-info">
+          <span class="article-title">Markdown 使用指南</span>
+          <span class="article-desc">掌握轻量级标记语言，让排版变得极其简单</span>
+        </div>
+      </a>
+      
+      <!-- HTML 指南 -->
+      <a href="https://sweetwatermelons.github.io/html.html" class="article-card">
+        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1ab0c771d07.png" alt="HTML">
+        <div class="article-info">
+          <span class="article-title">HTML 使用指南</span>
+          <span class="article-desc">学习网页开发的基础骨架，构建你自己的网页</span>
+        </div>
+      </a>
+    </div>
+    
+    <a href="https://sweetwatermelons.github.io/" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> 返回首页
+    </a>
+    <div class="footer-text">sweet🍉的小站 · 文章专区</div>
+  </div>
+</body>
+</html>
