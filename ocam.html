@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>oCam 录屏录音软件 · sweet🍉的小站</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 40px 20px; overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 800px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* 顶部软件图标 */
+  .app-icon {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.4));
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.05); }
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 25px; text-align: center; }
+  .title {
+    font-size: 3rem; font-weight: 900;
+    color: #0f172a;
+    text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    color: #0284c7;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .underline {
+    width: 50%; height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%);
+    border-radius: 2px; margin-top: 20px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+  }
+
+  /* 置顶下载按钮 */
+  .download-btn-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 22px 32px;
+    background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 100%);
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-decoration: none;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 0 #075985, 0 12px 25px rgba(2, 132, 199, 0.3);
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 30px;
+  }
+  .download-btn-top:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #075985, 0 18px 30px rgba(2, 132, 199, 0.5);
+    background: linear-gradient(90deg, #0369a1 0%, #38bdf8 100%);
+  }
+  .download-btn-top:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #075985, 0 5px 15px rgba(2, 132, 199, 0.3);
+  }
+
+  /* 内容卡片 */
+  .content-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 35px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    margin-bottom: 30px;
+  }
+
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 6px;
+    height: 24px;
+    background: #0284c7;
+    border-radius: 3px;
+  }
+
+  .content-card p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #334155;
+    margin-bottom: 16px;
+  }
+  .content-card .highlight {
+    color: #0284c7;
+    font-weight: 700;
+  }
+
+  /* 详细步骤列表 */
+  .step-list {
+    list-style: none;
+    margin-bottom: 30px;
+  }
+  .step-list li {
+    position: relative;
+    padding-left: 36px;
+    margin-bottom: 16px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #334155;
+  }
+  .step-list li::before {
+    content: counter(step-counter);
+    counter-increment: step-counter;
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 24px;
+    height: 24px;
+    background: #e0f2fe;
+    color: #0284c7;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .step-list {
+    counter-reset: step-counter;
+  }
+
+  /* 图片展示区：尺寸加大，单列排列 */
+  .image-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+
+  .img-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+  }
+
+  .img-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .img-caption {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0284c7;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    margin-top: 10px;
+  }
+
+  .back-link:hover {
+    color: #ffffff;
+    background: #38bdf8;
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .back-link svg { width: 18px; height: 18px; fill: #38bdf8; transition: fill 0.3s; }
+  .back-link:hover svg { fill: #ffffff; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .title { font-size: 2.2rem; }
+    .subtitle { font-size: 0.95rem; }
+    .content-card { padding: 24px 20px; }
+    .app-icon { width: 70px; height: 70px; }
+    .download-btn-top { padding: 16px 20px; font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 软件图标 -->
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a86e9764dc.ico" alt="oCam" class="app-icon">
+
+    <div class="title-wrap">
+      <h1 class="title">oCam</h1>
+      <div class="subtitle">— 免费且强大的录屏与录音工具 —</div>
+      <div class="underline"></div>
+    </div>
+
+    <!-- 置顶下载按钮 -->
+    <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/sweetwatermelons.github.io/releases/download/oCam/oCam.exe" class="download-btn-top">
+      点击下载
+    </a>
+
+    <div class="content-card">
+      <!-- 软件介绍 -->
+      <div class="section-title">软件介绍</div>
+      <p>
+        <span class="highlight">oCam</span> 是一款功能强大且完全免费的屏幕录制与音频捕捉软件。无论是制作教学视频、录制游戏高光时刻，还是仅仅想保存电脑播放的音频，它都能轻松胜任。
+      </p>
+      <p>
+        软件界面简洁直观，支持全屏、区域、游戏画面以及音频的高质量录制。它内置了丰富的编码器选项，让您可以根据需求灵活控制输出文件的大小与画质。
+      </p>
+
+      <!-- 详细使用说明 -->
+      <div class="section-title" style="margin-top: 40px;">详细使用说明</div>
+      <ul class="step-list">
+        <li><strong>下载与安装：</strong>点击上方按钮下载安装包，解压后双击运行 “oCam.exe”，根据提示完成安装。</li>
+        <li><strong>选择录制模式：</strong>打开软件后，在主界面点击“录制”下拉菜单。您可以选择“屏幕录制”、“游戏录制”或“音频录制”。</li>
+        <li><strong>调整录制区域：</strong>如果选择屏幕录制，可以通过鼠标拖拽调整需要录制的区域大小；游戏录制则通常会自动识别全屏游戏。</li>
+        <li><strong>设置音频来源：</strong>在录制前，点击麦克风图标，可以选择录制“系统声音”还是“麦克风声音”，或者两者同时录制。</li>
+        <li><strong>开始与结束：</strong>点击界面上的“录制”按钮（或按快捷键 <strong>F2</strong>）开始录制。录制完成后，按 <strong>F2</strong> 停止。录制好的文件会自动保存在您设置的文件夹中。</li>
+      </ul>
+
+      <!-- 截图展示区 -->
+      <div class="section-title" style="margin-top: 40px;">界面与功能展示</div>
+      
+      <div class="image-gallery">
+        <!-- 软件主界面 -->
+        <div class="img-item">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a877083f60.png" alt="软件主界面">
+          <div class="img-caption">oCam 简洁直观的主界面</div>
+        </div>
+
+        <!-- 设置菜单 -->
+        <div class="img-item">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a87b71fac6.png" alt="设置菜单">
+          <div class="img-caption">强大的参数设置菜单</div>
+        </div>
+
+        <!-- 可录制的文件类型 -->
+        <div class="img-item">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a87e243e0e.png" alt="可录制的视频文件类型">
+          <div class="img-caption">支持丰富的视频编码格式导出</div>
+        </div>
+
+        <!-- 可录制的音频类型 -->
+        <div class="img-item">
+          <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a894182bb8.png" alt="可录制的音频类型">
+          <div class="img-caption">支持录制系统声音与麦克风音频</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      返回小工具
+    </a>
+
+    <div class="footer-text">sweet🍉的小站 · oCam</div>
+  </div>
+
+</body>
+</html>
