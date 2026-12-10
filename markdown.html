@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markdown 使用指南 · sweet🍉的小站</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#2b2a28;
+  background:radial-gradient(1200px 700px at 50% -10%,#fdfbf6 0%,#efe9df 45%,#e2d9cb 100%);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:#8a5a2b}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:18px 18px 8px;flex:1;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.5px}
+.brand span{font-size:12px;color:#8b8377}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);
+  color:#4a443c;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;
+  transition:.18s;font-family:inherit
+}
+.btn:hover{border-color:#b9a98f;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(180deg,#4d4438,#342d24);color:#fdf8ef;border-color:#342d24}
+
+.bookstage{perspective:2400px;perspective-origin:50% 42%;flex:1;display:flex;margin-top:4px}
+.book{
+  position:relative;width:100%;display:grid;grid-template-columns:1fr 1fr;
+  height:calc(100vh - 210px);min-height:440px;max-height:900px;
+  background:linear-gradient(90deg,#fffdf8,#fbf6ec 48%,#f6efe2 52%,#fffdf8);
+  border-radius:14px;
+  box-shadow:0 30px 60px -24px rgba(72,55,32,.45),0 2px 0 #fff inset,0 0 0 1px rgba(120,100,70,.14);
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);
+}
+.book.rockNext{transform:rotateY(-1.6deg) translateZ(-8px)}
+.book.rockPrev{transform:rotateY(1.6deg) translateZ(-8px)}
+.book::after{
+  content:'';position:absolute;left:50%;top:12px;bottom:12px;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(120,100,70,.28) 12%,rgba(120,100,70,.28) 88%,transparent);
+  transform:translateX(-.5px);pointer-events:none;z-index:3
+}
+.page{position:relative;padding:26px 30px 46px;overflow-y:auto;overscroll-behavior:contain}
+.page.left{border-radius:14px 4px 4px 14px}
+.page.right{border-radius:4px 14px 14px 4px}
+.page::-webkit-scrollbar{width:7px}
+.page::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.pgtag{display:inline-block;font-size:11px;letter-spacing:1px;color:#9a7a4e;border:1px solid #e2d3b8;background:#fdf7ea;border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.page h2{margin:2px 0 14px;font-size:19px;line-height:1.35;color:#3a332a;font-weight:700}
+.page h3{margin:18px 0 8px;font-size:14.5px;color:#6b5334;font-weight:700}
+.page p{margin:0 0 10px;font-size:13.6px;line-height:1.85;color:#403a33}
+.page ul,.page ol{margin:0 0 12px;padding-left:20px}
+.page li{margin:4px 0;font-size:13.4px;line-height:1.8}
+.page strong{color:#2f2a23}
+.page code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.4px;font-family:ui-monospace,Consolas,"Courier New",monospace;color:#8a4b1f}
+.page pre{background:#2f2a24;color:#f2ead9;border-radius:10px;padding:13px 15px;overflow:auto;margin:0 0 12px;box-shadow:0 8px 20px -14px #000}
+.page pre code{background:none;border:0;color:inherit;padding:0;font-size:12.3px;line-height:1.7}
+.page table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12.9px}
+.page th,.page td{border:1px solid #e4dac7;padding:6px 9px;text-align:left;vertical-align:top}
+.page th{background:#f7efdf;color:#6b5334;font-weight:600}
+.page blockquote{margin:0 0 12px;padding:8px 13px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;border-radius:0 8px 8px 0;font-size:13.3px}
+.page hr{border:0;border-top:1px dashed #e0d5c1;margin:14px 0}
+.page img{max-width:100%;border-radius:8px}
+.pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f;letter-spacing:1px}
+
+.flipper{
+  position:absolute;top:0;left:50%;width:50%;height:100%;
+  transform-style:preserve-3d;transform-origin:left center;
+  transform:rotateY(0deg);pointer-events:none;z-index:6;display:none;
+  will-change:transform
+}
+.flipper.on{display:block}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:26px 30px 46px;overflow:hidden;
+  background:linear-gradient(270deg,#fffdf8,#fbf6ec 60%,#f5ecdd);
+  box-shadow:0 8px 30px -10px rgba(60,45,25,.35)
+}
+.face.front{border-radius:4px 14px 14px 4px}
+.face.back{transform:rotateY(180deg);border-radius:14px 4px 4px 14px;background:linear-gradient(90deg,#f5ecdd,#fbf6ec 40%,#fffdf8)}
+.face .pgtag{font-size:11px}
+.face h2{margin:2px 0 12px;font-size:19px;line-height:1.35;color:#3a332a}
+.face h3{margin:16px 0 7px;font-size:14px;color:#6b5334}
+.face p{margin:0 0 9px;font-size:13.4px;line-height:1.82;color:#403a33}
+.face ul,.face ol{margin:0 0 11px;padding-left:19px}
+.face li{margin:4px 0;font-size:13.2px;line-height:1.78}
+.face code{background:#f3ece0;border:1px solid #e6dcc9;border-radius:4px;padding:1px 5px;font-size:12.2px;font-family:ui-monospace,Consolas,monospace;color:#8a4b1f}
+.face pre{background:#2f2a24;color:#f2ead9;border-radius:9px;padding:12px 14px;overflow:hidden;margin:0 0 11px}
+.face pre code{background:none;border:0;color:inherit;padding:0;font-size:12.1px;line-height:1.65}
+.face table{width:100%;border-collapse:collapse;margin:0 0 11px;font-size:12.7px}
+.face th,.face td{border:1px solid #e4dac7;padding:5px 8px;text-align:left}
+.face th{background:#f7efdf;color:#6b5334}
+.face blockquote{margin:0 0 11px;padding:7px 12px;border-left:3px solid #d9b877;background:#fdf7e9;color:#5a5044;font-size:13.1px}
+.face .pgno{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#b3a68f}
+#shade{
+  position:absolute;inset:0;pointer-events:none;z-index:7;border-radius:4px 14px 14px 4px;
+  background:linear-gradient(90deg,rgba(60,45,25,.85),rgba(60,45,25,0) 55%);
+  opacity:0;mix-blend-mode:multiply
+}
+
+.navbar{display:flex;align-items:center;gap:12px;padding:14px 4px 6px}
+.pbar{flex:1;height:5px;background:rgba(150,132,105,.22);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#8a6a3c);border-radius:99px;transition:width .35s ease}
+.ptext{font-size:12px;color:#8b8377;min-width:96px;text-align:center}
+footer.bot{padding:6px 4px 22px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.backlink{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:11px;padding:9px 18px;font-size:13.5px;transition:.18s;
+  box-shadow:0 6px 18px -14px rgba(70,50,25,.9)
+}
+.backlink:hover{border-color:#b9a98f;transform:translateY(-2px);color:#2f2a23}
+.backlink b{font-weight:600}
+.hint{font-size:11.5px;color:#a89c88;text-align:center;padding-bottom:10px}
+
+#mask{position:fixed;inset:0;background:rgba(40,32,22,.42);opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#mask.show{opacity:1;pointer-events:auto}
+#drawer{
+  position:fixed;top:0;left:0;bottom:0;width:330px;max-width:86vw;z-index:21;
+  background:linear-gradient(180deg,#fffdf8,#f7f0e4);box-shadow:22px 0 50px -30px rgba(40,30,15,.8);
+  transform:translateX(-102%);transition:transform .3s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;padding:18px 16px 16px
+}
+#drawer.open{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dhead h3{margin:0;font-size:15px;color:#43392c}
+.dclose{margin-left:auto;border:0;background:none;font-size:20px;color:#a99b84;cursor:pointer}
+#sInput{
+  width:100%;border:1px solid #e0d5c1;background:#fff;border-radius:10px;padding:9px 12px;
+  font-size:13px;font-family:inherit;color:#3a332a;outline:none
+}
+#sInput:focus{border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.18)}
+.sbar{display:flex;gap:8px;margin-bottom:10px}
+#sHist{min-height:26px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.hlabel{font-size:11px;color:#a89c88;margin-right:2px}
+.hempty{font-size:11.5px;color:#b3a68f}
+.hitem{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#5a5044;
+  background:#f4ecdd;border:1px solid #e6dcc9;border-radius:999px;padding:3px 8px 3px 10px;cursor:pointer
+}
+.hitem:hover{background:#efe4d0}
+.hdel{font-style:normal;font-size:13px;color:#b3a68f;padding:0 2px;cursor:pointer}
+.hdel:hover{color:#b4553c}
+.hclear{border:0;background:none;font-size:11.5px;color:#a2705a;cursor:pointer;text-decoration:underline;padding:2px 4px;font-family:inherit}
+#sRes{flex:1;overflow-y:auto;margin-top:2px}
+.sempty{font-size:12.5px;color:#a89c88;padding:8px 2px}
+.scount{font-size:11.5px;color:#a89c88;margin-bottom:8px}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:8px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.srow:hover{background:#f6efdf;border-color:#e6dcc9}
+.sno{font-size:11px;color:#b09763;min-width:20px;text-align:center;border:1px solid #e2d3b8;border-radius:6px;padding:1px 0;background:#fdf7ea}
+.stitle{font-size:13px;color:#3f382f}
+.stag{font-size:11px;color:#a89c88;margin-top:2px}
+.dgroup{margin-bottom:6px}
+.dgtag{font-size:11px;color:#a88a5c;letter-spacing:1px;margin:10px 0 4px}
+.dtoc{font-size:12.8px;color:#4a443c;padding:6px 9px;border-radius:8px;cursor:pointer}
+.dtoc:hover{background:#f2e9d8}
+mark{background:#ffe9a8;padding:0 1px;border-radius:2px}
+
+@media(max-width:880px){
+  .wrap{padding:12px 12px 4px}
+  .book{grid-template-columns:1fr;height:calc(100vh - 220px);min-height:400px}
+  .page.left{display:none}
+  .page.right{border-radius:14px;padding:20px 18px 42px}
+  .flipper{display:none!important}
+  .book::after{display:none}
+  .navbar{gap:8px}
+  .ptext{min-width:74px;font-size:11.5px}
+}
+
+/* ===== r13 说明书补丁：无翻页音效 / 翻页全程无明暗变化 / 页码固定页底 / 放大镜 / 阅读标记 ===== */
+#soundBtn{display:none!important}
+#shade{display:none!important}
+body{
+  font-family:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"kern" 1,"liga" 1;letter-spacing:.12px
+}
+.page h2,.face h2{font-family:"Noto Serif SC","Songti SC",Georgia,"STSong",serif!important;letter-spacing:.4px}
+.page p,.face p{line-height:1.96!important;letter-spacing:.22px}
+.page{display:flex!important;flex-direction:column;overflow:hidden!important;padding-bottom:18px!important}
+#bodyL,#bodyR{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar{width:7px}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb{background:#d9cdb9;border-radius:6px}
+.page .pgno{position:static!important;flex:0 0 auto;margin-top:10px;padding-top:9px;border-top:1px dashed #ece1cd;text-align:center}
+#sBtn{display:inline-flex!important;align-items:center;justify-content:center;padding:0 12px!important;line-height:1}
+#sBtn svg{display:block}
+.mkbox{margin-top:14px;border-top:1px dashed #e6dcc9;padding-top:12px}
+.mkhead{display:flex;align-items:center;gap:10px;font-size:13px;color:#43392c;margin-bottom:8px}
+.mkhead b{font-size:13px;font-weight:600;letter-spacing:.3px}
+#mkAdd{margin-left:auto;border:1px solid #d8cdbb;background:linear-gradient(180deg,#fffdf9,#f3ece1);color:#4a443c;
+  border-radius:9px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.16s}
+#mkAdd:hover{border-color:#b9a98f;color:#2f2a23}
+.mklist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.mkitem{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e8dfcd;border-radius:9px;
+  background:#fffdf7;cursor:pointer;transition:.16s}
+.mkitem:hover{border-color:#cdb894;background:#fff9ec;transform:translateX(2px)}
+.mkitem.cur{background:linear-gradient(180deg,#fff6e3,#fdf0d8);border-color:#e0c89a}
+.mkno{flex:0 0 auto;font-size:10.5px;color:#9a7a4e;background:#f7efdf;border:1px solid #e6dcc9;border-radius:6px;padding:1px 5px}
+.mkt{flex:1 1 auto;font-size:12px;color:#463f36;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkdel{flex:0 0 auto;border:0;background:none;color:#b09a80;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.mkdel:hover{color:#a2705a}
+.mkempty{font-size:11.5px;color:#a89c88;line-height:1.7}
+
+#drawer{overflow-y:auto;overscroll-behavior:contain}
+#mkbox{flex:0 0 auto}
+.byline{flex:1 0 100%;text-align:center;font-size:11px;color:#a89c88;letter-spacing:.6px;margin-top:2px}
+
+/* r14 滚动条完全隐形（仍可滚动，不占位不显示） */
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL,#bodyR,.page{scrollbar-width:none!important;-ms-overflow-style:none!important}
+#bodyL::-webkit-scrollbar,#bodyR::-webkit-scrollbar,.page::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+#bodyL::-webkit-scrollbar-thumb,#bodyR::-webkit-scrollbar-thumb,.page::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
+.mklist,#drawer{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.mklist::-webkit-scrollbar,#drawer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+
+/* r15 顶部外链按钮 */
+.extbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.extbar .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 15px;font-size:13px}
+.extbar .btn:hover{color:#3a352e}
+.book{height:calc(100vh - 252px)!important}
+@media(max-width:880px){.book{height:calc(100vh - 262px)!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="extbar"><a class="btn" href="https://sweetwatermelons.github.io/markdowneditor.html" target="_blank" rel="noopener">Markdown 在线编辑器</a></div>
+  <header class="top">
+    <div class="brand"><h1>Markdown 使用指南</h1><span>从入门到实战 · 一本翻着看的书</span></div>
+    <div class="tools">
+      <button class="btn" id="soundBtn" title="翻页音效">🔊</button>
+      <button class="btn" id="menuBtn">目录 / 搜索</button>
+      <button class="btn" id="fsBtn" title="全屏">⛶</button>
+    </div>
+  </header>
+  <div class="bookstage">
+    <div class="book" id="book">
+      <div class="page left"><span class="pgtag" id="tagL"></span><h2 id="titleL"></h2><div id="bodyL"></div><div class="pgno" id="noL"></div></div>
+      <div class="page right"><span class="pgtag" id="tagR"></span><h2 id="titleR"></h2><div id="bodyR"></div><div class="pgno" id="noR"></div></div>
+      <div class="flipper" id="flipper"><div class="face front" id="faceFront"></div><div class="face back" id="faceBack"></div></div>
+      <div id="shade"></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <button class="btn" id="prevBtn">‹ 上一页</button>
+    <div class="ptext" id="ptext"></div>
+    <div class="pbar"><i id="pbarFill"></i></div>
+    <button class="btn primary" id="nextBtn">下一页 ›</button>
+  </div>
+  <div class="hint">快捷键：← → 翻页 · / 打开搜索 · Esc 关闭</div>
+</div>
+<footer class="bot"><a class="backlink" href="https://sweetwatermelons.github.io/articles.html">← <b>返回文章广场</b></a><div class="byline">Markdown 使用指南 · sweet🍉的小站</div></footer>
+<div id="mask"></div>
+<aside id="drawer">
+  <div class="dhead"><h3>目录 / 搜索</h3><button class="dclose" id="dclose">×</button></div>
+  <div class="sbar"><input id="sInput" placeholder="输入关键词，粗略搜索全书"><button class="btn" id="sBtn" title="搜索全书" aria-label="搜索全书"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.6 15.6 21 21"/></svg></button></div>
+  <div id="sHist"></div>
+  <div id="sRes"></div>
+</aside>
+<div id="src" style="display:none">
+<article class="pg" data-no="1" data-tag="基础" data-title="Markdown 是什么">
+<p>Markdown 是一种用<strong>纯文本</strong>写成的轻量级标记语言，由 John Gruber 在 2004 年发布。它的核心思想只有一句话：<strong>用最少的符号，让纯文本自带结构</strong>。</p>
+<p>你写的是这样的文本：</p>
+<pre><code># 项目说明
+
+这是一个**演示**，包含：
+- 一段简介
+- 一份清单
+
+``` 代码块 ```</code></pre>
+<p>渲染出来是一份带标题、粗体和列表的文档。<strong>源文件仍然是纯文本</strong>，用记事本就能打开，用 Git 可以逐行对比，二十年后依然能读。</p>
+<h3>为什么值得学</h3>
+<ul>
+<li>写一次，到处渲染：GitHub、语雀、飞书、Notion、Typora、VS Code、WordPress 都支持。</li>
+<li>专注内容：不用像 Word 那样调字号、调行距、和样式打架。</li>
+<li>可版本管理：纯文本才有真正的 diff，改了什么一眼看清。</li>
+<li>寿命长：不会因为软件升级而打不开。</li>
+</ul>
+<h3>常见使用场景</h3>
+<ul>
+<li>代码仓库的 README、Issue、Pull Request 描述</li>
+<li>技术文档、API 说明、产品需求文档</li>
+<li>个人笔记、博客草稿、论文草稿</li>
+<li>几乎所有的 AI 对话内容</li>
+</ul>
+<blockquote>一句话总结：Markdown 不是排版工具，而是<strong>把内容结构表达清楚的约定</strong>。</blockquote>
+</article>
+<article class="pg" data-no="2" data-tag="基础" data-title="标题与层级">
+<p>标题用井号 <code>#</code> 表示，一共六级。<strong>井号后有空格</strong>，这是最容易漏掉的一点。</p>
+<pre><code># 一级标题（通常整篇只出现一次）
+## 二级标题
+### 三级标题
+#### 四级标题
+##### 五级标题
+###### 六级标题</code></pre>
+<h3>层级使用建议</h3>
+<ul>
+<li>一级标题留给文档标题，正文里不要跳级使用。</li>
+<li>层级顺序按 1 → 2 → 3 递进，不要从二级直接跳到四级。</li>
+<li>标题即大纲：写完回头看标题列表，应当能读懂全文结构。</li>
+</ul>
+<h3>另一种写法</h3>
+<p>一级和二级标题还可以用下划线写法，但只支持两级，实际很少用：</p>
+<pre><code>一级标题
+========
+
+二级标题
+--------</code></pre>
+<blockquote>注意：<code>#标题</code>（井号后无空格）在多数解析器里<strong>不会</strong>被识别为标题，只会原样显示。GitHub 风格严格要求空格。</blockquote>
+</article>
+<article class="pg" data-no="3" data-tag="基础" data-title="段落、换行与空白">
+<p>Markdown 里，<strong>连续的空行才表示分段</strong>，单个换行在渲染时通常被合并成空格。这是初学者最常困惑的地方。</p>
+<pre><code>第一段的第一行
+第一段的第二行（渲染后仍在同一段）
+
+第二段（前面有空行，所以另起一段）</code></pre>
+<h3>强制换行</h3>
+<ul>
+<li>行尾加两个空格再回车 —— 传统写法，但空格看不见，容易丢失。</li>
+<li>行尾加反斜杠 <code>\</code> —— 更明确，推荐。</li>
+<li>直接插入 <code>&lt;br&gt;</code> 标签 —— 可行，但纯 Markdown 场景尽量避免。</li>
+</ul>
+<pre><code>第一行\
+第二行（这里会强制换行）</code></pre>
+<h3>空行规则</h3>
+<p>块级元素（标题、列表、代码块、表格、引用）<strong>前后最好各留一个空行</strong>。这不是语法强制要求，但能让所有解析器行为一致，也方便人阅读源码。</p>
+</article>
+<article class="pg" data-no="4" data-tag="文本" data-title="强调：粗体与斜体">
+<p>三种强调符号：星号、下划线、波浪号。星号最通用，不会和单词内部的字符冲突。</p>
+<pre><code>**粗体**        → 粗体
+*斜体*          → 斜体
+***粗斜体***    → 粗斜体
+~~删除线~~      → 删除线</code></pre>
+<h3>为什么优先用星号</h3>
+<p>下划线写法 <code>_斜体_</code> 在遇到 <code>snake_case_name</code> 这类变量名时会被误解析，把下划线之间的内容变成斜体。<strong>统一用星号可以避免 90% 的意外</strong>。</p>
+<h3>嵌套与边界</h3>
+<ul>
+<li>强调符号与被强调文字之间不能有空格：<code>** 错误 **</code> 不生效。</li>
+<li>中文内容里，星号紧贴汉字即可，不必额外加空格。</li>
+<li>需要在正文里显示星号本身时用反斜杠转义：<code>\*</code>。</li>
+</ul>
+<pre><code>这是**重点**，这是*强调语气*，这是~~已经废弃的方案~~。</code></pre>
+</article>
+<article class="pg" data-no="5" data-tag="文本" data-title="列表：无序、有序与嵌套">
+<p>无序列表用 <code>-</code>、<code>+</code> 或 <code>*</code>，有序列表用数字加点。符号后面必须有空格。</p>
+<pre><code>- 苹果
+- 香蕉
+- 橙子
+
+1. 打开文件
+2. 修改内容
+3. 保存退出</code></pre>
+<h3>嵌套</h3>
+<p>子项需要<strong>缩进两个或四个空格</strong>。缩进不足会导致列表断裂：</p>
+<pre><code>- 一级项目
+  - 二级项目
+    - 三级项目
+- 另一个一级项目</code></pre>
+<h3>有序列表的编号</h3>
+<p>数字可以全部写 <code>1.</code>，渲染时会自动编号。这样做的好处是插入或删除条目时不用重排数字：</p>
+<pre><code>1. 第一步
+1. 第二步
+1. 第三步</code></pre>
+<h3>任务列表</h3>
+<pre><code>- [x] 已完成的事项
+- [ ] 待办事项
+- [ ] 另一个待办</code></pre>
+<p>任务列表在 GitHub、Obsidian、Typora 中会渲染成可勾选的复选框。</p>
+<h3>列表里放段落或代码</h3>
+<p>在列表项的续行前留出与内容对齐的缩进，就能在列表里嵌套段落和代码块：</p>
+<pre><code>- 说明文字
+
+  这是同一列表项内的第二段。
+
+  ```
+  代码块
+  ```</code></pre>
+</article>
+<article class="pg" data-no="6" data-tag="文本" data-title="链接：行内、引用与锚点">
+<p>链接的标准写法是方括号包住文字、圆括号包住地址：</p>
+<pre><code>[显示文字](https://example.com)
+
+[带标题的链接](https://example.com "鼠标悬停时显示")</code></pre>
+<h3>引用式链接</h3>
+<p>同一个地址在文中多次出现时，用引用式可以集中管理：</p>
+<pre><code>参考 [官方文档][docs] 与 [语法说明][docs]。
+
+[docs]: https://example.com/docs</code></pre>
+<h3>页内锚点</h3>
+<p>指向本文档的某个标题，直接把标题转成小写并用连字符连接：</p>
+<pre><code>跳转到 [安装步骤](#安装步骤)
+跳转到 [Getting Started](#getting-started)</code></pre>
+<h3>自动链接</h3>
+<pre><code>&lt;https://example.com&gt;
+&lt;someone@example.com&gt;</code></pre>
+<h3>相对路径与绝对路径</h3>
+<ul>
+<li>同目录文件：<code>[说明](README.md)</code></li>
+<li>上级目录：<code>[说明](../docs/README.md)</code></li>
+<li>图片同理，路径规则完全一致。</li>
+</ul>
+</article>
+<article class="pg" data-no="7" data-tag="文本" data-title="图片与图注">
+<p>图片就是前面多一个感叹号：</p>
+<pre><code>![替代文字](图片地址)
+
+![替代文字](图片地址 "图片标题")</code></pre>
+<h3>替代文字不是可选项</h3>
+<p>替代文字在图片加载失败、屏幕阅读器朗读、搜索引擎索引时都会用到。<strong>写一句描述，而不是写 image 或图片</strong>。</p>
+<pre><code>好：![提交按钮位于窗口右下角](btn.png)
+差：![图片](btn.png)</code></pre>
+<h3>控制尺寸</h3>
+<p>标准 Markdown 不支持指定宽高。需要控制尺寸时混写 HTML：</p>
+<pre><code>&lt;img src="chart.png" width="420" alt="趋势图"&gt;</code></pre>
+<h3>图注的常见做法</h3>
+<p>Markdown 没有原生图注语法。惯用做法是图片下面单独一行斜体文字：</p>
+<pre><code>![架构图](arch.png)
+
+*图 1：请求从网关进入后依次经过鉴权、路由与限流。*</code></pre>
+<h3>引用式图片</h3>
+<pre><code>![示意图][pic]
+
+[pic]: https://example.com/a.png "示意"</code></pre>
+</article>
+<article class="pg" data-no="8" data-tag="文本" data-title="引用与嵌套引用">
+<p>行首加 <code>&gt;</code> 就是引用块，适合放原文摘录、注意事项、他人观点。</p>
+<pre><code>&gt; 这是一段引用。
+&gt; 同一块内的多行可以连续写。</code></pre>
+<h3>嵌套</h3>
+<pre><code>&gt; 外层引用
+&gt;
+&gt; &gt; 内层引用，用两个尖括号</code></pre>
+<h3>引用里放其他元素</h3>
+<p>引用块内部可以正常使用列表、代码、标题：</p>
+<pre><code>&gt; **注意**
+&gt;
+&gt; - 先备份
+&gt; - 再执行
+&gt;
+&gt; ```bash
+&gt; cp a.txt a.txt.bak
+&gt; ```</code></pre>
+<h3>GitHub 的提示框语法</h3>
+<p>GitHub 支持在引用里加类型标记，渲染成彩色提示框：</p>
+<pre><code>&gt; [!NOTE]
+&gt; 有用的补充信息。
+
+&gt; [!WARNING]
+&gt; 可能造成数据丢失的操作。</code></pre>
+<p>可用类型包括 NOTE、TIP、IMPORTANT、WARNING、CAUTION 五种。</p>
+</article>
+<article class="pg" data-no="9" data-tag="代码" data-title="行内代码">
+<p>用单个反引号包裹，表示这是代码、命令、文件名或变量名：</p>
+<pre><code>执行 `npm install` 安装依赖，然后修改 `config.json`。</code></pre>
+<h3>内容里有反引号怎么办</h3>
+<p>用两个反引号包裹，并在内容两端各留一个空格：</p>
+<pre><code>`` 代码里有 ` 反引号 ``</code></pre>
+<h3>什么时候该用行内代码</h3>
+<ul>
+<li>函数名、变量名、类名：<code>getUserName()</code></li>
+<li>命令与参数：<code>git commit -m</code></li>
+<li>文件名与路径：<code>src/main.js</code></li>
+<li>键名、状态值、固定枚举：<code>status: 200</code></li>
+</ul>
+<p>不该用的情况：普通名词、产品名、按钮名称。这些用粗体或正常文字即可，满屏反引号反而难读。</p>
+</article>
+<article class="pg" data-no="10" data-tag="代码" data-title="代码块与语言标注">
+<p>三个反引号开始、三个反引号结束，开始那行写语言名以启用语法高亮：</p>
+<pre><code>```python
+def greet(name):
+    return f"Hello, {name}"
+```</code></pre>
+<h3>常用语言标记</h3>
+<table>
+<thead><tr><th>标记</th><th>语言</th><th>标记</th><th>语言</th></tr></thead>
+<tbody>
+<tr><td>js</td><td>JavaScript</td><td>py</td><td>Python</td></tr>
+<tr><td>ts</td><td>TypeScript</td><td>java</td><td>Java</td></tr>
+<tr><td>html</td><td>HTML</td><td>css</td><td>CSS</td></tr>
+<tr><td>bash</td><td>Shell</td><td>json</td><td>JSON</td></tr>
+<tr><td>sql</td><td>SQL</td><td>diff</td><td>差异对比</td></tr>
+</tbody>
+</table>
+<h3>缩进式代码块</h3>
+<p>四个空格缩进也能形成代码块，但无法标注语言，也会和列表缩进冲突。<strong>一律用围栏写法</strong>。</p>
+<h3>diff 的用法</h3>
+<pre><code>```diff
+- 删除的行
++ 新增的行
+  未变动的行
+```</code></pre>
+<p>渲染后新增行是绿的，删除行是红的，看改动一目了然。</p>
+</article>
+<article class="pg" data-no="11" data-tag="结构" data-title="表格">
+<p>用竖线分隔单元格，第二行用于设定对齐方式：</p>
+<pre><code>| 名称 | 类型 | 默认值 |
+|------|------|--------|
+| host | 字符串 | localhost |
+| port | 数字 | 8080 |</code></pre>
+<h3>对齐控制</h3>
+<pre><code>| 左对齐 | 居中 | 右对齐 |
+|:-------|:----:|-------:|
+| a      | b    | c      |</code></pre>
+<ul>
+<li><code>:---</code> 左对齐（默认）</li>
+<li><code>:---:</code> 居中</li>
+<li><code>---:</code> 右对齐</li>
+</ul>
+<h3>表格的硬限制</h3>
+<p>标准 Markdown 表格<strong>不支持</strong>：合并单元格、单元格内换行、列表嵌套、列宽控制。遇到这些需求只能改用 HTML 表格或改写结构。</p>
+<h3>什么时候别用表格</h3>
+<p>如果每个单元格都要写一整句话，表格会比段落更难读。此时改用小标题加列表更清楚。</p>
+</article>
+<article class="pg" data-no="12" data-tag="结构" data-title="分隔线、转义与特殊字符">
+<p>三个以上的星号、减号或下划线独占一行，就是分隔线：</p>
+<pre><code>---
+
+***
+
+___</code></pre>
+<blockquote>注意：<code>---</code> 紧跟在文字下方时会被识别成二级标题的下划线，务必<strong>前后各留一个空行</strong>。</blockquote>
+<h3>转义</h3>
+<p>需要原样显示这些符号时，前面加反斜杠：</p>
+<pre><code>\*   \_   \#   \[   \]   \(   \)   \`   \|   \\</code></pre>
+<h3>HTML 实体的用法</h3>
+<ul>
+<li><code>&amp;lt;</code> 显示小于号，<code>&amp;gt;</code> 显示大于号</li>
+<li><code>&amp;nbsp;</code> 插入不换行空格</li>
+<li><code>&amp;copy;</code> 版权符号，<code>&amp;times;</code> 乘号</li>
+</ul>
+<p>写公式、写代码片段时，尖括号必须转义，否则会被当成 HTML 标签吞掉。</p>
+</article>
+<article class="pg" data-no="13" data-tag="进阶" data-title="HTML 混写">
+<p>Markdown 允许直接嵌 HTML，这是它的逃生舱：标准语法做不到的事，用 HTML 补。</p>
+<pre><code>&lt;details&gt;
+&lt;summary&gt;点击展开详细说明&lt;/summary&gt;
+
+这里是折叠起来的内容。
+
+&lt;/details&gt;</code></pre>
+<h3>实用的几个标签</h3>
+<ul>
+<li><code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code>：折叠面板，适合放长日志</li>
+<li><code>&lt;br&gt;</code>：强制换行</li>
+<li><code>&lt;img width="..."&gt;</code>：控制图片尺寸</li>
+<li><code>&lt;kbd&gt;</code>：键盘按键样式，如 <kbd>Ctrl</kbd>+<kbd>C</kbd></li>
+<li><code>&lt;sub&gt;</code> / <code>&lt;sup&gt;</code>：下标与上标，写化学式、脚注标记</li>
+</ul>
+<h3>限制</h3>
+<p>出于安全，GitHub、语雀等平台会过滤 <code>script</code>、<code>iframe</code>、<code>style</code> 以及事件属性。<strong>不要把 Markdown 当成网页来写</strong>，混写只用于补足结构。</p>
+<pre><code>水的化学式是 H&lt;sub&gt;2&lt;/sub&gt;O，质能方程是 E=mc&lt;sup&gt;2&lt;/sup&gt;。</code></pre>
+</article>
+<article class="pg" data-no="14" data-tag="进阶" data-title="脚注、定义列表与扩展语法">
+<p>标准 Markdown 只有基础语法。下面这些来自扩展规范（GFM、PHP Markdown Extra、CommonMark 扩展），支持度因平台而异。</p>
+<h3>脚注</h3>
+<pre><code>这段话里有一个脚注[^1]。
+
+[^1]: 这是脚注的内容，通常会渲染在文末。</code></pre>
+<h3>定义列表</h3>
+<pre><code>术语
+: 术语的解释说明</code></pre>
+<h3>下标与上标</h3>
+<pre><code>H~2~O      → H₂O
+x^2^       → x²</code></pre>
+<h3>数学公式</h3>
+<p>行内公式用单个美元符号，独立公式用两个；GitHub、Typora、Obsidian 都支持：</p>
+<pre><code>质能方程 $E=mc^2$。
+
+$$
+\int_0^1 x^2\,dx = \frac{1}{3}
+$$</code></pre>
+<blockquote>提醒：扩展语法<strong>不是通用标准</strong>。写给别人看的文档，用基础语法最稳；写给自己看的笔记，可以放开用扩展。</blockquote>
+</article>
+<article class="pg" data-no="15" data-tag="进阶" data-title="目录、注释与空白技巧">
+<h3>手动目录</h3>
+<p>Markdown 没有自动目录语法，惯例是手写链接列表：</p>
+<pre><code>- [安装](#安装)
+- [配置](#配置)
+- [常见问题](#常见问题)</code></pre>
+<p>部分工具支持 <code>[TOC]</code> 或 <code>[[toc]]</code> 自动生成，但跨平台不通用。</p>
+<h3>注释</h3>
+<p>Markdown 没有注释语法，只能借用 HTML 注释：</p>
+<pre><code>&lt;!-- 这段是写给自己看的，渲染后不可见 --&gt;</code></pre>
+<h3>折叠长内容</h3>
+<pre><code>&lt;details&gt;
+&lt;summary&gt;完整日志（点击展开）&lt;/summary&gt;
+
+```text
+很长的日志内容
+```
+
+&lt;/details&gt;</code></pre>
+<h3>让源码更好读的三个习惯</h3>
+<ul>
+<li>块级元素前后各留一个空行</li>
+<li>表格的竖线对齐，列宽尽量一致</li>
+<li>列表符号统一用减号，不要混用星号和加号</li>
+</ul>
+</article>
+<article class="pg" data-no="16" data-tag="实战" data-title="十个高频错误与修正">
+<p>下面这些坑，几乎每个人都会踩一次。</p>
+<h3>1. 井号后没有空格</h3>
+<p>错：<code>#标题</code>　对：<code># 标题</code></p>
+<h3>2. 列表前后不留空行</h3>
+<p>列表紧贴上一段文字时，部分解析器会把列表当成段落的一部分。列表前后各留一个空行。</p>
+<h3>3. 分隔线被当成标题下划线</h3>
+<p><code>---</code> 紧跟在文字下方时是二级标题的写法。要画分隔线，上下都留空行。</p>
+<h3>4. 表格列数不一致</h3>
+<p>每一行的竖线数量必须相同，多一列少一列都会渲染错乱。</p>
+<h3>5. 中文括号用在链接里</h3>
+<p>错：<code>[文字]（地址）</code>　对：<code>[文字](地址)</code>。中文全角括号不被识别。</p>
+<h3>6. 代码块围栏没闭合</h3>
+<p>开始三个反引号忘记结束，后面的全文都会被当成代码吞掉。</p>
+<h3>7. 粗体符号内侧有空格</h3>
+<p>错：<code>** 粗体 **</code>　对：<code>**粗体**</code></p>
+<h3>8. 路径里有空格没有编码</h3>
+<p><code>[文档](my file.md)</code> 会断掉。改为 <code>[文档](my%20file.md)</code> 或用尖括号包裹。</p>
+<h3>9. 缩进用了 Tab</h3>
+<p>Tab 和空格的混用会让嵌套层级飘移。统一用空格。</p>
+<h3>10. 用 Markdown 强行排版</h3>
+<p>想控制字号、颜色、字体时，Markdown 不是合适的工具。此时应该用真正的排版软件。</p>
+</article>
+<article class="pg" data-no="17" data-tag="实战" data-title="工具链与写作流程">
+<h3>编辑器</h3>
+<table>
+<thead><tr><th>工具</th><th>特点</th><th>适合</th></tr></thead>
+<tbody>
+<tr><td>Typora</td><td>所见即所得，无源码干扰</td><td>长文写作</td></tr>
+<tr><td>VS Code</td><td>插件丰富，支持预览分栏</td><td>技术文档</td></tr>
+<tr><td>Obsidian</td><td>双链笔记，本地优先</td><td>个人知识库</td></tr>
+<tr><td>语雀 / 飞书</td><td>在线协作，权限管理</td><td>团队文档</td></tr>
+</tbody>
+</table>
+<h3>转换与导出</h3>
+<ul>
+<li><strong>Pandoc</strong>：格式转换的万能工具，可在 Markdown、Word、PDF、HTML 之间互转。</li>
+<li><strong>Marp</strong>：用 Markdown 写幻灯片，导出 PDF 或 PPT。</li>
+<li><strong>mdBook / VuePress</strong>：把多个 Markdown 文件组织成站点。</li>
+</ul>
+<pre><code>pandoc input.md -o output.docx
+pandoc input.md -o output.pdf --pdf-engine=xelatex
+pandoc slides.md -o slides.html -t revealjs -s</code></pre>
+<h3>推荐写作流程</h3>
+<ol>
+<li>先列标题骨架，确认结构合理。</li>
+<li>每节只写要点，不加修饰。</li>
+<li>补例子、补代码、补数据。</li>
+<li>通读一遍，删掉三分之一。</li>
+<li>检查所有链接与图片是否可访问。</li>
+</ol>
+</article>
+<article class="pg" data-no="18" data-tag="实战" data-title="写一份好的 README">
+<p>README 是项目的门面。<strong>读者只给你三十秒</strong>，要在三十秒内让他知道这是什么、能干什么、怎么跑起来。</p>
+<h3>推荐结构</h3>
+<pre><code># 项目名
+
+一句话说明这是什么。
+
+## 特性
+- 特性一
+- 特性二
+
+## 安装
+```bash
+npm install your-package
+```
+
+## 快速开始
+```js
+import x from 'your-package'
+x.run()
+```
+
+## 配置
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+
+## 常见问题
+
+## 许可证</code></pre>
+<h3>三个原则</h3>
+<ul>
+<li><strong>示例优先</strong>：一段能直接跑的代码，胜过三段解释。</li>
+<li><strong>截图优先</strong>：有界面的项目，放一张图比写一百字有效。</li>
+<li><strong>不写废话</strong>：删掉"本项目旨在…"这类填充句。</li>
+</ul>
+<h3>徽章</h3>
+<pre><code>![build](https://img.shields.io/badge/build-passing-green)
+![license](https://img.shields.io/badge/license-MIT-blue)</code></pre>
+<p>徽章放在标题下方，一眼给出构建状态、许可证、版本号。</p>
+</article>
+<article class="pg" data-no="19" data-tag="实战" data-title="不同平台的差异">
+<p>同名语法，不同平台的支持程度并不一样。</p>
+<h3>GitHub（GFM）</h3>
+<ul>
+<li>支持表格、任务列表、删除线、自动链接、脚注、数学公式</li>
+<li>支持 <code>[!NOTE]</code> 等五种提示框</li>
+<li>会过滤危险 HTML 标签与事件属性</li>
+</ul>
+<h3>语雀 / 飞书</h3>
+<ul>
+<li>导入 Markdown 时，复杂表格与内嵌 HTML 常被降级</li>
+<li>图片会被上传到平台自己的存储，原始相对路径失效</li>
+</ul>
+<h3>Obsidian</h3>
+<ul>
+<li>额外支持 <code>[[双链]]</code>、<code>![[嵌入]]</code>、<code>==高亮==</code>、<code>%%注释%%</code></li>
+<li>这些语法<strong>离开 Obsidian 就失效</strong>，写给别人看的文档慎用</li>
+</ul>
+<h3>微信公众号</h3>
+<ul>
+<li>不识别 Markdown，需要先用工具转成 HTML</li>
+<li>代码块会失去高亮</li>
+</ul>
+<blockquote>结论：<strong>面向他人的文档，只用 CommonMark + GFM 基础语法</strong>；面向自己的笔记，尽情用扩展。</blockquote>
+</article>
+<article class="pg" data-no="20" data-tag="实战" data-title="语法速查表">
+<table>
+<thead><tr><th>想要的效果</th><th>写法</th></tr></thead>
+<tbody>
+<tr><td>一级标题</td><td><code># 标题</code></td></tr>
+<tr><td>二级标题</td><td><code>## 标题</code></td></tr>
+<tr><td>粗体</td><td><code>**文字**</code></td></tr>
+<tr><td>斜体</td><td><code>*文字*</code></td></tr>
+<tr><td>删除线</td><td><code>~~文字~~</code></td></tr>
+<tr><td>无序列表</td><td><code>- 项目</code></td></tr>
+<tr><td>有序列表</td><td><code>1. 项目</code></td></tr>
+<tr><td>任务列表</td><td><code>- [ ] 待办</code></td></tr>
+<tr><td>链接</td><td><code>[文字](地址)</code></td></tr>
+<tr><td>图片</td><td><code>![描述](地址)</code></td></tr>
+<tr><td>行内代码</td><td><code>`code`</code></td></tr>
+<tr><td>代码块</td><td>三个反引号 + 语言名</td></tr>
+<tr><td>引用</td><td><code>&gt; 引用</code></td></tr>
+<tr><td>分隔线</td><td><code>---</code></td></tr>
+<tr><td>表格</td><td>竖线分隔 + 对齐行</td></tr>
+<tr><td>折叠</td><td><code>&lt;details&gt;</code></td></tr>
+</tbody>
+</table>
+<h3>记忆口诀</h3>
+<blockquote>井号是标题，星号管强调；<br>
+方括号包文字，圆括号放地址；<br>
+反引号圈代码，竖线画表格；<br>
+空行分段落，转义靠反斜杠。</blockquote>
+<p style="color:var(--ink3);font-size:13px;margin-top:22px">到这里全书结束。回到任意一页，用顶部搜索框输入关键词即可定位。</p>
+</article>
+</div>
+<script>const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pages=$$('#src .pg').map((el,i)=>({no:i+1,tag:el.dataset.tag||'',title:el.dataset.title||('第 '+(i+1)+' 页'),html:el.innerHTML,plain:((el.dataset.title||'')+' '+el.textContent).replace(/\s+/g,' ').toLowerCase()}));
+const TOTAL=pages.length;
+let cur=0, turning=false;
+let AC=null, soundOn=true;
+try{ soundOn = localStorage.getItem('book.sound')!=='0' }catch(e){}
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)() }catch(e){} } return AC }
+function paperSound(dir){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  if(c.state==='suspended')c.resume();
+  const dur=0.40, sr=c.sampleRate, len=Math.floor(sr*dur);
+  const buf=c.createBuffer(1,len,sr), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++){
+    const p=i/len, env=Math.pow(1-p,1.5)*(0.45+0.55*Math.sin(p*Math.PI*3.2));
+    d[i]=(Math.random()*2-1)*env;
+  }
+  const src=c.createBufferSource(); src.buffer=buf;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.9;
+  bp.frequency.setValueAtTime(dir>0?1500:1150,c.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(dir>0?3300:2500,c.currentTime+dur*0.8);
+  const hs=c.createBiquadFilter(); hs.type='highshelf'; hs.frequency.value=2600; hs.gain.value=5;
+  const g=c.createGain();
+  g.gain.setValueAtTime(0.0001,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.20,c.currentTime+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+  src.connect(bp); bp.connect(hs); hs.connect(g); g.connect(c.destination);
+  src.start(); src.stop(c.currentTime+dur);
+}
+function thump(){
+  if(!soundOn)return;
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(160,c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(62,c.currentTime+0.12);
+  g.gain.setValueAtTime(0.085,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+0.16);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+0.18);
+}
+function singleMode(){return window.innerWidth<=880}
+function fillPage(side,p){
+  const tag=$('#tag'+side),title=$('#title'+side),body=$('#body'+side),no=$('#no'+side);
+  if(!p){tag.textContent='';title.textContent='';body.innerHTML='';no.textContent='';return}
+  tag.textContent=p.tag; title.textContent=p.title; body.innerHTML=p.html; no.textContent='— '+p.no+' —';
+}
+function fillFace(which,p){
+  const f=$('#face'+which);
+  if(!p){f.innerHTML='';return}
+  f.innerHTML='<div class="pgtag">'+p.tag+'</div><h2>'+p.title+'</h2><div>'+p.html+'</div><div class="pgno">— '+p.no+' —</div>';
+}
+function render(){
+  if(singleMode()){
+    fillPage('R',pages[cur]); fillPage('L',null);
+    $('#ptext').textContent=(cur+1)+' / '+TOTAL;
+    $('#pbarFill').style.width=(((cur+1)/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur>=TOTAL-1);
+  }else{
+    fillPage('L',pages[cur]); fillPage('R',pages[cur+1]);
+    const end=Math.min(cur+2,TOTAL);
+    $('#ptext').textContent=(cur+1)+'–'+end+' / '+TOTAL;
+    $('#pbarFill').style.width=((end/TOTAL)*100)+'%';
+    $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur+2>=TOTAL);
+  }
+  applyMarks();
+}
+function turnNext(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur>=TOTAL-1)return;
+    turning=true; paperSound(1);
+    book.classList.add('rockNext');
+    setTimeout(()=>{cur++;render();},150);
+    setTimeout(()=>{book.classList.remove('rockNext');turning=false;thump()},520);
+    return;
+  }
+  if(cur+2>=TOTAL)return;
+  turning=true;
+  fillFace('Front',pages[cur+1]);
+  fillFace('Back',pages[cur+2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='none';
+  shade.style.opacity='0';
+  void flipper.offsetWidth;
+  book.classList.add('rockNext');
+  paperSound(1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='.35';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur+=2;render()} },560);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockNext');
+    turning=false; thump();
+  },870);
+}
+function turnPrev(){
+  if(turning)return;
+  const book=$('#book');
+  if(singleMode()){
+    if(cur<=0)return;
+    turning=true; paperSound(-1);
+    book.classList.add('rockPrev');
+    setTimeout(()=>{cur--;render();},150);
+    setTimeout(()=>{book.classList.remove('rockPrev');turning=false;thump()},520);
+    return;
+  }
+  if(cur<=0)return;
+  turning=true;
+  fillFace('Front',pages[cur-1]);
+  fillFace('Back',pages[cur-2]);
+  const flipper=$('#flipper'), shade=$('#shade');
+  flipper.classList.add('on');
+  flipper.style.transition='none';
+  flipper.style.transform='rotateY(-178deg)';
+  shade.style.transition='none';
+  shade.style.opacity='.35';
+  void flipper.offsetWidth;
+  book.classList.add('rockPrev');
+  paperSound(-1);
+  flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
+  flipper.style.transform='rotateY(0deg)';
+  shade.style.transition='opacity .82s ease';
+  shade.style.opacity='0';
+  let swapped=false;
+  setTimeout(()=>{ if(!swapped){swapped=true;cur=Math.max(0,cur-2);render()} },430);
+  setTimeout(()=>{
+    flipper.style.transition='none';
+    flipper.classList.remove('on');
+    book.classList.remove('rockPrev');
+    turning=false; thump();
+  },870);
+}
+$('#nextBtn').onclick=turnNext;
+$('#prevBtn').onclick=turnPrev;
+function gotoPage(i){
+  i=Math.max(0,Math.min(TOTAL-1,i));
+  cur=singleMode()?i:i-(i%2);
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function applyMarks(){
+  $$('#bodyL mark,#bodyR mark').forEach(m=>{const t=m.textContent;m.replaceWith(document.createTextNode(t))});
+}
+function roughMatch(p,q){
+  if(!q)return false;
+  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return terms.every(t=>p.plain.indexOf(t)>=0||p.title.toLowerCase().indexOf(t)>=0);
+}
+const sInput=$('#sInput'), sBtn=$('#sBtn'), sHist=$('#sHist'), sRes=$('#sRes');
+const HK='mdsearch.history.v1';
+function getHist(){ try{ return JSON.parse(localStorage.getItem(HK)||'[]') }catch(e){ return [] } }
+function setHist(a){ try{ localStorage.setItem(HK,JSON.stringify(a.slice(0,15))) }catch(e){} }
+function addHist(q){
+  q=(q||'').trim(); if(!q)return;
+  let a=getHist().filter(x=>x!==q); a.unshift(q); setHist(a); drawHist();
+}
+function drawHist(){
+  const a=getHist();
+  if(!sHist)return;
+  if(!a.length){ sHist.innerHTML='<span class="hempty">暂无搜索记录</span>'; return }
+  sHist.innerHTML='<span class="hlabel">最近搜索</span>'+a.map((x,i)=>'<span class="hitem" data-q="'+x.replace(/"/g,'&quot;')+'">'+x+'<b class="hdel" data-i="'+i+'" title="删除">×</b></span>').join('')+'<button class="hclear" id="hClear">清空全部</button>';
+  $$('.hitem',sHist).forEach(el=>{
+    el.onclick=e=>{ if(e.target.classList.contains('hdel'))return; sInput.value=el.dataset.q; doSearch() };
+  });
+  $$('.hdel',sHist).forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); const a2=getHist(); a2.splice(+b.dataset.i,1); setHist(a2); drawHist() };
+  });
+  const hc=$('#hClear',sHist);
+  if(hc)hc.onclick=()=>{ if(confirm('确定要清空全部搜索记录吗？此操作不可恢复。')){ setHist([]); drawHist() } };
+}
+function doSearch(){
+  const q=(sInput.value||'').trim();
+  if(!q){ sRes.innerHTML=''; return }
+  addHist(q);
+  const hits=pages.filter(p=>roughMatch(p,q));
+  if(!hits.length){ sRes.innerHTML='<div class="sempty">没有找到相关内容，换个词试试～</div>'; return }
+  sRes.innerHTML='<div class="scount">找到 '+hits.length+' 处相关内容</div>'+hits.map(p=>'<div class="srow" data-no="'+p.no+'"><span class="sno">'+p.no+'</span><div><div class="stitle">'+p.title+'</div><div class="stag">'+p.tag+'</div></div></div>').join('');
+  $$('.srow',sRes).forEach(r=>{
+    r.onclick=()=>{ gotoPage(+r.dataset.no-1); closeDrawer() };
+  });
+}
+if(sBtn)sBtn.onclick=doSearch;
+if(sInput)sInput.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch() } };
+drawHist();
+
+const drawer=$('#drawer'), mask=$('#mask');
+function openDrawer(){
+  drawer.classList.add('open'); mask.classList.add('show');
+  if(!sRes.innerHTML) showTOC();
+}
+function closeDrawer(){ drawer.classList.remove('open'); mask.classList.remove('show') }
+function tocHTML(){
+  const groups={},order=[];
+  pages.forEach(p=>{ if(!groups[p.tag]){groups[p.tag]=[];order.push(p.tag)} groups[p.tag].push(p) });
+  return '<div class="scount">全书 '+TOTAL+' 页</div>'+order.map(t=>'<div class="dgroup"><div class="dgtag">'+t+'</div>'+groups[t].map(p=>'<div class="dtoc" data-no="'+p.no+'">'+p.title+'</div>').join('')+'</div>').join('');
+}
+function showTOC(){ sRes.innerHTML=tocHTML(); bindTOC() }
+function bindTOC(){ $$('#sRes .dtoc').forEach(el=>el.onclick=()=>{ gotoPage(+el.dataset.no-1); closeDrawer() }) }
+if($('#dclose'))$('#dclose').onclick=closeDrawer;
+if($('#menuBtn'))$('#menuBtn').onclick=openDrawer;
+if(mask)mask.onclick=closeDrawer;
+if($('#soundBtn')){
+  const sb=$('#soundBtn');
+  sb.textContent=soundOn?'🔊':'🔇';
+  sb.onclick=()=>{ soundOn=!soundOn; try{localStorage.setItem('book.sound',soundOn?'1':'0')}catch(e){} sb.textContent=soundOn?'🔊':'🔇'; if(soundOn)paperSound(1) };
+}
+document.addEventListener('keydown',e=>{
+  if(/input|textarea/i.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); turnNext() }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); turnPrev() }
+  else if(e.key==='/'){ e.preventDefault(); openDrawer(); setTimeout(()=>sInput&&sInput.focus(),60) }
+  else if(e.key==='Escape'){ closeDrawer() }
+});
+if($('#fsBtn'))$('#fsBtn').onclick=()=>{ if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen() } else { document.exitFullscreen&&document.exitFullscreen() } };
+let rt=null;
+window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ cur=singleMode()?cur:cur-(cur%2); render() },180) });
+window.addEventListener('click',()=>{ ac() },{once:true});
+render();
+</script>
+
+<script>
+/* ===== r13 说明书补丁脚本：强制静音 / 阅读位置自动记录 / 阅读标记列表 ===== */
+(function(){
+  try{ if(typeof soundOn!=='undefined') soundOn=false; }catch(e){}
+  var file=(location.pathname.split('/').pop()||'guide.html');
+  var PKEY='bm.pos.'+file, MKEY='bm.marks.'+file;
+  function ls(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }
+  function ss(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
+  function pageNo(){
+    var t=((document.getElementById('noL')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('noR')||{}).textContent||'').match(/\d+/);
+    if(!t) t=((document.getElementById('ptext')||{}).textContent||'').match(/\d+/);
+    return t?parseInt(t[0],10):0;
+  }
+  function titleOf(n){ try{ return (pages[n-1]&&pages[n-1].title)||('第 '+n+' 页') }catch(e){ return '第 '+n+' 页' } }
+  function go(n){ try{ gotoPage(n-1) }catch(e){} try{ closeDrawer() }catch(e){} }
+  function panel(){
+    var d=document.getElementById('drawer'); if(!d) return null;
+    var box=document.getElementById('mkbox');
+    if(box) return box;
+    box=document.createElement('div'); box.id='mkbox'; box.className='mkbox';
+    box.innerHTML='<div class="mkhead"><b>阅读标记</b><button id="mkAdd" type="button">＋ 标记本页</button></div>'
+                 +'<div id="mkList" class="mklist"></div>';
+    d.appendChild(box);
+    return box;
+  }
+  function drawMarks(){
+    var box=panel(); if(!box) return;
+    var list=box.querySelector('#mkList'); if(!list) return;
+    var pos=ls(PKEY,null), marks=ls(MKEY,[]);
+    var h='';
+    if(pos&&pos.no) h+='<div class="mkitem cur" data-no="'+pos.no+'"><span class="mkno">P'+pos.no+'</span>'
+                      +'<span class="mkt">上次读到 · '+esc(titleOf(pos.no))+'</span></div>';
+    for(var i=0;i<marks.length;i++){
+      h+='<div class="mkitem" data-no="'+marks[i].no+'"><span class="mkno">P'+marks[i].no+'</span>'
+        +'<span class="mkt">'+esc(marks[i].title)+'</span>'
+        +'<button class="mkdel" type="button" data-del="'+marks[i].no+'" title="删除此标记">×</button></div>';
+    }
+    if(!h) h='<div class="mkempty">还没有标记。翻到想记住的那一页，点「＋ 标记本页」。</div>';
+    list.innerHTML=h;
+    Array.prototype.forEach.call(list.querySelectorAll('.mkitem'),function(el){
+      el.onclick=function(ev){ if(ev.target&&ev.target.className==='mkdel') return; go(parseInt(el.getAttribute('data-no'),10)); };
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('.mkdel'),function(b){
+      b.onclick=function(ev){ ev.stopPropagation(); ev.preventDefault();
+        var no=parseInt(b.getAttribute('data-del'),10);
+        ss(MKEY, ls(MKEY,[]).filter(function(x){return x.no!==no})); drawMarks();
+      };
+    });
+  }
+  var last=0, pend=0, pendT=0;
+  setInterval(function(){
+    var n=pageNo(); if(!n) return;
+    if(n!==last){ last=n; pend=n; pendT=Date.now(); return; }        /* 刚翻到新页，先观察 */
+    if(pend&&pend===n&&(Date.now()-pendT)>=1100){                    /* 同页停留够久才算「读到」 */
+      pend=0; ss(PKEY,{no:n,ts:Date.now()}); drawMarks();
+    }
+  },600);
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t&&t.id==='mkAdd'){
+      var n=pageNo(); if(!n) return;
+      var marks=ls(MKEY,[]);
+      marks=marks.filter(function(m){return m.no!==n});
+      marks.unshift({no:n,title:titleOf(n),ts:Date.now()});
+      ss(MKEY,marks); drawMarks();
+      var old=t.textContent; t.textContent='已标记 ✓';
+      setTimeout(function(){ t.textContent=old },1200);
+    }
+    if(t&&t.id==='menuBtn') setTimeout(drawMarks,80);
+  },true);
+  setTimeout(drawMarks,400);
+})();
+</script>
+</body>
+</html>
