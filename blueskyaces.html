@@ -14,44 +14,67 @@
     font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: 20px;
   }
   .container { max-width: 680px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-  .app-icon { font-size: 5rem; margin-bottom: 15px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.4)); }
+  
+  .app-icon { 
+    width: 5rem; 
+    height: 5rem; 
+    object-fit: contain; 
+    animation: float 3s ease-in-out infinite; 
+    filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.4)); 
+    margin-bottom: 15px; 
+  }
   @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-12px) scale(1.05); } }
+  
   .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; text-align: center; }
   .title { font-size: 3rem; font-weight: 900; color: #0f172a; text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8); margin-bottom: 8px; }
   .subtitle { font-size: 1.05rem; color: #0284c7; letter-spacing: 2px; font-weight: 700; }
   .underline { width: 50%; height: 4px; background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%); border-radius: 2px; margin-top: 18px; box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
+  
   .intro-card { background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 20px; padding: 28px 32px; margin-bottom: 35px; width: 100%; box-shadow: 0 8px 32px rgba(3, 105, 161, 0.1); }
   .intro-card p { font-size: 1.05rem; line-height: 1.9; color: #334155; margin-bottom: 12px; }
   .intro-card p:last-child { margin-bottom: 0; }
   .intro-card .highlight { color: #0284c7; font-weight: 700; }
+  
   .download-btn { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 22px 32px; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #ffffff; font-size: 1.4rem; font-weight: 800; text-decoration: none; border-radius: 14px; border: none; cursor: pointer; transition: all 0.2s ease-in-out; box-shadow: 0 6px 0 #075985; margin-bottom: 36px; width: 100%; max-width: 440px; }
   .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #075985; }
   .download-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #075985; }
+  
   .back-link { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; color: #0284c7; text-decoration: none; padding: 12px 28px; border-radius: 30px; background: #ffffff; box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1); border: 1px solid rgba(255, 255, 255, 0.8); transition: all 0.2s ease; }
   .back-link:hover { color: #ffffff; background: #38bdf8; transform: translateY(-2px); }
   .back-link svg { width: 18px; height: 18px; fill: currentColor; }
+  
   .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
-  @media (max-width: 860px) { .title { font-size: 2.2rem; } .intro-card { padding: 22px 20px; } .download-btn { padding: 18px 20px; font-size: 1.2rem; } }
+  
+  @media (max-width: 860px) { 
+    .title { font-size: 2.2rem; } 
+    .intro-card { padding: 22px 20px; } 
+    .download-btn { padding: 18px 20px; font-size: 1.2rem; } 
+  }
 </style>
 </head>
 <body>
   <div class="container">
-    <div class="app-icon">✈️</div>
+    <img src="https://imgoss.qijieya.cn/imgoss/99/6b1aa21052cab.ico" class="app-icon" alt="Plane">
+    
     <div class="title-wrap">
       <h1 class="title">Blue Sky Aces</h1>
       <div class="subtitle">— 一战复古风格飞行模拟 —</div>
       <div class="underline"></div>
     </div>
+    
     <div class="intro-card">
-      <p><span class="highlight">Blue Sky Aces</span> 是一款复古风格的一战飞行模拟游戏。你将驾驶福克三翼机、索普维斯骆驼等经典战机，在西部战线 trench 上空与敌机展开近距离缠斗[citation:4][citation:7]。</p>
-      <p>游戏主打“易于上手，难于精通”的飞行物理，不需要复杂的摇杆或高配电脑，鼠标键盘即可畅玩。无论是街机玩家还是模拟飞行爱好者，都能找到乐趣[citation:4][citation:10]。</p>
+      <p><span class="highlight">Blue Sky Aces</span> 是一款复古风格的一战飞行模拟游戏。你将驾驶福克三翼机、索普维斯骆驼等经典战机，在西部战线 trench 上空与敌机展开近距离缠斗。</p>
+      <p>游戏主打“易于上手，难于精通”的飞行物理，不需要复杂的摇杆或高配电脑，鼠标键盘即可畅玩。无论是街机玩家还是模拟飞行爱好者，都能找到乐趣。</p>
     </div>
+    
     <a href="https://gh-proxy.com/https://github.com/sweetwatermelons/Games/releases/download/3/BlueSkyAces.exe" class="download-btn">
       ⬇️ 下载游戏安装包
     </a>
+    
     <a href="https://sweetwatermelons.github.io/games.html" class="back-link">
       <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> 返回游戏专区
     </a>
+    
     <div class="footer-text">sweet🍉的小站 · Blue Sky Aces</div>
   </div>
 </body>
