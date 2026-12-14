@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>云记事本 - GitHub 登录同步</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #f6f8fa; color: #1f2328;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; background: #fff; border-bottom: 1px solid #d0d7de;
+    }
+    .brand { font-size: 16px; font-weight: 600; }
+    .auth-area { display: flex; align-items: center; gap: 10px; }
+    .login-btn {
+      padding: 7px 14px; border-radius: 8px; border: 0;
+      background: #24292f; color: #fff; font-size: 14px; font-weight: 600;
+      cursor: pointer;
+    }
+    .user-chip {
+      display: none; align-items: center; gap: 8px;
+      padding: 4px 10px 4px 4px; border-radius: 999px;
+      border: 1px solid #d0d7de; background: #f6f8fa; cursor: pointer;
+    }
+    .user-chip img {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+    }
+    .user-chip span { font-size: 13px; font-weight: 600; }
+    .main {
+      max-width: 680px; margin: 32px auto; padding: 0 16px;
+    }
+    .card {
+      background: #fff; border: 1px solid #d0d7de; border-radius: 12px;
+      padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    textarea {
+      width: 100%; height: 280px; padding: 12px;
+      border: 1px solid #d0d7de; border-radius: 8px;
+      font-size: 14px; line-height: 1.6; resize: vertical;
+      font-family: inherit;
+    }
+    .meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; font-size: 13px; color: #656d76;
+    }
+    .over { color: #cf222e; font-weight: 600; }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: 0;
+      background: #24292f; color: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #f6f8fa; color: #1f2328; border: 1px solid #d0d7de;
+    }
+    #status { margin-top: 10px; font-size: 13px; color: #656d76; }
+    .error { color: #cf222e; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">📝 云记事本</div>
+    <div class="auth-area">
+      <button id="loginBtn" class="login-btn">登录</button>
+      <div id="userChip" class="user-chip" title="点击退出登录">
+        <img id="userAvatar" alt="avatar" />
+        <span id="userName"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <textarea id="noteBox" maxlength="300" placeholder="在这里写点什么...（最多 300 字）"></textarea>
+      <div class="meta">
+        <span id="counter">0 / 300</span>
+        <div style="display:flex;gap:8px;">
+          <button id="syncBtn" class="btn">保存到云端</button>
+        </div>
+      </div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================== 配置区 ==================
+    // 你新建的 log 应用 Client ID（不是内部 ID）
+    const CLIENT_ID = "6e3cc57c-dfc6-411d-9077-998e508dea09";
+    const ISSUER = "https://project-cpw2-mbolt8x3q8.auth.faable.link";
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    // 只保留一个 GitHub 连接
+    const GITHUB_CONNECTION_ID = "connection_6b1fd618f8b4d6d830a0f7e0";
+    const FIELD_KEY = "note";
+    const MAX_LEN = 300;
+    const LOCAL_KEY = "local_note_text";
+    // ============================================
+
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (t, err = false) => {
+      $("status").textContent = t || "";
+      $("status").className = err ? "error" : "";
+    };
+
+    function randomString(len = 64) {
+      const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+      const b = new Uint8Array(len);
+      crypto.getRandomValues(b);
+      return Array.from(b, x => c[x % c.length]).join("");
+    }
+
+    async function sha256Base64Url(s) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      bytes.forEach(x => bin += String.fromCharCode(x));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    // 发起 GitHub 登录
+    async function startLogin() {
+      const verifier = randomString(64);
+      const state = randomString(24);
+      const challenge = await sha256Base64Url(verifier);
+      sessionStorage.setItem("faable_code_verifier", verifier);
+      sessionStorage.setItem("faable_state", state);
+
+      const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        redirect_uri: REDIRECT_URI,
+        response_type: "code",
+        scope: "openid profile email",
+        state,
+        connection_id: GITHUB_CONNECTION_ID,
+        code_challenge: challenge,
+        code_challenge_method: "S256"
+      });
+
+      location.href = `${ISSUER}/authorize?${params}`;
+    }
+
+    // 用 code 换 token
+    async function exchangeCode(code) {
+      const verifier = sessionStorage.getItem("faable_code_verifier");
+      const body = new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: CLIENT_ID,
+        code,
+        redirect_uri: REDIRECT_URI,
+        code_verifier: verifier
+      });
+
+      const res = await fetch(`${ISSUER}/oauth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+        body
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error_description || data.error);
+      return data.access_token;
+    }
+
+    // 读取 /me
+    async function fetchMe(token) {
+      const res = await fetch(`${ISSUER}/me`, {
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" }
+      });
+      if (!res.ok) throw new Error("获取用户信息失败");
+      return res.json();
+    }
+
+    function extractNote(me) {
+      const fields = me.user_metadata?.["faable.com/fields"] || [];
+      const item = fields.find(f => f.key === FIELD_KEY);
+      return item ? item.value : "";
+    }
+
+    async function saveNoteToCloud(token, text) {
+      const res = await fetch(`${ISSUER}/me`, {
+        method: "PATCH",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ fields: [{ key: FIELD_KEY, value: text }] })
+      });
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error("保存失败：" + t);
+      }
+    }
+
+    function updateCounter() {
+      const len = Array.from($("noteBox").value).length;
+      $("counter").textContent = `${len} / ${MAX_LEN}`;
+      $("counter").className = len >= MAX_LEN ? "over" : "";
+    }
+
+    function showLoggedOut() {
+      $("loginBtn").style.display = "inline-block";
+      $("userChip").style.display = "none";
+    }
+
+    function showLoggedIn(user) {
+      $("loginBtn").style.display = "none";
+      $("userChip").style.display = "inline-flex";
+      $("userAvatar").src = user.picture || "";
+      $("userName").textContent = user.name || user.preferred_username || user.nickname || "用户";
+    }
+
+    // 登录后同步：云端有则拉回；云端空但本地有则推上去
+    async function syncOnLogin(token) {
+      try {
+        const me = await fetchMe(token);
+        const cloud = extractNote(me);
+        const local = $("noteBox").value;
+
+        if (!cloud && local) {
+          await saveNoteToCloud(token, local);
+          setStatus("已把本地内容同步到云端 ✅");
+        } else if (cloud) {
+          $("noteBox").value = Array.from(cloud).slice(0, MAX_LEN).join("");
+          localStorage.setItem(LOCAL_KEY, $("noteBox").value);
+          updateCounter();
+          setStatus("已从云端恢复内容 ✅");
+        } else {
+          setStatus("云笔记为空，可以开始写了");
+        }
+
+        showLoggedIn(me);
+      } catch (e) {
+        setStatus(e.message, true);
+        showLoggedOut();
+      }
+    }
+
+    async function init() {
+      // 恢复本地内容
+      $("noteBox").value = (localStorage.getItem(LOCAL_KEY) || "").slice(0, MAX_LEN);
+      updateCounter();
+
+      $("noteBox").addEventListener("input", () => {
+        let v = $("noteBox").value;
+        if (Array.from(v).length > MAX_LEN) {
+          v = Array.from(v).slice(0, MAX_LEN).join("");
+          $("noteBox").value = v;
+        }
+        localStorage.setItem(LOCAL_KEY, v);
+        updateCounter();
+        setStatus("已保存到本地");
+      });
+
+      // 处理回调
+      const url = new URL(location.href);
+      const code = url.searchParams.get("code");
+      const state = url.searchParams.get("state");
+      if (code) {
+        const savedState = sessionStorage.getItem("faable_state");
+        if (savedState && state !== savedState) {
+          setStatus("state 校验失败", true);
+          return;
+        }
+        url.searchParams.delete("code");
+        url.searchParams.delete("state");
+        history.replaceState({}, "", url.pathname);
+
+        try {
+          setStatus("正在登录...");
+          const token = await exchangeCode(code);
+          localStorage.setItem("faable_token", token);
+          sessionStorage.removeItem("faable_code_verifier");
+          sessionStorage.removeItem("faable_state");
+          await syncOnLogin(token);
+        } catch (e) {
+          setStatus(e.message, true);
+        }
+        return;
+      }
+
+      // 已有登录状态
+      const token = localStorage.getItem("faable_token");
+      if (token) {
+        await syncOnLogin(token);
+      } else {
+        showLoggedOut();
+      }
+
+      // 右上角登录按钮
+      $("loginBtn").addEventListener("click", startLogin);
+
+      // 右上角头像点击退出
+      $("userChip").addEventListener("click", () => {
+        localStorage.removeItem("faable_token");
+        showLoggedOut();
+        setStatus("已退出登录，内容保留在本地");
+      });
+
+      // 手动保存到云端
+      $("syncBtn").addEventListener("click", async () => {
+        const token = localStorage.getItem("faable_token");
+        if (!token) {
+          setStatus("请先登录再保存到云端", true);
+          return;
+        }
+        try {
+          await saveNoteToCloud(token, $("noteBox").value);
+          setStatus("已同步到云端 ✅");
+        } catch (e) {
+          setStatus(e.message, true);
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
