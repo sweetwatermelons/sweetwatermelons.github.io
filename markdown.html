@@ -227,6 +227,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
 .extbar .btn:hover{color:#3a352e}
 .book{height:calc(100vh - 252px)!important}
 @media(max-width:880px){.book{height:calc(100vh - 262px)!important}}
+/* ===== r16 翻页面与静止页同构：页码带不再变白 ===== */
+.face{
+  display:flex!important;flex-direction:column;
+  padding:26px 30px 18px!important;
+  background:linear-gradient(90deg,#f6efe2,#fffdf8)!important
+}
+.face.back{background:linear-gradient(90deg,#fffdf8,#f6efe2)!important}
+.face>div:not(.pgtag):not(.pgno){flex:1 1 auto;min-height:0;overflow:hidden}
+.face .pgno{
+  position:static!important;flex:0 0 auto!important;
+  margin-top:10px!important;padding-top:9px!important;
+  border-top:1px dashed #ece1cd;
+  text-align:center;font-size:11px;color:#b3a68f;letter-spacing:1px
+}
+.page .pgno{background:transparent!important}
 </style>
 </head>
 <body>
@@ -755,7 +770,7 @@ x.run()
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const pages=$$('#src .pg').map((el,i)=>({no:i+1,tag:el.dataset.tag||'',title:el.dataset.title||('第 '+(i+1)+' 页'),html:el.innerHTML,plain:((el.dataset.title||'')+' '+el.textContent).replace(/\s+/g,' ').toLowerCase()}));
 const TOTAL=pages.length;
-let cur=0, turning=false;
+let cur=0, turning=false, flipPhase=null;
 let AC=null, soundOn=true;
 try{ soundOn = localStorage.getItem('book.sound')!=='0' }catch(e){}
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)() }catch(e){} } return AC }
@@ -809,7 +824,10 @@ function render(){
     $('#pbarFill').style.width=(((cur+1)/TOTAL)*100)+'%';
     $('#prevBtn').disabled=(cur<=0); $('#nextBtn').disabled=(cur>=TOTAL-1);
   }else{
-    fillPage('L',pages[cur]); fillPage('R',pages[cur+1]);
+    let lp=pages[cur], rp=pages[cur+1];
+    if(flipPhase==='next') rp=pages[cur+3];
+    else if(flipPhase==='prev') lp=pages[cur-2];
+    fillPage('L',lp); fillPage('R',rp);
     const end=Math.min(cur+2,TOTAL);
     $('#ptext').textContent=(cur+1)+'–'+end+' / '+TOTAL;
     $('#pbarFill').style.width=((end/TOTAL)*100)+'%';
@@ -824,12 +842,12 @@ function turnNext(){
     if(cur>=TOTAL-1)return;
     turning=true; paperSound(1);
     book.classList.add('rockNext');
-    setTimeout(()=>{cur++;render();},150);
+    cur++;render();
     setTimeout(()=>{book.classList.remove('rockNext');turning=false;thump()},520);
     return;
   }
   if(cur+2>=TOTAL)return;
-  turning=true;
+  turning=true; flipPhase='next';
   fillFace('Front',pages[cur+1]);
   fillFace('Back',pages[cur+2]);
   const flipper=$('#flipper'), shade=$('#shade');
@@ -839,6 +857,7 @@ function turnNext(){
   shade.style.transition='none';
   shade.style.opacity='0';
   void flipper.offsetWidth;
+  render();
   book.classList.add('rockNext');
   paperSound(1);
   flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
@@ -846,7 +865,7 @@ function turnNext(){
   shade.style.transition='opacity .82s ease';
   shade.style.opacity='.35';
   let swapped=false;
-  setTimeout(()=>{ if(!swapped){swapped=true;cur+=2;render()} },560);
+  setTimeout(()=>{ if(!swapped){swapped=true;cur+=2;flipPhase=null;render()} },560);
   setTimeout(()=>{
     flipper.style.transition='none';
     flipper.classList.remove('on');
@@ -861,14 +880,14 @@ function turnPrev(){
     if(cur<=0)return;
     turning=true; paperSound(-1);
     book.classList.add('rockPrev');
-    setTimeout(()=>{cur--;render();},150);
+    cur--;render();
     setTimeout(()=>{book.classList.remove('rockPrev');turning=false;thump()},520);
     return;
   }
   if(cur<=0)return;
-  turning=true;
+  turning=true; flipPhase='prev';
   fillFace('Front',pages[cur-1]);
-  fillFace('Back',pages[cur-2]);
+  fillFace('Back',pages[cur]);
   const flipper=$('#flipper'), shade=$('#shade');
   flipper.classList.add('on');
   flipper.style.transition='none';
@@ -876,6 +895,7 @@ function turnPrev(){
   shade.style.transition='none';
   shade.style.opacity='.35';
   void flipper.offsetWidth;
+  render();
   book.classList.add('rockPrev');
   paperSound(-1);
   flipper.style.transition='transform .82s cubic-bezier(.34,.06,.28,1)';
@@ -883,7 +903,7 @@ function turnPrev(){
   shade.style.transition='opacity .82s ease';
   shade.style.opacity='0';
   let swapped=false;
-  setTimeout(()=>{ if(!swapped){swapped=true;cur=Math.max(0,cur-2);render()} },430);
+  setTimeout(()=>{ if(!swapped){swapped=true;cur=Math.max(0,cur-2);flipPhase=null;render()} },700);
   setTimeout(()=>{
     flipper.style.transition='none';
     flipper.classList.remove('on');
