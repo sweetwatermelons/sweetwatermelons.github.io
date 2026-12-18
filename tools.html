@@ -1,4 +1,3 @@
-<!-- tools.html -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -8,626 +7,602 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
 
+  :root {
+    --ink: #0f172a; --ink-soft: #475569; --ink-mute: #64748b;
+    --brand: #0284c7; --brand-deep: #0369a1; --brand-light: #38bdf8;
+    --line: rgba(148, 163, 184, 0.28);
+  }
+
   body {
-    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-image: radial-gradient(rgba(255,255,255,.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
     background-size: 40px 40px, 100% 100%;
-    min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-    padding: 20px; overflow-x: hidden;
+    min-height: 100vh; font-family: 'PingFang SC','Microsoft YaHei',-apple-system,sans-serif;
+    color: var(--ink); padding: 34px 20px 46px; overflow-x: hidden;
   }
+  .container { max-width: 1080px; width: 100%; margin: 0 auto; }
 
-  .container {
-    max-width: 1000px; width: 100%;
-    display: flex; flex-direction: column; align-items: center; margin-top: -2vh;
-  }
+  /* 头部 */
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .title { font-size: 3.4rem; font-weight: 900; display: flex; align-items: center; gap: 14px; text-shadow: 0 4px 15px rgba(255,255,255,.85); }
+  .title .en { font-family: Georgia, serif; font-style: italic; transform: rotate(-3deg); }
+  .title .emoji { font-size: 3rem; display: inline-block; animation: float 3s ease-in-out infinite; }
+  .title .zh { font-size: 2.3rem; font-weight: 700; color: var(--brand); }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(10deg); } }
+  .underline { width: 62%; max-width: 420px; height: 4px; border-radius: 2px; margin: 15px 0 13px;
+    background: linear-gradient(90deg, transparent, #ffb6c1 50%, transparent); box-shadow: 0 0 12px rgba(255,182,193,.5); }
+  .hero-sub { font-size: .93rem; color: var(--ink-mute); font-weight: 500; letter-spacing: .5px; }
 
-  /* 标题区 */
-  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .title { font-size: 4.5rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8); }
-  .title .en { font-family: 'Georgia', serif; font-style: italic; transform: rotate(-3deg); }
-  .title .emoji { font-size: 4rem; display: inline-block; animation: float 3s ease-in-out infinite; }
-  @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(10deg); } }
-  .title .zh { font-size: 2.8rem; font-weight: 700; color: #0284c7; }
-  .underline { width: 60%; height: 4px; background: linear-gradient(90deg, transparent 0%, #ffb6c1 50%, transparent 100%); border-radius: 2px; margin-bottom: 30px; box-shadow: 0 0 12px rgba(255, 182, 193, 0.5); }
-
-  /* 搜索区 */
-  .search-area {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    max-width: 500px;
-    margin-bottom: 20px;
-    position: relative;
-  }
-
-  .search-input {
-    width: 100%;
-    padding: 14px 20px 14px 48px;
-    font-size: 1rem;
-    font-family: inherit;
-    color: #0f172a;
-    background: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 50px;
-    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1);
-    outline: none;
-    transition: all 0.3s;
-  }
-
+  /* 搜索 + 收藏入口 */
+  .topbar { display: flex; align-items: center; gap: 12px; max-width: 780px; margin: 24px auto 14px; }
+  .search-area { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-input { width: 100%; padding: 13px 18px 13px 46px; font-size: .96rem; font-family: inherit;
+    color: var(--ink); background: #fff; border: 2px solid rgba(255,255,255,.85); border-radius: 50px;
+    box-shadow: 0 4px 15px rgba(3,105,161,.1); outline: none; transition: border-color .25s, box-shadow .25s; }
   .search-input::placeholder { color: #94a3b8; }
+  .search-input:focus { border-color: var(--brand-light); box-shadow: 0 4px 20px rgba(56,189,248,.32); }
+  .search-icon { position: absolute; left: 16px; width: 19px; height: 19px; fill: #94a3b8; pointer-events: none; transition: fill .25s; }
+  .search-input:focus ~ .search-icon { fill: var(--brand-light); }
 
-  .search-input:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
-  }
+  .fav-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; font-family: inherit;
+    font-size: .92rem; font-weight: 700; color: var(--brand-deep); background: #fff;
+    border: 2px solid rgba(255,255,255,.85); border-radius: 50px; box-shadow: 0 4px 15px rgba(3,105,161,.1);
+    cursor: pointer; white-space: nowrap; transition: all .25s; }
+  .fav-toggle:hover { color: #fff; background: var(--brand-light); border-color: var(--brand-light); box-shadow: 0 8px 22px rgba(56,189,248,.38); }
+  .fav-toggle svg { width: 18px; height: 18px; fill: #f59e0b; flex-shrink: 0; transition: fill .25s; }
+  .fav-toggle:hover svg { fill: #fff; }
+  .fav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
+    padding: 0 6px; font-size: .76rem; font-weight: 800; color: #fff; background: var(--brand-light); border-radius: 20px; transition: background .25s; }
+  .fav-toggle:hover .fav-count { background: rgba(255,255,255,.3); }
 
-  .search-icon {
-    position: absolute;
-    left: 18px;
-    width: 20px;
-    height: 20px;
-    fill: #94a3b8;
-    pointer-events: none;
-    transition: fill 0.3s;
-  }
+  /* 分类筛选 */
+  .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-family: inherit;
+    font-size: .85rem; font-weight: 700; color: var(--brand-deep); background: rgba(255,255,255,.72);
+    border: 1px solid rgba(255,255,255,.9); border-radius: 50px; cursor: pointer; transition: all .22s; }
+  .chip:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(3,105,161,.14); }
+  .chip.active { color: #fff; background: var(--brand); border-color: var(--brand); box-shadow: 0 6px 18px rgba(2,132,199,.32); }
+  .chip .num { font-size: .74rem; font-weight: 800; opacity: .72; }
 
-  .search-input:focus ~ .search-icon { fill: #38bdf8; }
+  /* 安全提示 */
+  .notice-card { max-width: 780px; margin: 0 auto 24px; background: rgba(255,255,255,.85);
+    backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.9); border-left: 4px solid var(--brand-light);
+    border-radius: 14px; padding: 14px 18px; font-size: .89rem; color: var(--ink-soft); line-height: 1.65;
+    box-shadow: 0 4px 15px rgba(3,105,161,.05); display: flex; align-items: flex-start; gap: 11px; }
+  .notice-card .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: -1px; }
+  .notice-card strong { color: var(--brand); font-weight: 700; }
 
-  /* 安全声明提示 */
-  .notice-card {
-    width: 100%;
-    max-width: 560px;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-left: 4px solid #38bdf8;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 30px;
-    font-size: 0.95rem;
-    color: #475569;
-    line-height: 1.6;
-    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.05);
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
+  /* 分区 */
+  .group { margin-bottom: 30px; }
+  .group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; padding-left: 4px; }
+  .group-head h2 { font-size: 1.12rem; font-weight: 800; color: var(--brand-deep); letter-spacing: .3px; }
+  .group-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .group-count { font-size: .76rem; font-weight: 700; color: var(--ink-mute); background: rgba(255,255,255,.7);
+    padding: 3px 9px; border-radius: 20px; }
 
-  .notice-card .icon {
-    font-size: 1.3rem;
-    flex-shrink: 0;
-    margin-top: -2px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 
-  .notice-card strong {
-    color: #0284c7;
-    font-weight: 700;
-  }
+  /* 卡片 */
+  .card { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 17px 18px 15px;
+    background: rgba(255,255,255,.94); border: 1px solid rgba(255,255,255,.95); border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(3,105,161,.07); cursor: pointer; overflow: hidden;
+    transition: transform .25s, box-shadow .25s, border-color .25s; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--brand-light), #a5b4fc); opacity: 0; transition: opacity .25s; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,.5); box-shadow: 0 12px 28px rgba(3,105,161,.16); }
+  .card:hover::before { opacity: 1; }
 
-  /* 工具列表 */
-  .tool-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-    width: 100%;
-    max-width: 560px;
-    margin-bottom: 50px;
-  }
+  .card-head { display: flex; align-items: center; gap: 11px; padding-right: 26px; }
 
-  .tool-btn {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 16px;
-    width: 100%;
-    padding: 22px 28px;
-    background: #ffffff;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 22px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #0369a1;
-    text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    box-shadow: 0 6px 20px rgba(3, 105, 161, 0.12);
-    text-align: left;
-  }
+  /* 图标：点击穿透到卡片，禁止拖拽 / 右键另存 / 新标签页查看图片 */
+  .card-icon { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    border-radius: 10px; background: linear-gradient(135deg, #f1f9ff, #e2f1fd); font-size: 1.32rem;
+    overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .card-icon img { width: 26px; height: 26px; object-fit: contain; pointer-events: none;
+    user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
-  .tool-btn:hover {
-    transform: translateY(-4px);
-    border-color: #38bdf8;
-    color: #0284c7;
-    box-shadow: 0 14px 32px rgba(56, 189, 248, 0.35);
-  }
+  .card-title { font-size: 1rem; font-weight: 800; color: var(--ink); line-height: 1.3;
+    user-select: none; -webkit-user-select: none; }
+  .card-sub { font-size: .82rem; color: var(--ink-mute); line-height: 1.55; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
+  .tag { font-size: .72rem; font-weight: 700; color: var(--brand-deep); background: #e0f2fe;
+    padding: 3px 9px; border-radius: 20px; }
 
-  .tool-btn .emoji, 
-  .tool-btn .icon-img {
-    font-size: 2rem;
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    transition: transform 0.3s;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 3px; }
+  .mini-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; font-family: inherit;
+    font-size: .78rem; font-weight: 700; color: var(--brand); background: #f0f9ff;
+    border: 1px solid rgba(56,189,248,.42); border-radius: 8px; text-decoration: none; transition: all .2s; }
+  .mini-btn:hover { color: #fff; background: var(--brand); border-color: var(--brand); }
+  .chrome-mini-btns { display: flex; gap: 7px; flex-wrap: wrap; }
 
-  .tool-btn:hover .icon-img {
-    transform: scale(1.15) rotate(6deg);
-  }
-  
-  .tool-btn:hover .emoji {
-    transform: scale(1.15) rotate(6deg);
-  }
+  /* 收藏星标 */
+  .fav-btn { position: absolute; top: 11px; right: 11px; width: 27px; height: 27px; display: flex;
+    align-items: center; justify-content: center; padding: 0; background: transparent; border: none;
+    border-radius: 8px; cursor: pointer; transition: background .2s; }
+  .fav-btn:hover { background: #f1f5f9; }
+  .fav-btn svg { width: 17px; height: 17px; fill: none; stroke: #cbd5e1; stroke-width: 2;
+    stroke-linejoin: round; transition: fill .2s, stroke .2s, transform .2s; }
+  .fav-btn:hover svg { stroke: #f59e0b; }
+  .fav-btn.active svg { fill: #fbbf24; stroke: #f59e0b; transform: scale(1.08); }
 
-  .tool-btn .text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    line-height: 1.5;
-    width: 100%;
-  }
+  /* 收藏抽屉 */
+  .mask { position: fixed; inset: 0; background: rgba(15,23,42,.34); backdrop-filter: blur(2px);
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; z-index: 90; }
+  .mask.show { opacity: 1; visibility: visible; }
 
-  .title-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .fav-drawer { position: fixed; top: 0; right: 0; width: 330px; max-width: 88vw; height: 100vh; display: flex;
+    flex-direction: column; background: #fff; box-shadow: -8px 0 30px rgba(15,23,42,.16);
+    transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); z-index: 100; }
+  .fav-drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px;
+    border-bottom: 1px solid #eef2f7; }
+  .drawer-head h3 { font-size: 1.02rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+  .drawer-close { width: 30px; height: 30px; font-size: 1.15rem; color: var(--ink-mute); background: #f1f5f9;
+    border: none; border-radius: 8px; cursor: pointer; transition: all .2s; }
+  .drawer-close:hover { color: #fff; background: #ef4444; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .drawer-empty { display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 52px 16px; color: #94a3b8; font-size: .87rem; text-align: center; line-height: 1.7; }
+  .drawer-empty .big { font-size: 2.1rem; }
+  .fav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc;
+    border: 1px solid #eef2f7; border-radius: 11px; cursor: pointer; transition: all .2s; }
+  .fav-item:hover { background: #f0f9ff; border-color: rgba(56,189,248,.45); }
+  .fav-item .ico { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.05rem; flex-shrink: 0; }
+  .fav-item .ico img { width: 20px; height: 20px; object-fit: contain; pointer-events: none;
+    user-select: none; -webkit-user-drag: none; }
+  .fav-item .name { flex: 1; font-size: .88rem; font-weight: 700; color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+  .fav-item .del { width: 24px; height: 24px; font-size: .85rem; color: #cbd5e1; background: transparent;
+    border: none; border-radius: 6px; cursor: pointer; transition: all .2s; }
+  .fav-item .del:hover { color: #fff; background: #ef4444; }
+  .drawer-foot { padding: 13px 18px; border-top: 1px solid #eef2f7; }
+  .drawer-foot button { width: 100%; padding: 10px; font-family: inherit; font-size: .84rem; font-weight: 700;
+    color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; cursor: pointer; transition: all .2s; }
+  .drawer-foot button:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
 
-  .main-text {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: inherit;
-  }
+  .no-result { display: none; text-align: center; padding: 50px 20px; color: #94a3b8; font-size: .93rem; }
+  .no-result.show { display: block; }
+  .no-result .big { font-size: 2.3rem; display: block; margin-bottom: 10px; }
 
-  /* 标签通用样式 */
-  .tag {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 6px;
-    line-height: 1.2;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-  }
+  .back-link { display: inline-flex; align-items: center; gap: 7px; margin: 6px auto 0; padding: 11px 24px;
+    font-size: .9rem; font-weight: 700; color: var(--brand); background: rgba(255,255,255,.92);
+    border-radius: 50px; border: 1px solid rgba(255,255,255,.95); text-decoration: none;
+    box-shadow: 0 4px 15px rgba(3,105,161,.09); transition: all .25s; }
+  .back-link:hover { color: #fff; background: var(--brand); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(2,132,199,.3); }
+  .back-wrap { text-align: center; margin-top: 26px; }
+  .footer-text { text-align: center; margin-top: 22px; font-size: .8rem; color: #94a3b8; }
 
-  .tag-soft { background: #e0f2fe; color: #0284c7; }
-  .tag-web { background: #dcfce7; color: #16a34a; }
-  .tag-open { background: #fef08a; color: #a16207; }
-  .tag-resource { background: #f3e8ff; color: #9333ea; }
-  .tag-tech { background: #ffedd5; color: #ea580c; }
-  .tag-sys { background: #f1f5f9; color: #475569; }
-  .tag-efficient { background: #ccfbf1; color: #0f766e; }
-  .tag-dev { background: #e0e7ff; color: #4338ca; }
-  .tag-vm { background: #fee2e2; color: #dc2626; }
+  /* 全局：图片不可拖拽、不可选中、长按无菜单 */
+  img { -webkit-user-drag: none; user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .card[data-id="chrome"] { cursor: default; }
 
-  .sub-text {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #64748b;
-    white-space: normal;
-    margin-top: 2px;
-  }
-
-  .tool-btn:hover .sub-text {
-    color: #0284c7;
-  }
-
-  /* 谷歌浏览器专用小按钮 */
-  .chrome-mini-btns {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .chrome-mini-btns a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #0284c7;
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  .chrome-mini-btns a:hover {
-    background: #e0f2fe;
-    border-color: #7dd3fc;
-    color: #0369a1;
-  }
-
-  /* 无搜索结果提示 */
-  .no-result {
-    display: none;
-    width: 100%;
-    max-width: 560px;
-    text-align: center;
-    padding: 40px 20px;
-    color: #64748b;
-    font-size: 1.05rem;
-    background: rgba(255, 255, 255, 0.5);
-    border-radius: 18px;
-    border: 1px dashed rgba(3, 105, 161, 0.3);
-  }
-
-  /* 返回按钮 */
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1rem;
-    font-weight: 700;
-    color: #0284c7;
-    text-decoration: none;
-    padding: 12px 28px;
-    border-radius: 30px;
-    background: #ffffff;
-    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    margin-top: 10px;
-  }
-
-  .back-link:hover {
-    color: #ffffff;
-    background: #38bdf8;
-    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
-    transform: translateY(-2px);
-  }
-
-  .back-link svg { width: 18px; height: 18px; fill: #38bdf8; transition: fill 0.3s; }
-  .back-link:hover svg { fill: #ffffff; }
-
-  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; }
-
-  /* 手机端适配 */
-  @media (max-width: 860px) {
-    .title { font-size: 2.8rem; flex-wrap: wrap; gap: 8px; }
-    .title .emoji { font-size: 2.8rem; }
-    .title .zh { font-size: 2rem; }
-    .tool-list { max-width: 100%; gap: 18px; }
-    .tool-btn { padding: 18px 22px; border-radius: 18px; }
-    .tool-btn .emoji, .tool-btn .icon-img { width: 32px; height: 32px; }
-    .main-text { font-size: 1.05rem; }
-    .sub-text { font-size: 0.8rem; }
-    .search-input { padding: 12px 16px 12px 42px; font-size: 0.95rem; }
-    .search-icon { left: 14px; width: 18px; height: 18px; }
-    .notice-card { padding: 14px 16px; font-size: 0.85rem; }
+  @media (max-width: 640px) {
+    body { padding: 24px 14px 36px; }
+    .title { font-size: 2.3rem; } .title .zh { font-size: 1.6rem; } .title .emoji { font-size: 2.1rem; }
+    .topbar { flex-wrap: wrap; }
+    .fav-toggle { padding: 11px 16px; }
+    .grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
+<div class="container">
 
-  <div class="container">
-    <div class="title-wrap">
-      <h1 class="title">
-        <span class="en">Tools</span>
-        <span class="emoji">🔧</span>
-        <span class="zh">其它小工具</span>
-      </h1>
-      <div class="underline"></div>
-    </div>
-
-    <!-- 搜索框 -->
-    <div class="search-area">
-      <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      <input type="text" class="search-input" id="searchInput" placeholder="搜索工具名称或标签...">
-    </div>
-
-    <!-- 安全声明提示 -->
-    <div class="notice-card">
-      <span class="icon">🛡️</span>
-      <div>
-        <strong>安全提示：</strong>本专栏推荐的软件均为经过筛选的优质软件。所提供的下载链接均直接指向<strong>官方源</strong>或官方发布渠道，旨在为您提供安全、纯净的下载体验。请放心使用。
-      </div>
-    </div>
-
-    <!-- 工具列表 -->
-    <div class="tool-list">
-      <!-- Markdown 在线编辑器 -->
-      <a href="https://sweetwatermelons.github.io/markdowneditor.html" target="_blank" class="tool-btn" data-name="Markdown在线编辑器" data-tags="在线工具 效率 编辑器">
-        <span class="emoji">📝</span>
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Markdown在线编辑器</span>
-            <span class="tag tag-web">在线工具</span>
-            <span class="tag tag-efficient">效率</span>
-          </span>
-          <span class="sub-text">轻量、快速的网页端 Markdown 编辑器</span>
-        </span>
-      </a>
-
-      <!-- 在线打字练习 -->
-      <a href="https://sweetwatermelons.github.io/typing.html" target="_blank" class="tool-btn" data-name="在线打字练习" data-tags="在线工具 效率 打字">
-        <span class="emoji">⌨️</span>
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">在线打字练习</span>
-            <span class="tag tag-web">在线工具</span>
-            <span class="tag tag-efficient">效率</span>
-          </span>
-          <span class="sub-text">提高打字速度与准确率的在线练习工具</span>
-        </span>
-      </a>
-
-      <!-- Windows ISO 镜像 -->
-      <a href="https://www.kdocs.cn/join/gtmfexq" target="_blank" class="tool-btn" data-name="Windows ISO镜像" data-tags="资源 系统">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129da9eba1a.png" alt="Windows" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Windows ISO镜像</span>
-            <span class="tag tag-resource">资源</span>
-            <span class="tag tag-sys">系统</span>
-          </span>
-          <span class="sub-text">需打开并登录WPS云盘下载</span>
-        </span>
-      </a>
-
-      <!-- Linux ISO 镜像 -->
-      <a href="https://kdocs.cn/join/gkcvz3s" target="_blank" class="tool-btn" data-name="Linux ISO镜像" data-tags="资源 系统 Linux">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129e2284e74.png" alt="Linux" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Linux ISO镜像</span>
-            <span class="tag tag-resource">资源</span>
-            <span class="tag tag-sys">系统</span>
-          </span>
-          <span class="sub-text">需打开并登录WPS云盘下载</span>
-        </span>
-      </a>
-
-      <!-- VMware Workstation -->
-      <a href="https://sweetwatermelons.github.io/vmware.html" target="_blank" class="tool-btn" data-name="VMware Workstation" data-tags="软件 技术 虚拟机">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b129c13b7fc5.ico" alt="VMware" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">VMware Workstation</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-tech">技术</span>
-            <span class="tag tag-vm">虚拟机</span>
-          </span>
-          <span class="sub-text">专业的桌面虚拟机软件</span>
-        </span>
-      </a>
-
-      <!-- Oracle VirtualBox -->
-      <a href="https://sweetwatermelons.github.io/virtualbox.html" target="_blank" class="tool-btn" data-name="Oracle VirtualBox" data-tags="软件 技术 虚拟机 免费">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b13da505c08a.ico" alt="VirtualBox" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Oracle VirtualBox</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-tech">技术</span>
-            <span class="tag tag-vm">虚拟机</span>
-          </span>
-          <span class="sub-text">开源免费、跨平台的虚拟机软件</span>
-        </span>
-      </a>
-
-      <!-- Windows Sandbox -->
-      <a href="https://sweetwatermelons.github.io/windows%20sandbox.html" target="_blank" class="tool-btn" data-name="Windows Sandbox" data-tags="软件 系统 沙盒">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b14123f4d4f1.ico" alt="Windows Sandbox" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Windows Sandbox</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-sys">系统</span>
-            <span class="tag tag-tech">沙盒</span>
-          </span>
-          <span class="sub-text">微软官方轻量级沙盒环境</span>
-        </span>
-      </a>
-
-      <!-- Microsoft 激活脚本 |MAS -->
-      <a href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" target="_blank" class="tool-btn" data-name="Microsoft 激活脚本 |MAS" data-tags="开源 脚本 系统">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a07a34c2d.png" alt="MAS" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Microsoft 激活脚本 |MAS</span>
-            <span class="tag tag-open">开源</span>
-            <span class="tag tag-soft">脚本</span>
-            <span class="tag tag-sys">系统</span>
-          </span>
-          <span class="sub-text">开源 Windows / Office 激活工具</span>
-        </span>
-      </a>
-
-      <!-- Dev-Sidecar -->
-      <a href="https://sweetwatermelons.github.io/dev-sidecar.html" target="_blank" class="tool-btn" data-name="Dev-Sidecar" data-tags="软件 开源 开发 效率">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a0da18b76.ico" alt="Dev-Sidecar" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Dev-Sidecar</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-open">开源</span>
-            <span class="tag tag-dev">开发</span>
-            <span class="tag tag-efficient">效率</span>
-          </span>
-          <span class="sub-text">开发者边车，加速 GitHub 等网络访问</span>
-        </span>
-      </a>
-
-      <!-- Visual Studio Code -->
-      <a href="https://sweetwatermelons.github.io/vscode.html" target="_blank" class="tool-btn" data-name="Visual Studio Code" data-tags="软件 开发 代码">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a699ba1a6.ico" alt="VS Code" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Visual Studio Code</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-dev">开发</span>
-            <span class="tag tag-efficient">效率</span>
-          </span>
-          <span class="sub-text">微软出品的轻量级跨平台代码编辑器</span>
-        </span>
-      </a>
-
-      <!-- NeatDownloadManager -->
-      <a href="https://sweetwatermelons.github.io/neatdownloadmanager.html" target="_blank" class="tool-btn" data-name="NeatDownloadManager" data-tags="软件 效率 下载">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a3c95fa37.ico" alt="NDM" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">NeatDownloadManager</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-efficient">效率</span>
-            <span class="tag tag-soft">下载</span>
-          </span>
-          <span class="sub-text">轻量级极速下载器 (NDM)</span>
-        </span>
-      </a>
-
-      <!-- Everything -->
-      <a href="https://sweetwatermelons.github.io/everything.html" target="_blank" class="tool-btn" data-name="Everything" data-tags="软件 效率 搜索">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a40d882de.ico" alt="Everything" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Everything 搜索工具</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-efficient">效率</span>
-            <span class="tag tag-soft">搜索</span>
-          </span>
-          <span class="sub-text">极速本地文件搜索神器</span>
-        </span>
-      </a>
-
-      <!-- Geek Uninstaller -->
-      <a href="https://sweetwatermelons.github.io/geek.html" target="_blank" class="tool-btn" data-name="Geek Uninstaller" data-tags="软件 清理 系统">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a44a5ef69.ico" alt="Geek" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Geek Uninstaller</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-sys">系统</span>
-            <span class="tag tag-soft">清理</span>
-          </span>
-          <span class="sub-text">极简强制卸载工具，深度清理残留</span>
-        </span>
-      </a>
-
-      <!-- Wise Disk Cleaner -->
-      <a href="https://sweetwatermelons.github.io/wisediskcleaner.html" target="_blank" class="tool-btn" data-name="Wise Disk Cleaner" data-tags="软件 清理 系统">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a540df2fe.ico" alt="Wise" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Wise Disk Cleaner</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-sys">系统</span>
-            <span class="tag tag-soft">清理</span>
-          </span>
-          <span class="sub-text">轻巧好用的磁盘清理工具</span>
-        </span>
-      </a>
-
-      <!-- oCam 录屏 -->
-      <a href="https://sweetwatermelons.github.io/ocam.html" target="_blank" class="tool-btn" data-name="oCam" data-tags="软件 效率 录屏 录音">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b1a86e9764dc.ico" alt="oCam" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">oCam</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-efficient">效率</span>
-            <span class="tag tag-soft">录屏</span>
-          </span>
-          <span class="sub-text">免费强大的录屏与录音捕捉工具</span>
-        </span>
-      </a>
-
-      <!-- Edge 浏览器 -->
-      <a href="https://c2rsetup.officeapps.live.com/c2r/downloadEdge.aspx?platform=Default&source=EdgeStablePage&Channel=Stable&language=zh-cn&Consent=1&brand=M100" target="_blank" class="tool-btn" data-name="Edge浏览器" data-tags="软件 浏览器 微软">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a74541150.ico" alt="Edge" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Microsoft Edge</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-web">浏览器</span>
-          </span>
-          <span class="sub-text">微软出品的现代化浏览器</span>
-        </span>
-      </a>
-
-      <!-- Google Chrome 浏览器 -->
-      <div class="tool-btn" style="cursor: default;" data-name="Chrome浏览器" data-tags="软件 浏览器 谷歌">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a779e8556.ico" alt="Chrome" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Google Chrome</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-web">浏览器</span>
-          </span>
-          <span class="sub-text">Google 出品的全球主流浏览器</span>
-          <div class="chrome-mini-btns">
-            <a href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B180C0F45-1ABB-1729-B0F7-1E5213CC20C2%7D%26lang%3Dzh-CN%26browser%3D5%26usagestats%3D1%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3D-arch_x64-statsdef_1%26installdataindex%3Dempty/update2/installers/ChromeSetup.exe" target="_blank">在线安装</a>
-            <a href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B77CCCA8B-F59C-E570-E701-E2575690F29C%7D%26lang%3Dzh-CN%26browser%3D3%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3Dx64-stable-statsdef_1%26installdataindex%3Dempty/chrome/install/ChromeStandaloneSetup64.exe" target="_blank">离线安装</a>
-          </div>
-        </span>
-      </div>
-
-      <!-- Firefox 浏览器 -->
-      <a href="https://download-installer.cdn.mozilla.net/pub/firefox/releases/161.0.1/win32/zh-CN/Firefox%20Installer.exe" target="_blank" class="tool-btn" data-name="Firefox浏览器" data-tags="软件 浏览器 火狐">
-        <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a94c49cea.png" alt="Firefox" class="icon-img">
-        <span class="text">
-          <span class="title-row">
-            <span class="main-text">Mozilla Firefox</span>
-            <span class="tag tag-soft">软件</span>
-            <span class="tag tag-web">浏览器</span>
-          </span>
-          <span class="sub-text">注重隐私保护的开源浏览器</span>
-        </span>
-      </a>
-    </div>
-
-    <!-- 无搜索结果提示 -->
-    <div class="no-result" id="noResult">😢 没有找到匹配的工具，试试其他关键词或标签吧~</div>
-
-    <!-- 返回首页 -->
-    <a href="https://sweetwatermelons.github.io/" class="back-link">
-      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-      返回首页
-    </a>
-
-    <div class="footer-text">sweet🍉的小站 · 其它小工具</div>
+  <div class="hero">
+    <div class="title"><span class="en">Sweet</span><span class="emoji">🍉</span><span class="zh">的小站</span></div>
+    <div class="underline"></div>
+    <div class="hero-sub">其它小工具 · 一站式收集，点开即用</div>
   </div>
 
-  <script>
-    (function() {
-      const searchInput = document.getElementById('searchInput');
-      const toolButtons = document.querySelectorAll('.tool-btn');
-      const noResult = document.getElementById('noResult');
+  <div class="topbar">
+    <div class="search-area">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索工具名称、标签或关键词…">
+      <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </div>
+    <button class="fav-toggle" id="favToggle" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg>
+      <span>我的收藏</span>
+      <span class="fav-count" id="favCount">0</span>
+    </button>
+  </div>
 
-      function filterTools() {
-        const keyword = searchInput.value.trim().toLowerCase();
-        let totalVisible = 0;
+  <div class="filter-bar" id="filterBar">
+    <button class="chip active" type="button" data-filter="all">全部 <span class="num">19</span></button>
+    <button class="chip" type="button" data-filter="在线工具">在线工具 <span class="num">3</span></button>
+    <button class="chip" type="button" data-filter="系统镜像">系统镜像 <span class="num">2</span></button>
+    <button class="chip" type="button" data-filter="常用软件">常用软件 <span class="num">11</span></button>
+    <button class="chip" type="button" data-filter="浏览器">浏览器 <span class="num">3</span></button>
+  </div>
 
-        toolButtons.forEach(btn => {
-          const name = (btn.getAttribute('data-name') || '').toLowerCase();
-          const tagsNodes = btn.querySelectorAll('.tag');
-          let tagsText = '';
-          tagsNodes.forEach(tag => { tagsText += tag.textContent.toLowerCase() + ' '; });
+  <div class="notice-card">
+    <span class="icon">🛡️</span>
+    <div>本站仅收集整理网络公开资源，<strong>所有下载均跳转至官方或作者转载的官方安装包文件</strong>。请认准来源，安装前建议核对数字签名。</div>
+  </div>
 
-          if (keyword === '' || name.includes(keyword) || tagsText.includes(keyword)) {
-            btn.style.display = '';
-            totalVisible++;
-          } else {
-            btn.style.display = 'none';
-          }
-        });
+  <!-- 在线工具 -->
+  <section class="group" data-group="在线工具">
+    <div class="group-head"><h2>⚡ 在线工具</h2><span class="group-count">3 个</span><span class="group-line"></span></div>
+    <div class="grid">
 
-        noResult.style.display = totalVisible === 0 ? 'block' : 'none';
-      }
+      <article class="card" data-id="markdown" data-href="https://sweetwatermelons.github.io/markdowneditor.html" data-emoji="📝" data-tags="在线工具 效率 编辑器">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon">📝</span><span class="card-title">Markdown 在线编辑器</span></div>
+        <div class="card-sub">轻量、快速的网页端 Markdown 编辑器</div>
+        <div class="tags"><span class="tag">在线工具</span><span class="tag">效率</span></div>
+      </article>
 
-      searchInput.addEventListener('input', filterTools);
-    })();
-  </script>
+      <article class="card" data-id="typing" data-href="https://sweetwatermelons.github.io/typing.html" data-emoji="⌨️" data-tags="在线工具 效率 打字">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon">⌨️</span><span class="card-title">在线打字练习</span></div>
+        <div class="card-sub">提高打字速度与准确率的在线练习工具</div>
+        <div class="tags"><span class="tag">在线工具</span><span class="tag">打字</span></div>
+      </article>
 
+      <article class="card" data-id="tempmail" data-href="https://sweetwatermelons.github.io/tempmail.html" data-emoji="📮" data-tags="在线工具 邮箱 免登录">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon">📮</span><span class="card-title">临时邮箱</span></div>
+        <div class="card-sub">免注册接收验证码，随用随弃的一次性邮箱</div>
+        <div class="tags"><span class="tag">在线工具</span><span class="tag">邮箱</span><span class="tag">免登录</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 系统镜像 -->
+  <section class="group" data-group="系统镜像">
+    <div class="group-head"><h2>💿 系统镜像</h2><span class="group-count">2 个</span><span class="group-line"></span></div>
+    <div class="grid">
+
+      <article class="card" data-id="windows-iso" data-href="https://www.kdocs.cn/join/gtmfexq" data-emoji="🪟" data-tags="系统镜像 Windows 资源">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b129da9eba1a.png" alt="Windows ISO" draggable="false"></span><span class="card-title">Windows ISO 镜像</span></div>
+        <div class="card-sub">原版系统镜像合集，支持高速与免登录双通道</div>
+        <div class="tags"><span class="tag">系统镜像</span><span class="tag">Windows</span></div>
+        <div class="actions">
+          <a class="mini-btn" href="https://www.kdocs.cn/join/gtmfexq" target="_blank" rel="noopener">☁️ 高速下载</a>
+          <a class="mini-btn" href="https://sweetwatermelons.github.io/windowsiso.html" target="_blank" rel="noopener">🚀 免登录下载</a>
+        </div>
+      </article>
+
+      <article class="card" data-id="linux-iso" data-href="https://kdocs.cn/join/gkcvz3s" data-emoji="🐧" data-tags="系统镜像 Linux 资源">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b129e2284e74.png" alt="Linux ISO" draggable="false"></span><span class="card-title">Linux ISO 镜像</span></div>
+        <div class="card-sub">主流发行版镜像合集，支持高速与免登录双通道</div>
+        <div class="tags"><span class="tag">系统镜像</span><span class="tag">Linux</span></div>
+        <div class="actions">
+          <a class="mini-btn" href="https://kdocs.cn/join/gkcvz3s" target="_blank" rel="noopener">☁️ 高速下载</a>
+          <a class="mini-btn" href="https://sweetwatermelons.github.io/linuxiso.html" target="_blank" rel="noopener">🚀 免登录下载</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 常用软件 -->
+  <section class="group" data-group="常用软件">
+    <div class="group-head"><h2>🧰 常用软件</h2><span class="group-count">11 个</span><span class="group-line"></span></div>
+    <div class="grid">
+
+      <article class="card" data-id="vmware" data-href="https://sweetwatermelons.github.io/vmware.html" data-emoji="💻" data-tags="常用软件 技术 虚拟机">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b129c13b7fc5.ico" alt="VMware" draggable="false"></span><span class="card-title">VMware Workstation</span></div>
+        <div class="card-sub">专业的桌面虚拟机软件</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">技术</span><span class="tag">虚拟机</span></div>
+      </article>
+
+      <article class="card" data-id="virtualbox" data-href="https://sweetwatermelons.github.io/virtualbox.html" data-emoji="📦" data-tags="常用软件 技术 虚拟机 免费">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b13da505c08a.ico" alt="VirtualBox" draggable="false"></span><span class="card-title">Oracle VirtualBox</span></div>
+        <div class="card-sub">开源免费、跨平台的虚拟机软件</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">虚拟机</span><span class="tag">免费</span></div>
+      </article>
+
+      <article class="card" data-id="sandbox" data-href="https://sweetwatermelons.github.io/windows%20sandbox.html" data-emoji="🪟" data-tags="常用软件 系统 沙盒">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b14123f4d4f1.ico" alt="Windows Sandbox" draggable="false"></span><span class="card-title">Windows Sandbox</span></div>
+        <div class="card-sub">微软官方轻量级沙盒环境</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">系统</span><span class="tag">沙盒</span></div>
+      </article>
+
+      <article class="card" data-id="mas" data-href="https://sweetwatermelons.github.io/Microsoft%20Activation%20Scripts.html" data-emoji="🔑" data-tags="常用软件 开源 脚本 系统">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a07a34c2d.png" alt="MAS" draggable="false"></span><span class="card-title">Microsoft 激活脚本 |MAS</span></div>
+        <div class="card-sub">开源 Windows / Office 激活工具</div>
+        <div class="tags"><span class="tag">开源</span><span class="tag">脚本</span><span class="tag">系统</span></div>
+      </article>
+
+      <article class="card" data-id="dev-sidecar" data-href="https://sweetwatermelons.github.io/dev-sidecar.html" data-emoji="🛠️" data-tags="常用软件 开源 开发 效率">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a0da18b76.ico" alt="Dev-Sidecar" draggable="false"></span><span class="card-title">Dev-Sidecar</span></div>
+        <div class="card-sub">开发者边车，加速 GitHub 等网络访问</div>
+        <div class="tags"><span class="tag">软件</span><span class="tag">开源</span><span class="tag">开发</span></div>
+      </article>
+
+      <article class="card" data-id="vscode" data-href="https://sweetwatermelons.github.io/vscode.html" data-emoji="🧩" data-tags="常用软件 开发 代码">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a699ba1a6.ico" alt="VS Code" draggable="false"></span><span class="card-title">Visual Studio Code</span></div>
+        <div class="card-sub">微软出品的轻量级跨平台代码编辑器</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">开发</span><span class="tag">效率</span></div>
+      </article>
+
+      <article class="card" data-id="ndm" data-href="https://sweetwatermelons.github.io/neatdownloadmanager.html" data-emoji="⬇️" data-tags="常用软件 效率 下载">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a3c95fa37.ico" alt="NDM" draggable="false"></span><span class="card-title">NeatDownloadManager</span></div>
+        <div class="card-sub">轻量级极速下载器（NDM）</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">效率</span><span class="tag">下载</span></div>
+      </article>
+
+      <article class="card" data-id="everything" data-href="https://sweetwatermelons.github.io/everything.html" data-emoji="🔍" data-tags="常用软件 效率 搜索">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a40d882de.ico" alt="Everything" draggable="false"></span><span class="card-title">Everything 搜索工具</span></div>
+        <div class="card-sub">极速本地文件搜索神器</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">效率</span><span class="tag">搜索</span></div>
+      </article>
+
+      <article class="card" data-id="geek" data-href="https://sweetwatermelons.github.io/geek.html" data-emoji="🧹" data-tags="常用软件 清理 系统">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a44a5ef69.ico" alt="Geek" draggable="false"></span><span class="card-title">Geek Uninstaller</span></div>
+        <div class="card-sub">极简强制卸载工具，深度清理残留</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">系统</span><span class="tag">清理</span></div>
+      </article>
+
+      <article class="card" data-id="wise" data-href="https://sweetwatermelons.github.io/wisediskcleaner.html" data-emoji="💾" data-tags="常用软件 清理 系统">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a540df2fe.ico" alt="Wise" draggable="false"></span><span class="card-title">Wise Disk Cleaner</span></div>
+        <div class="card-sub">轻巧好用的磁盘清理工具</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">系统</span><span class="tag">清理</span></div>
+      </article>
+
+      <article class="card" data-id="ocam" data-href="https://sweetwatermelons.github.io/ocam.html" data-emoji="🎥" data-tags="常用软件 效率 录屏 录音">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b1a86e9764dc.ico" alt="oCam" draggable="false"></span><span class="card-title">oCam</span></div>
+        <div class="card-sub">免费强大的录屏与录音捕捉工具</div>
+        <div class="tags"><span class="tag">常用软件</span><span class="tag">效率</span><span class="tag">录屏</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 浏览器 -->
+  <section class="group" data-group="浏览器">
+    <div class="group-head"><h2>🌐 浏览器</h2><span class="group-count">3 个</span><span class="group-line"></span></div>
+    <div class="grid">
+
+      <article class="card" data-id="edge" data-href="https://c2rsetup.officeapps.live.com/c2r/downloadEdge.aspx?platform=Default&amp;source=EdgeStablePage&amp;Channel=Stable&amp;language=zh-cn&amp;Consent=1&amp;brand=M100" data-emoji="🌊" data-tags="浏览器 微软">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a74541150.ico" alt="Edge" draggable="false"></span><span class="card-title">Microsoft Edge</span></div>
+        <div class="card-sub">微软出品的现代化浏览器，官方下载</div>
+        <div class="tags"><span class="tag">浏览器</span><span class="tag">微软</span></div>
+      </article>
+
+      <article class="card" data-id="chrome" data-emoji="🌈" data-tags="浏览器 谷歌">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a779e8556.ico" alt="Chrome" draggable="false"></span><span class="card-title">Google Chrome</span></div>
+        <div class="card-sub">Google 出品的全球主流浏览器</div>
+        <div class="tags"><span class="tag">浏览器</span><span class="tag">谷歌</span></div>
+        <div class="actions">
+          <div class="chrome-mini-btns">
+            <a class="mini-btn" href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B180C0F45-1ABB-1729-B0F7-1E5213CC20C2%7D%26lang%3Dzh-CN%26browser%3D5%26usagestats%3D1%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3D-arch_x64-statsdef_1%26installdataindex%3Dempty/update2/installers/ChromeSetup.exe" target="_blank" rel="noopener">在线安装</a>
+            <a class="mini-btn" href="https://dl.google.com/tag/s/appguid%3D%7B8A69D345-D564-463C-AFF1-A69D9E530F96%7D%26iid%3D%7B77CCCA8B-F59C-E570-E701-E2575690F29C%7D%26lang%3Dzh-CN%26browser%3D3%26usagestats%3D0%26appname%3DGoogle%2520Chrome%26needsadmin%3Dprefers%26ap%3Dx64-stable-statsdef_1%26installdataindex%3Dempty/chrome/install/ChromeStandaloneSetup64.exe" target="_blank" rel="noopener">离线安装</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-id="firefox" data-href="https://download-installer.cdn.mozilla.net/pub/firefox/releases/161.0.1/win32/zh-CN/Firefox%20Installer.exe" data-emoji="🦊" data-tags="浏览器 火狐 开源">
+        <button class="fav-btn" type="button" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg></button>
+        <div class="card-head"><span class="card-icon"><img src="icons/6b12a94c49cea.png" alt="Firefox" draggable="false"></span><span class="card-title">Mozilla Firefox</span></div>
+        <div class="card-sub">注重隐私保护的开源浏览器</div>
+        <div class="tags"><span class="tag">浏览器</span><span class="tag">火狐</span><span class="tag">开源</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="no-result" id="noResult"><span class="big">😢</span>没有找到匹配的工具，试试其他关键词或标签吧~</div>
+
+  <div class="back-wrap">
+    <a href="https://sweetwatermelons.github.io/" class="back-link">
+      <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>
+      返回首页
+    </a>
+  </div>
+
+  <div class="footer-text">sweet🍉的小站 · 其它小工具</div>
+</div>
+
+<div class="mask" id="mask"></div>
+
+<aside class="fav-drawer" id="favDrawer">
+  <div class="drawer-head">
+    <h3><svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#fbbf24"><path d="M12 17.3l-6.16 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.48 4.73 1.64 7.03z"/></svg>我的收藏</h3>
+    <button class="drawer-close" id="drawerClose" type="button">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot"><button id="clearFavs" type="button">清空全部收藏</button></div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'sweet_tool_favs_v2';
+  var cardList = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var groupList = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var cardById = {};
+  cardList.forEach(function (c) { cardById[c.getAttribute('data-id')] = c; });
+
+  var searchInput = document.getElementById('searchInput');
+  var filterBar = document.getElementById('filterBar');
+  var noResult = document.getElementById('noResult');
+  var favToggle = document.getElementById('favToggle');
+  var favCount = document.getElementById('favCount');
+  var drawer = document.getElementById('favDrawer');
+  var drawerBody = document.getElementById('drawerBody');
+  var mask = document.getElementById('mask');
+  var currentFilter = 'all';
+
+  /* ========== 一、卡片统一跳转（点击图标同样跳转） ========== */
+  function openCard(card) {
+    if (!card) return;
+    var href = card.getAttribute('data-href');
+    if (!href) return;
+    window.open(href, '_blank', 'noopener,noreferrer');
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.fav-btn')) return;       // 收藏星标
+    if (e.target.closest('.mini-btn')) return;      // 卡片内下载按钮自身跳转
+    if (e.target.closest('.fav-drawer')) return;    // 抽屉内部单独处理
+    if (e.target.closest('.fav-toggle')) return;    // 收藏入口
+    var card = e.target.closest('.card');
+    if (card) openCard(card);
+  });
+
+  /* ========== 二、禁止在新标签页查看图片 / 禁止拖拽另存 ========== */
+  // 图标元素已由 CSS 设 pointer-events:none，点击会穿透到卡片 → 点图标照样跳转
+  function isIconTarget(t) {
+    return !!t && (t.tagName === 'IMG' || (t.closest && !!t.closest('.card-icon')));
+  }
+  document.addEventListener('contextmenu', function (e) {
+    if (isIconTarget(e.target)) e.preventDefault();          // 屏蔽「在新标签页中打开图片 / 图片另存为」
+  });
+  document.addEventListener('dragstart', function (e) {
+    if (e.target.tagName === 'IMG') e.preventDefault();      // 禁止拖拽图片到标签栏打开
+  });
+  document.addEventListener('auxclick', function (e) {
+    if (e.button === 1 && isIconTarget(e.target)) e.preventDefault();  // 屏蔽中键新标签打开
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (isIconTarget(e.target)) e.preventDefault();          // 阻止图标触发文本选中/图片拖拽起始
+  });
+  document.querySelectorAll('img').forEach(function (img) {
+    img.setAttribute('draggable', 'false');
+    img.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
+
+  /* ========== 三、收藏 ========== */
+  function getFavs() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (id) { return !!cardById[id]; }) : [];
+    } catch (err) { return []; }
+  }
+  function setFavs(arr) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (err) {}
+    syncFavUI();
+  }
+  function syncFavUI() {
+    var favs = getFavs();
+    cardList.forEach(function (c) {
+      var btn = c.querySelector('.fav-btn');
+      if (btn) btn.classList.toggle('active', favs.indexOf(c.getAttribute('data-id')) > -1);
+    });
+    favCount.textContent = favs.length;
+    renderDrawer(favs);
+  }
+  function toggleFav(id) {
+    var favs = getFavs();
+    var i = favs.indexOf(id);
+    if (i > -1) favs.splice(i, 1); else favs.unshift(id);
+    setFavs(favs);
+  }
+  cardList.forEach(function (card) {
+    var btn = card.querySelector('.fav-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleFav(card.getAttribute('data-id'));
+    });
+  });
+
+  function renderDrawer(favs) {
+    favs = favs || getFavs();
+    if (!favs.length) {
+      drawerBody.innerHTML = '<div class="drawer-empty"><span class="big">🍉</span>还没有收藏的工具<br>点卡片右上角星标即可收藏~</div>';
+      return;
+    }
+    var html = '';
+    favs.forEach(function (id) {
+      var card = cardById[id];
+      if (!card) return;
+      var iconEl = card.querySelector('.card-icon');
+      var titleEl = card.querySelector('.card-title');
+      var iconHTML = iconEl ? iconEl.innerHTML : '<span>' + (card.getAttribute('data-emoji') || '🔧') + '</span>';
+      html += '<div class="fav-item" data-id="' + id + '">' +
+                '<span class="ico">' + iconHTML + '</span>' +
+                '<span class="name">' + (titleEl ? titleEl.textContent : id) + '</span>' +
+                '<button class="del" type="button" title="取消收藏">×</button>' +
+              '</div>';
+    });
+    drawerBody.innerHTML = html;
+  }
+
+  drawerBody.addEventListener('click', function (e) {
+    var del = e.target.closest('.del');
+    var item = e.target.closest('.fav-item');
+    if (!item) return;
+    var id = item.getAttribute('data-id');
+    if (del) { e.stopPropagation(); toggleFav(id); return; }
+    openCard(cardById[id]);
+    closeDrawer();
+  });
+
+  function openDrawer() { drawer.classList.add('open'); mask.classList.add('show'); }
+  function closeDrawer() { drawer.classList.remove('open'); mask.classList.remove('show'); }
+  favToggle.addEventListener('click', function (e) { e.stopPropagation(); openDrawer(); });
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  mask.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  document.getElementById('clearFavs').addEventListener('click', function () {
+    if (!getFavs().length) return;
+    setFavs([]);
+  });
+  drawer.querySelectorAll('img').forEach(function (img) {
+    img.setAttribute('draggable', 'false');
+    img.style.pointerEvents = 'none';
+  });
+
+  /* ========== 四、搜索 + 分类筛选 ========== */
+  function applyFilter() {
+    var kw = (searchInput.value || '').trim().toLowerCase();
+    var visibleTotal = 0;
+
+    groupList.forEach(function (group) {
+      var groupName = group.getAttribute('data-group');
+      var groupMatch = (currentFilter === 'all' || groupName === currentFilter);
+      var shownInGroup = 0;
+
+      group.querySelectorAll('.card').forEach(function (card) {
+        var text = ((card.querySelector('.card-title') ? card.querySelector('.card-title').textContent : '') + ' ' +
+                    (card.querySelector('.card-sub') ? card.querySelector('.card-sub').textContent : '') + ' ' +
+                    (card.getAttribute('data-tags') || '')).toLowerCase();
+        var hit = groupMatch && (!kw || text.indexOf(kw) > -1);
+        card.style.display = hit ? '' : 'none';
+        if (hit) shownInGroup++;
+      });
+
+      group.style.display = shownInGroup ? '' : 'none';
+      visibleTotal += shownInGroup;
+    });
+
+    noResult.classList.toggle('show', visibleTotal === 0);
+  }
+
+  searchInput.addEventListener('input', applyFilter);
+
+  filterBar.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    filterBar.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    chip.classList.add('active');
+    currentFilter = chip.getAttribute('data-filter');
+    applyFilter();
+  });
+
+  syncFavUI();
+  applyFilter();
+})();
+</script>
 </body>
 </html>
