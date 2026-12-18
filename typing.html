@@ -525,6 +525,18 @@ html[data-theme="light"] button.btn.ghost:hover{background:#e9eef5!important;bor
         <button type="button" data-themeopt="system">跟随系统</button>
       </div>
     </div>
+    <div class="acctwrap" id="acctWrap">
+      <button class="btn ghost sm" id="loginBtn">登录</button>
+      <button class="acctchip" id="acctChip" hidden>
+        <img id="acctAva" alt="" hidden>
+        <span class="avatarfallback" id="acctFallback" hidden>U</span>
+        <span id="acctName"></span>
+      </button>
+      <div class="acctmenu" id="acctMenu">
+        <button type="button" data-acctact="settings">设置</button>
+        <button type="button" data-acctact="logout">退出登录</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -708,7 +720,7 @@ html[data-theme="light"] button.btn.ghost:hover{background:#e9eef5!important;bor
 
   <!-- ========== 统计 ========== -->
   <section class="view" id="v-stats">
-    <h1>练习统计</h1>
+    <div class="h1row"><h1>练习统计</h1><button class="btn ghost sm" id="statsSetBtn" hidden>⚙ 设置</button></div>
     <p class="sub">看看最近练得怎么样，记录可以单条删，也可以勾选多条一起处理。</p>
     <div class="hud">
       <div class="stat hot"><b id="sBest" data-unit="字/分">0</b><span>最佳每分钟字符</span></div>
@@ -743,6 +755,65 @@ html[data-theme="light"] button.btn.ghost:hover{background:#e9eef5!important;bor
     <div class="footnote">在线打字练习 · sweet🍉的小站</div>
   </footer>
 </main>
+
+<div class="modal" id="setModal">
+  <div class="modalbox setbox">
+    <div class="row" style="margin-bottom:6px"><b style="font-size:16px">设置</b><div class="flex1"></div><button class="btn ghost sm" id="setClose">关闭</button></div>
+
+    <div class="setrow">
+      <div class="setlab"><b>音效</b><span>按键与练习完成时的提示音</span></div>
+      <button class="switchbtn" id="setSound" data-on="1">开启</button>
+    </div>
+
+    <div class="setrow">
+      <div class="setlab"><b>外观</b><span>亮色 / 暗色 / 跟随系统</span></div>
+      <div class="seg" id="setTheme">
+        <button type="button" data-settheme="light">亮色</button>
+        <button type="button" data-settheme="dark">暗色</button>
+        <button type="button" data-settheme="system">跟随系统</button>
+      </div>
+    </div>
+
+    <div class="setrow col">
+      <div class="setlab"><b>昵称</b><span>同步到云端，其它设备登录后也会显示这个昵称</span></div>
+      <input id="setNick" placeholder="最多 5 个汉字或 10 个字母" autocomplete="off">
+      <div class="sethint" id="setNickHint"></div>
+    </div>
+
+    <div class="setrow">
+      <div class="setlab"><b>账号</b><span id="setAcctInfo">未登录</span></div>
+      <button class="btn ghost sm" id="setAcctBtn" data-mode="login">登录</button>
+    </div>
+
+    <div class="setrow">
+      <div class="setlab"><b>云端容量</b><span id="setCapInfo"></span></div>
+      <button class="btn ghost sm" id="setSyncBtn">立即同步</button>
+    </div>
+
+    <p class="footnote" id="setStatus" style="margin:6px 0 0"></p>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="modalbox" style="max-width:430px">
+    <div class="row" style="margin-bottom:12px"><b style="font-size:16px">登录</b><div class="flex1"></div><button class="btn ghost sm" id="lgClose">关闭</button></div>
+    <div id="lgChoose">
+      <button class="btn pri" id="lgGithub" style="width:100%;justify-content:center">用 GitHub 登录</button>
+      <button class="btn ghost" id="lgEmailMode" style="width:100%;justify-content:center;margin-top:10px">用邮箱验证码登录</button>
+      <p class="footnote" style="margin-top:10px">登录后练习记录、收藏与设置会自动同步到云端，换设备登录就能读到。</p>
+    </div>
+    <div id="lgEmail" hidden>
+      <input id="lgEmailInput" placeholder="邮箱地址" autocomplete="off">
+      <button class="btn pri" id="lgSendCode" style="width:100%;justify-content:center;margin-top:10px">发送 6 位验证码</button>
+      <div id="lgVerify" hidden style="margin-top:10px">
+        <input id="lgOtp" placeholder="6 位数字验证码" maxlength="6" autocomplete="off">
+        <button class="btn pri" id="lgVerifyBtn" style="width:100%;justify-content:center;margin-top:10px">验证并登录</button>
+      </div>
+      <button class="btn ghost sm" id="lgBack" style="margin-top:10px">返回</button>
+      <p class="footnote" id="lgStatus" style="margin-top:8px"></p>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="pasteModal">
   <div class="modalbox">
@@ -810,11 +881,17 @@ function clearProgressRec(ref){
 /* ================= 收藏（课程 / 文章） ================= */
 function favAll(){const o=LS.get('favs',{});return (o&&typeof o==='object')?o:{}}
 function favHas(ref){const k=progKey(ref);return !!(k&&favAll()[k])}
+const FAV_MAX=5;
 function favToggle(ref,title){
   const k=progKey(ref); if(!k)return false;
   const all=favAll();
-  if(all[k]){delete all[k];LS.set('favs',all);return false}
-  all[k]={t:title||'',ts:Date.now()}; LS.set('favs',all); return true;
+  if(all[k]){delete all[k];LS.set('favs',all);try{ if(window.__tmFavChanged) window.__tmFavChanged() }catch(e){} return false}
+  all[k]={t:title||'',ts:Date.now()};
+  const ks=Object.keys(all).sort((a,b)=>((all[b]&&all[b].ts)||0)-((all[a]&&all[a].ts)||0));
+  if(ks.length>FAV_MAX)ks.slice(FAV_MAX).forEach(x=>{delete all[x]});
+  LS.set('favs',all);
+  try{ if(window.__tmFavChanged) window.__tmFavChanged() }catch(e){}
+  return true;
 }
 
 /* ================= 音效（WebAudio，无需音频文件） ================= */
@@ -1432,6 +1509,11 @@ class Typer{
   }
   finish(){
     if(this.finished)return;
+    /* 结算前先把「最后一段连续打字」的时长并进累计：
+       否则下面一关表 running=false，elapsed() 里 live 段会归零，
+       只剩暂停前的 accMs，平均速度被严重放大。 */
+    if(this.running&&!this.paused&&this.t0){ this.accMs=(this.accMs||0)+(Date.now()-this.t0) }
+    this.t0=0;
     this.finished=true; this.running=false; this.paused=false;
     if(this.box){ try{ this.box.classList.remove('paused') }catch(e){} }
     if(this.timer){clearInterval(this.timer);this.timer=null}
@@ -1452,10 +1534,11 @@ class Typer{
 }
 
 /* ================= 记录与统计 ================= */
+const REC_MAX=14;
 function saveRecord(rec){
   const arr=LS.get('records',[]);
   arr.unshift(rec);
-  LS.set('records',arr.slice(0,60));
+  LS.set('records',arr.slice(0,REC_MAX));
   const best=LS.get('best',{wpm:0,acc:0});
   if(rec.wpm>best.wpm)best.wpm=rec.wpm;
   if(rec.acc>best.acc)best.acc=rec.acc;
@@ -1464,6 +1547,7 @@ function saveRecord(rec){
   tot.keys+=rec.chars; tot.sessions+=1;
   LS.set('total',tot);
   renderHomeStats(); renderHistory(); renderStats();
+  try{ if(window.__tmSaved) window.__tmSaved() }catch(e){}
 }
 function renderHomeStats(){
   const b=LS.get('best',{wpm:0,acc:0}), t=LS.get('total',{keys:0,sessions:0});
@@ -2772,5 +2856,681 @@ function startMyArt(id){
 #v-practice .bstip{margin-bottom:16px!important}
 #v-test .row{gap:14px 12px!important}
 </style>
+<style>
+/* ====== 账号与云端同步（r14） ====== */
+button[hidden],.acctchip[hidden]{display:none!important}
+.acctwrap{position:relative;display:flex;align-items:center;margin-left:2px}
+.acctchip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px 0 4px;border-radius:999px;border:1.5px solid var(--line,#cfd7e3);background:transparent;color:inherit;cursor:pointer;font-size:13px;font-weight:700;max-width:200px;font-family:inherit}
+html[data-theme="dark"] .acctchip{border-color:#3a4453}
+.acctchip:hover{background:rgba(127,127,127,.12)}
+.acctchip img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;background:#8894a8}
+.avatarfallback{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#5aa9ff,#7a6cff)}
+.acctchip #acctName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:156px;padding:6px;border-radius:12px;background:var(--bg1,#fff);border:1px solid var(--line,#d7dee8);box-shadow:0 14px 34px rgba(12,20,32,.22);display:none;z-index:70}
+html[data-theme="dark"] .acctmenu{background:#1b2230;border-color:#333c4b}
+.acctmenu.on{display:block}
+.acctmenu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:transparent;color:inherit;font-size:13.5px;font-weight:600;border-radius:8px;cursor:pointer;font-family:inherit}
+.acctmenu button:hover{background:rgba(127,127,127,.14)}
+.h1row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.h1row>h1{flex:1;min-width:120px}
+.setbox{max-width:470px}
+.setrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid rgba(127,127,127,.18)}
+.setrow:first-of-type{border-top:0}
+.setrow.col{display:block}
+.setlab{flex:1;min-width:0}
+.setlab b{display:block;font-size:14px;font-weight:800}
+.setlab span{display:block;font-size:12px;color:var(--tx3);margin-top:3px;line-height:1.5}
+.seg{display:inline-flex;gap:4px;padding:3px;border-radius:10px;background:rgba(127,127,127,.15)}
+.seg button{border:0;background:transparent;color:var(--tx2);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--bg1,#fff);color:var(--tx1);box-shadow:0 1px 5px rgba(12,20,32,.16)}
+html[data-theme="dark"] .seg button.on{background:#2a3342}
+.switchbtn{min-width:76px;height:34px;border-radius:999px;border:1.5px solid var(--line,#cfd7e3);background:transparent;color:var(--tx2);font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.switchbtn[data-on="1"]{background:linear-gradient(135deg,#4ec9a4,#2fae79);border-color:transparent;color:#fff}
+#setModal input,#loginModal input{width:100%;margin-top:10px;box-sizing:border-box;height:44px;padding:0 15px;border-radius:13px;border:1.5px solid var(--line,#d7e2ee);background:var(--panel2,#f2f7fc);color:var(--tx,#1a2634);font-size:14px;font-family:inherit;outline:none;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;-webkit-appearance:none;appearance:none}
+#setModal input::placeholder,#loginModal input::placeholder{color:var(--tx3,#93a2b5);font-size:13.5px}
+#setModal input:hover,#loginModal input:hover{border-color:var(--tx3,#a8b7c8)}
+#setModal input:focus,#loginModal input:focus{border-color:var(--acc,#3f7fbf);background:var(--panel,#fff);box-shadow:0 0 0 3.5px rgba(63,127,191,.15)}
+html[data-theme="dark"] #setModal input,html[data-theme="dark"] #loginModal input{background:#0f1622;border-color:#313d4c;color:#e6edf5}
+html[data-theme="dark"] #setModal input:hover,html[data-theme="dark"] #loginModal input:hover{border-color:#46586c}
+html[data-theme="dark"] #setModal input:focus,html[data-theme="dark"] #loginModal input:focus{background:#0b111a;border-color:#4d8fd0;box-shadow:0 0 0 3.5px rgba(77,143,208,.2)}
+#lgVerify{margin-top:4px}
+#lgStatus{margin-bottom:0}
+.sethint{font-size:11.5px;color:var(--tx3);margin-top:6px}
+</style>
+<script>
+/* ================= 云端同步：桥接层 ================= */
+(function(){
+  function refStr(ref){
+    if(!ref)return '';
+    if(ref.k==='L')return 'L|'+ref.i;
+    if(ref.k==='A')return 'A|'+ref.i+'|'+(ref.lang||'cn');
+    if(ref.k==='M')return 'M|'+ref.id;
+    return '';
+  }
+  function refObj(s){
+    if(!s)return null;
+    var p=String(s).split('|');
+    if(p[0]==='L')return {k:'L',i:+p[1]};
+    if(p[0]==='A')return {k:'A',i:+p[1],lang:p[2]||'cn'};
+    if(p[0]==='M')return {k:'M',id:+p[1]};
+    return null;
+  }
+  function modeOf(s){
+    if(!s)return '自由练习';
+    var p=String(s).split('|');
+    try{
+      if(p[0]==='L'){var l=LESSONS[+p[1]];return '第 '+(+p[1]+1)+' 课'+(l&&l.n?' · '+l.n:'')}
+      if(p[0]==='A'){var arr=(p[2]==='en'?ARTICLES_EN:ARTICLES_CN);var a=arr[+p[1]];return '文章'+(a&&a.t?' · '+a.t:'')}
+      if(p[0]==='M'){var m=myAll().filter(function(x){return String(x.id)===p[1]})[0];return '我的文章'+(m&&m.t?' · '+m.t:'')}
+    }catch(e){}
+    return '练习';
+  }
+  window.TM={
+    REC_MAX:14,FAV_MAX:5,
+    refStr:refStr,refObj:refObj,modeOf:modeOf,
+    encRec:function(r){
+      var a=[Math.round(r.ts||0),(r.ref?({L:1,A:2,M:3}[r.ref.k]||0):0),Math.round(r.wpm||0),Math.round(r.acc||0),Math.round(r.chars||0),Math.round(r.errs||0)];
+      var s=refStr(r.ref); if(s)a.push(s);
+      return a;
+    },
+    decRec:function(a){
+      if(!a||typeof a!=='object')return null;
+      var ref=refObj(a[6]);
+      return {ts:+a[0]||0,mode:modeOf(a[6]),wpm:+a[2]||0,acc:+a[3]||0,chars:+a[4]||0,errs:+a[5]||0,sec:0,ref:ref};
+    },
+    getRecords:function(){return LS.get('records',[])},
+    setRecords:function(arr){LS.set('records',Array.isArray(arr)?arr.slice(0,60):[]);try{window.TM.refresh()}catch(e){}},
+    getBest:function(){return LS.get('best',{wpm:0,acc:0})},
+    getTotal:function(){return LS.get('total',{keys:0,sessions:0})},
+    setStats:function(best,tot){LS.set('best',{wpm:(best&&best.wpm)||0,acc:(best&&best.acc)||0});LS.set('total',{keys:(tot&&tot.keys)||0,sessions:(tot&&tot.sessions)||0})},
+    getFavs:function(){return favAll()},
+    saveFavs:function(o){LS.set('favs',(o&&typeof o==='object')?o:{})},
+    getNick:function(){return LS.get('nick','')},
+    setNick:function(v){LS.set('nick',String(v==null?'':v))},
+    getTheme:function(){return themePref},
+    setTheme:function(v){
+      themePref=(v==='light'||v==='dark')?v:'system';
+      LS.set('theme',themePref);
+      try{applyTheme()}catch(e){}
+      var seg=document.getElementById('setTheme');
+      if(seg){Array.prototype.forEach.call(seg.querySelectorAll('[data-settheme]'),function(b){b.classList.toggle('on',b.getAttribute('data-settheme')===themePref)})}
+    },
+    getSound:function(){return !!soundOn},
+    setSound:function(v){
+      soundOn=!!v; LS.set('sound',soundOn);
+      var b=document.getElementById('soundBtn'); if(b)b.textContent=soundOn?'🔊':'🔇';
+      var sb=document.getElementById('setSound');
+      if(sb){sb.setAttribute('data-on',soundOn?'1':'0');sb.textContent=soundOn?'开启':'关闭'}
+    },
+    refresh:function(){try{renderHomeStats();renderHistory();renderStats()}catch(e){}}
+  };
+})();
+</script>
+<script type="module">
+/* ================= 云端同步（Faable 自定义字段单字段存储） ================= */
+import { createClient } from 'https://esm.sh/@faable/auth-js@3.4.0';
+
+const CLIENT_ID="6e3cc57c-dfc6-411d-9077-998e508dea09";
+const DOMAIN="project-cpw2-mbolt8x3q8.auth.faable.link";
+const ISSUER="https://project-cpw2-mbolt8x3q8.auth.faable.link";
+const REDIRECT_URI=location.origin+location.pathname;
+const GITHUB_CONNECTION_ID="connection_6b1fd618f8b4d6d830a0f7e0";
+const EMAIL_CONNECTION_ID="connection_6b1fd5cb6219ff7847b8d853";
+const FIELD_CANDS=["note","typing_sync","typing","tm_sync"];
+const CAP=1000, REC_MAX=14, FAV_MAX=5, NICK_BYTES=15;
+
+const auth=createClient({domain:DOMAIN,clientId:CLIENT_ID});
+const TM=window.TM;
+const q=function(s){return document.querySelector(s)};
+const blen=function(s){return new TextEncoder().encode(String(s==null?'':s)).length};
+const clen=function(s){return Array.from(String(s==null?'':s)).length};
+function withTimeout(p,ms){
+  return Promise.race([Promise.resolve(p).catch(function(e){throw e}),new Promise(function(res){setTimeout(function(){res(null)},ms)})]);
+}
+const themeNum={light:0,dark:1,system:2};
+const numTheme=['light','dark','system'];
+
+let token='', me=null, lastChars=0, cloudKey=localStorage.getItem('typing.cloudkey')||FIELD_CANDS[0];
+let timer=null, syncing=false, again=false, lastBytes=0;
+
+function status(t,err){
+  const el=q('#setStatus'); if(!el)return;
+  el.textContent=t||'';
+  el.style.color=err?'var(--bad,#e0574a)':'var(--tx3)';
+}
+function lgStatus(t,err){
+  const el=q('#lgStatus'); if(!el)return;
+  el.textContent=t||'';
+  el.style.color=err?'var(--bad,#e0574a)':'var(--tx3)';
+}
+function clipNick(v){
+  let s=String(v==null?'':v);
+  while(blen(s)>NICK_BYTES&&s.length) s=s.slice(0,-1);
+  return s;
+}
+function nickName(){
+  const n=TM.getNick();
+  if(n)return n;
+  if(me)return me.name||me.preferred_username||me.nickname||me.email||'已登录';
+  return '已登录';
+}
+
+function saveSession(s){
+  try{
+    if(!s||!s.access_token)return false;
+    localStorage.setItem('faable_token',s.access_token);
+    if(s.refresh_token)localStorage.setItem('faable_refresh',s.refresh_token);
+    if(s.expires_at)localStorage.setItem('faable_exp',String(s.expires_at));
+    else if(s.expires_in)localStorage.setItem('faable_exp',String(Math.round(Date.now()/1000)+Number(s.expires_in)));
+    return true;
+  }catch(e){ return false }
+}
+function clearSession(){
+  try{
+    localStorage.removeItem('faable_token');
+    localStorage.removeItem('faable_refresh');
+    localStorage.removeItem('faable_exp');
+  }catch(e){}
+  token='';
+}
+function tokenUsable(t,exp){
+  if(!t)return false;
+  if(!exp)return true;
+  return Number(exp)*1000-Date.now()>60000;
+}
+async function refreshToken(){
+  const rt=localStorage.getItem('faable_refresh')||'';
+  if(!rt)return '';
+  try{
+    const res=await fetch(ISSUER+'/oauth/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({grant_type:'refresh_token',refresh_token:rt,client_id:CLIENT_ID})
+    });
+    if(!res.ok)return '';
+    const j=await res.json();
+    if(j&&j.access_token){
+      saveSession({access_token:j.access_token,refresh_token:j.refresh_token||rt,expires_in:j.expires_in});
+      return j.access_token;
+    }
+  }catch(e){}
+  return '';
+}
+function scanSdkSession(){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!k||k.indexOf(CLIENT_ID)<0)continue;
+      const raw=localStorage.getItem(k);
+      if(!raw)continue;
+      let o=null;
+      try{ o=JSON.parse(raw) }catch(e){ try{ o=JSON.parse(decodeURIComponent(raw)) }catch(e2){ continue } }
+      if(!o)continue;
+      if(o.access_token)return o;
+      if(o.session&&o.session.access_token)return o.session;
+      if(o.currentSession&&o.currentSession.access_token)return o.currentSession;
+    }
+  }catch(e){}
+  return null;
+}
+async function getToken(){
+  try{
+    const r=await withTimeout(auth.getSession(),4500);
+    const s=r&&r.data&&r.data.session;
+    if(s&&s.access_token){
+      saveSession(s);
+      if(tokenUsable(s.access_token,s.expires_at))return s.access_token;
+      const nt=await refreshToken();
+      return nt||s.access_token;
+    }
+  }catch(e){}
+  const sdk=scanSdkSession();
+  if(sdk&&sdk.access_token){
+    saveSession(sdk);
+    if(tokenUsable(sdk.access_token,sdk.expires_at))return sdk.access_token;
+    const nt0=await refreshToken();
+    return nt0||sdk.access_token;
+  }
+  const t=localStorage.getItem('faable_token')||'';
+  const exp=Number(localStorage.getItem('faable_exp')||0);
+  if(tokenUsable(t,exp))return t;
+  const nt=await refreshToken();
+  return nt||t;
+}
+async function fetchMe(){
+  await ensureToken();
+  const res=await fetch(ISSUER+'/me',{headers:{Authorization:'Bearer '+token,Accept:'application/json'}});
+  if(!res.ok){ const t=await res.text().catch(function(){return ''}); throw new Error(t||('HTTP '+res.status)) }
+  return await res.json();
+}
+function cloudText(m){
+  try{
+    const fields=(m&&m.user_metadata&&m.user_metadata['faable.com/fields'])||[];
+    let it=null;
+    for(const f of fields){ if(f&&f.key===cloudKey){it=f;break} }
+    if(!it){ for(const f of fields){ if(f&&FIELD_CANDS.indexOf(f.key)>=0){it=f;break} } }
+    if(!it||!it.value)return '';
+    cloudKey=it.key;
+    return String(it.value);
+  }catch(e){ return '' }
+}
+
+function favList(){
+  const o=TM.getFavs()||{};
+  return Object.keys(o).sort(function(x,y){return ((o[y]&&o[y].ts)||0)-((o[x]&&o[x].ts)||0)}).slice(0,FAV_MAX);
+}
+function buildPayload(limit){
+  const b=TM.getBest(), t=TM.getTotal();
+  let recs=(TM.getRecords()||[]).slice(0,REC_MAX).map(TM.encRec);
+  let favs=favList();
+  const make=function(){return {
+    v:2,
+    t:Math.round(Date.now()/1000),
+    b:[Math.round(b.wpm||0),Math.round(b.acc||0),Math.round(t.sessions||0),Math.round(t.keys||0)],
+    n:clipNick(TM.getNick()),
+    h:(themeNum[TM.getTheme()]||0),
+    d:TM.getSound()?1:0,
+    r:recs,
+    f:favs
+  }};
+  const max=(typeof limit==='number'&&limit>60)?limit:(CAP-60);
+  let p=make();
+  while(clen(JSON.stringify(p))>max&&recs.length){ recs=recs.slice(0,-1); p=make() }
+  while(clen(JSON.stringify(p))>max&&favs.length){ favs=favs.slice(0,-1); p=make() }
+  return p;
+}
+function fieldCands(){
+  const out=[];
+  const saved=localStorage.getItem('typing.cloudkey')||'';
+  if(saved)out.push(saved);
+  FIELD_CANDS.forEach(function(k){ if(out.indexOf(k)<0)out.push(k) });
+  return out;
+}
+async function pushNow(){
+  if(!(await ensureToken()))return false;
+  if(syncing){again=true;return false}
+  syncing=true;
+  try{
+    let budget=Number(localStorage.getItem('typing.capchars')||0)||290;
+    let lastMsg='';
+    const cands=fieldCands();
+    for(const key of cands){
+      let ok=false, tooLong=false;
+      for(let attempt=0;attempt<5;attempt++){
+        const text=JSON.stringify(buildPayload(budget));
+        lastBytes=blen(text);
+        lastChars=clen(text);
+        const res=await fetch(ISSUER+'/me',{
+          method:'PATCH',
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({fields:[{key:key,value:text}]})
+        });
+        if(res.ok){ ok=true; break }
+        lastMsg=await res.text().catch(function(){return ''});
+        if(/too long|max_length|maximum|exceed|length/i.test(lastMsg)){
+          tooLong=true;
+          budget=Math.max(120,Math.floor(budget*0.8));
+          continue;
+        }
+        break;
+      }
+      if(ok){
+        cloudKey=key;
+        localStorage.setItem('typing.cloudkey',key);
+        localStorage.setItem('typing.capchars',String(budget));
+        status('已同步到云端字段 '+key+' · '+lastChars+' / '+budget+' 字符');
+        capInfo();
+        markSynced();
+        return true;
+      }
+      if(tooLong||/invalid_profile_field|unknown|not\s*found|not a profile field/i.test(lastMsg))continue;
+      break;
+    }
+    status('云端保存失败：'+String(lastMsg||'').slice(0,150),true);
+    return false;
+  }catch(e){
+    status('云端保存失败：'+((e&&e.message)||e),true);
+    return false;
+  }finally{
+    syncing=false;
+    if(again){again=false;schedulePush(0)}
+  }
+}
+function schedulePush(delay){
+  clearTimeout(timer);
+  timer=setTimeout(function(){ if(token)pushNow() }, typeof delay==='number'?delay:1200);
+}
+function payloadSig(){
+  try{
+    const b=TM.getBest()||{}, t=TM.getTotal()||{}, o=TM.getFavs()||{};
+    return JSON.stringify([
+      Math.round(b.wpm||0), Math.round(b.acc||0), Math.round(t.sessions||0), Math.round(t.keys||0),
+      (TM.getRecords()||[]).slice(0,30).map(function(r){return (r&&r.ts)||0}),
+      Object.keys(o).sort(),
+      String(TM.getNick()||''), String(TM.getTheme()||''), !!TM.getSound()
+    ]);
+  }catch(e){ return 'err' }
+}
+function markSynced(){ try{ localStorage.setItem('typing.sig',payloadSig()) }catch(e){} }
+function isDirty(){
+  const last=localStorage.getItem('typing.sig')||'';
+  if(!last){
+    const n=(TM.getRecords()||[]).length, f=Object.keys(TM.getFavs()||{}).length;
+    return !!(n||f);
+  }
+  return payloadSig()!==last;
+}
+function replaceCloud(obj){
+  if(!obj||typeof obj!=='object')return;
+  const cb=obj.b||[];
+  TM.setStats({wpm:+cb[0]||0,acc:+cb[1]||0},{sessions:+cb[2]||0,keys:+cb[3]||0});
+  const recs=(obj.r||[]).map(function(a){return TM.decRec(a)})
+    .filter(function(r){return r&&r.ts})
+    .sort(function(x,y){return y.ts-x.ts}).slice(0,60);
+  TM.setRecords(recs);
+  const favs={};
+  (obj.f||[]).forEach(function(k){ if(k)favs[k]={t:TM.modeOf(k),ts:0} });
+  TM.saveFavs(favs);
+  if(!TM.getNick()&&obj.n)TM.setNick(clipNick(obj.n));
+  if(typeof obj.h==='number'&&!localStorage.getItem('typing.theme'))TM.setTheme(numTheme[obj.h]||'system');
+  if(typeof obj.d==='number'&&localStorage.getItem('typing.sound')===null)TM.setSound(!!obj.d);
+  TM.refresh();
+  fillSettings();
+}
+function applyCloudSmart(obj,force){
+  if(!obj||typeof obj!=='object')return;
+  let mode='merge';
+  try{
+    if(force||!isDirty()){ replaceCloud(obj); mode='replace' }
+    else applyCloud(obj);
+    markSynced();
+  }catch(e){ console.warn('applyCloudSmart',e) }
+  return mode;
+}
+async function ensureToken(){
+  if(!token)return '';
+  const exp=Number(localStorage.getItem('faable_exp')||0);
+  if(exp&&exp*1000-Date.now()<300000){
+    const nt=await refreshToken();
+    if(nt)token=nt;
+  }
+  return token;
+}
+function startAuthKeepAlive(){
+  if(window.__tmAuthTimer)return;
+  window.__tmAuthTimer=setInterval(async function(){
+    if(!token)return;
+    const exp=Number(localStorage.getItem('faable_exp')||0);
+    if(exp&&exp*1000-Date.now()<300000){
+      const nt=await refreshToken();
+      if(nt){ token=nt; renderUser() }
+    }
+  },300000);
+}
+function startAutoSave(){
+  if(window.__tmAutoTimer)return;
+  window.__tmAutoTimer=setInterval(function(){
+    if(!token)return;
+    if(isDirty())pushNow();
+  },5000);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden&&token&&isDirty())pushNow();
+  });
+  window.addEventListener('pagehide',function(){
+    try{
+      if(!token||!isDirty())return;
+      const text=JSON.stringify(buildPayload(Number(localStorage.getItem('typing.capchars')||0)||290));
+      fetch(ISSUER+'/me',{method:'PATCH',keepalive:true,
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({fields:[{key:cloudKey,value:text}]})});
+    }catch(e){}
+  });
+}
+function capInfo(){
+  const el=q('#setCapInfo'); if(!el)return;
+  const n=(TM.getRecords()||[]).length, f=Object.keys(TM.getFavs()||{}).length;
+  el.textContent='记录 '+n+' / '+REC_MAX+' 条，收藏 '+f+' / '+FAV_MAX+' 篇，云端字段 '+cloudKey+'（上限 '+CAP+' 字节）'+(lastBytes?('，当前占用 '+lastBytes+' 字节'):'');
+}
+function applyCloud(obj){
+  if(!obj||typeof obj!=='object')return;
+  const b=TM.getBest()||{}, t=TM.getTotal()||{}, cb=obj.b||[];
+  TM.setStats(
+    {wpm:Math.max(+b.wpm||0,+cb[0]||0),acc:Math.max(+b.acc||0,+cb[1]||0)},
+    {sessions:Math.max(+t.sessions||0,+cb[2]||0),keys:Math.max(+t.keys||0,+cb[3]||0)}
+  );
+  const map=new Map();
+  (TM.getRecords()||[]).forEach(function(r){ if(r&&r.ts)map.set(+r.ts,r) });
+  (obj.r||[]).forEach(function(a){ const r=TM.decRec(a); if(r&&r.ts&&!map.has(r.ts))map.set(r.ts,r) });
+  const merged=Array.from(map.values()).sort(function(x,y){return y.ts-x.ts}).slice(0,60);
+  TM.setRecords(merged);
+  const favs=Object.assign({},TM.getFavs()||{});
+  (obj.f||[]).forEach(function(k){ if(k&&!favs[k])favs[k]={t:TM.modeOf(k),ts:0} });
+  Object.keys(favs).sort(function(x,y){return ((favs[y]&&favs[y].ts)||0)-((favs[x]&&favs[x].ts)||0)})
+    .slice(FAV_MAX).forEach(function(k){delete favs[k]});
+  TM.saveFavs(favs);
+  if(!TM.getNick()&&obj.n)TM.setNick(clipNick(obj.n));
+  if(typeof obj.h==='number'&&!localStorage.getItem('typing.theme'))TM.setTheme(numTheme[obj.h]||'system');
+  if(typeof obj.d==='number'&&localStorage.getItem('typing.sound')===null)TM.setSound(!!obj.d);
+  TM.refresh();
+  fillSettings();
+}
+async function syncDown(force){
+  const m=await fetchMe();
+  me=m;
+  try{
+    const fields=(m&&m.user_metadata&&m.user_metadata['faable.com/fields'])||[];
+    const it=fields.filter(function(f){return f&&f.key==='note'})[0];
+    const v=(it&&it.value)?String(it.value):'';
+    if(v&&v.indexOf('"v":1')<0&&!localStorage.getItem('typing.notebak'))localStorage.setItem('typing.notebak',v);
+  }catch(e){}
+  const txt=cloudText(m);
+  let mode='none';
+  if(txt){
+    try{ mode=applyCloudSmart(JSON.parse(txt),!!force) }catch(e){ console.warn('cloud parse',e) }
+  }else{
+    markSynced();
+  }
+  await pushNow();
+  if(mode==='replace')status('已从云端同步（云端为准）');
+  renderUser();
+}
+function renderUser(){
+  const logged=!!token;
+  const lg=q('#loginBtn'), chip=q('#acctChip'), sb=q('#statsSetBtn'), menu=q('#acctMenu');
+  if(lg)lg.hidden=logged;
+  if(chip)chip.hidden=!logged;
+  if(sb)sb.hidden=!logged;
+  if(!logged&&menu)menu.classList.remove('on');
+  if(logged){
+    const nm=q('#acctName'); if(nm)nm.textContent=nickName();
+    const pic=me&&(me.picture||me.avatar_url);
+    const ava=q('#acctAva'), fb=q('#acctFallback');
+    if(pic&&ava){ ava.src=pic; ava.hidden=false; if(fb)fb.hidden=true }
+    else { if(ava)ava.hidden=true; if(fb){ fb.hidden=false; fb.textContent=String(nickName()||'U').slice(0,1).toUpperCase() } }
+  }
+  const info=q('#setAcctInfo'), btn=q('#setAcctBtn');
+  if(info)info.textContent=logged?String((me&&(me.email||me.preferred_username||me.name))||nickName()):'未登录，登录后可同步到云端';
+  if(btn){ btn.textContent=logged?'退出登录':'登录'; btn.setAttribute('data-mode',logged?'logout':'login') }
+  capInfo();
+}
+function nickHint(){
+  const h=q('#setNickHint'); if(!h)return;
+  h.textContent=blen(TM.getNick())+' / '+NICK_BYTES+' 字节（1 个汉字 3 字节，约 5 个汉字或 10 个字母）';
+}
+function fillSettings(){
+  const sb=q('#setSound');
+  if(sb){ sb.setAttribute('data-on',TM.getSound()?'1':'0'); sb.textContent=TM.getSound()?'开启':'关闭' }
+  const seg=q('#setTheme');
+  if(seg){ Array.prototype.forEach.call(seg.querySelectorAll('[data-settheme]'),function(b){ b.classList.toggle('on',b.getAttribute('data-settheme')===TM.getTheme()) }) }
+  const ni=q('#setNick');
+  if(ni&&document.activeElement!==ni)ni.value=TM.getNick()||'';
+  nickHint();
+}
+function openSettings(){ const m=q('#setModal'); if(!m)return; fillSettings(); renderUser(); m.classList.add('on') }
+function closeSet(){ const m=q('#setModal'); if(m)m.classList.remove('on') }
+function loginModal(v){ const m=q('#loginModal'); if(!m)return; m.classList.toggle('on',!!v) }
+
+async function doGithub(){
+  try{ await auth.signInWithOauthConnection({connection_id:GITHUB_CONNECTION_ID,redirectTo:REDIRECT_URI}) }
+  catch(e){ lgStatus('GitHub 登录失败：'+((e&&e.message)||e),true) }
+}
+async function sendCode(){
+  const inp=q('#lgEmailInput');
+  const email=(inp&&inp.value||'').trim();
+  if(!email||email.indexOf('@')<0)return lgStatus('请输入正确的邮箱',true);
+  const btn=q('#lgSendCode'); if(btn)btn.disabled=true;
+  lgStatus('正在发送 6 位验证码…');
+  try{
+    const r=await auth.signInWithPasswordless({email:email,type:'code',connection_id:EMAIL_CONNECTION_ID});
+    if(r&&r.error)throw new Error(r.error.message||'发送失败');
+    lgStatus('验证码已发送，请查收邮箱');
+    const v=q('#lgVerify'); if(v)v.hidden=false;
+  }catch(e){ lgStatus((e&&e.message)||'发送失败',true) }
+  finally{ if(btn)btn.disabled=false }
+}
+async function verifyCode(){
+  const ei=q('#lgEmailInput'), oi=q('#lgOtp');
+  const email=(ei&&ei.value||'').trim();
+  const otp=(oi&&oi.value||'').trim();
+  if(!/^\d{6}$/.test(otp))return lgStatus('请输入 6 位数字验证码',true);
+  const btn=q('#lgVerifyBtn'); if(btn)btn.disabled=true;
+  lgStatus('正在验证…');
+  try{
+    const r=await auth.signInWithOtp({username:email,otp:otp});
+    if(r&&r.error)throw new Error(r.error.message||'验证失败');
+    const ss=r&&r.data&&r.data.session;
+    const t=ss&&ss.access_token;
+    if(!t)throw new Error('未返回 access_token');
+    saveSession(ss);
+    token=t;
+    loginModal(false);
+    await syncDown();
+    status('登录成功，已与云端同步');
+  }catch(e){ lgStatus((e&&e.message)||'验证失败',true) }
+  finally{ if(btn)btn.disabled=false }
+}
+async function doLogout(){
+  try{ await auth.signOut() }catch(e){}
+  clearSession();
+  me=null;
+  renderUser();
+  const menu=q('#acctMenu'); if(menu)menu.classList.remove('on');
+  closeSet();
+  status('已退出登录');
+}
+
+function bindUI(){
+  const lg=q('#loginBtn');
+  if(lg)lg.onclick=function(){ lgStatus(''); loginModal(true) };
+  const chip=q('#acctChip'), menu=q('#acctMenu');
+  if(chip)chip.onclick=function(e){ e.stopPropagation(); if(menu)menu.classList.toggle('on') };
+  document.addEventListener('click',function(){ if(menu)menu.classList.remove('on') });
+  if(menu)menu.addEventListener('click',function(e){
+    const b=e.target.closest('[data-acctact]'); if(!b)return;
+    menu.classList.remove('on');
+    if(b.getAttribute('data-acctact')==='settings')openSettings();
+    else doLogout();
+  });
+  const sb=q('#statsSetBtn'); if(sb)sb.onclick=openSettings;
+  const sc=q('#setClose'); if(sc)sc.onclick=closeSet;
+  const sm=q('#setModal'); if(sm)sm.addEventListener('click',function(e){ if(e.target===sm)closeSet() });
+  const bs=q('#setSound'); if(bs)bs.onclick=function(){ TM.setSound(!TM.getSound()); fillSettings(); schedulePush() };
+  const seg=q('#setTheme');
+  if(seg)seg.addEventListener('click',function(e){
+    const b=e.target.closest('[data-settheme]'); if(!b)return;
+    TM.setTheme(b.getAttribute('data-settheme')); fillSettings(); schedulePush();
+  });
+  const ni=q('#setNick');
+  if(ni){
+    ni.addEventListener('input',function(){
+      const v=clipNick(ni.value); if(v!==ni.value)ni.value=v;
+      TM.setNick(v); nickHint(); schedulePush(800);
+    });
+    ni.addEventListener('blur',function(){ TM.setNick(clipNick(ni.value)); nickHint(); schedulePush(0) });
+  }
+  const ab=q('#setAcctBtn');
+  if(ab)ab.onclick=function(){
+    if(ab.getAttribute('data-mode')==='logout')doLogout();
+    else { closeSet(); lgStatus(''); loginModal(true) }
+  };
+  const sy=q('#setSyncBtn');
+  if(sy)sy.onclick=function(){ if(!token)return status('请先登录再同步',true); status('正在同步…'); pushNow() };
+  const lc=q('#lgClose'); if(lc)lc.onclick=function(){ loginModal(false) };
+  const lm=q('#loginModal'); if(lm)lm.addEventListener('click',function(e){ if(e.target===lm)loginModal(false) });
+  const gh=q('#lgGithub'); if(gh)gh.onclick=doGithub;
+  const em=q('#lgEmailMode');
+  if(em)em.onclick=function(){ const a=q('#lgChoose'),b=q('#lgEmail'); if(a)a.hidden=true; if(b)b.hidden=false };
+  const bk=q('#lgBack');
+  if(bk)bk.onclick=function(){ const a=q('#lgChoose'),b=q('#lgEmail'); if(b)b.hidden=true; if(a)a.hidden=false };
+  const s2=q('#lgSendCode'); if(s2)s2.onclick=sendCode;
+  const vb=q('#lgVerifyBtn'); if(vb)vb.onclick=verifyCode;
+
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#soundBtn')||e.target.closest('[data-themeopt]'))schedulePush(500);
+  },true);
+  window.__tmSaved=function(){ if(token)schedulePush(900); capInfo() };
+  window.__tmFavChanged=function(){ if(token)schedulePush(900) };
+}
+
+function cleanAuthUrl(){
+  try{
+    const u=new URL(location.href);
+    let hit=false;
+    ['code','state','error','error_description','error_code','session','otp_verify','invite_token','prompt'].forEach(function(k){
+      if(u.searchParams.has(k)){ u.searchParams.delete(k); hit=true }
+    });
+    if(u.hash&&u.hash.length>1){
+      const hp=new URLSearchParams(u.hash.replace(/^#/,''));
+      let hh=false;
+      ['access_token','refresh_token','expires_in','expires_at','token_type','state','code','error','error_description'].forEach(function(k){
+        if(hp.has(k)){ hp.delete(k); hh=true }
+      });
+      if(hh){ const rest=hp.toString(); u.hash=rest?('#'+rest):''; hit=true }
+    }
+    if(hit)history.replaceState(null,'',u.pathname+(u.search||'')+(u.hash||''));
+  }catch(e){}
+}
+function cloudFail(e){
+  console.warn('cloud',e);
+  status('云端同步失败：'+((e&&e.message)||e),true);
+  renderUser();
+}
+
+(async function boot(){
+  bindUI();
+  fillSettings();
+  token=localStorage.getItem('faable_token')||'';
+  renderUser();
+  const wasCallback=/[?&](code|state)=/.test(location.search)||/[#&](access_token|code)=/.test(location.hash);
+  try{ await withTimeout(auth.handleRedirectCallback(),7000) }catch(e){ console.warn('callback',e) }
+  if(wasCallback)cleanAuthUrl();
+  try{
+    const r=await withTimeout(auth.getSession(),4500);
+    const ss=r&&r.data&&r.data.session;
+    if(ss&&ss.access_token)saveSession(ss);
+  }catch(e){}
+  token=await getToken();
+  if(token){
+    try{ await syncDown() }
+    catch(e){
+      const msg=String((e&&e.message)||e);
+      if(/401|unauthor|invalid_token|token expired|jwt/i.test(msg)){
+        const nt=await refreshToken();
+        if(nt){
+          token=nt;
+          try{ await syncDown(); status('登录已续期，已同步云端'); return }
+          catch(e2){ cloudFail(e2); return }
+        }
+        status('云端登录已过期，请重新登录后再同步',true);
+        renderUser();
+        return;
+      }
+      cloudFail(e);
+    }
+  }else{ renderUser() }
+  startAutoSave();
+  startAuthKeepAlive();
+})();
+</script>
 </body>
 </html>
