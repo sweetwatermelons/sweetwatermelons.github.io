@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows ISO 镜像</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--blue:#2f7cf6;--blue-d:#1f6ae0;--soft:#eef4ff;--line:#ecf0f5;--txt:#1b1f26;--sub:#8a94a3}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;background:#f4f6f9;color:var(--txt);min-height:100vh;padding-bottom:96px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  a{text-decoration:none;color:inherit}
+  .topbar{background:linear-gradient(100deg,#2f7cf6,#4d94ff);color:#fff;padding:0 20px;height:58px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:12}
+  .logo{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo-badge{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+  .logo-badge img{width:100%;height:100%;object-fit:cover;display:block}
+  .logo-txt{font-size:16.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+  .search{margin-left:auto;display:flex;align-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:6px 12px}
+  .search input{border:0;outline:0;background:transparent;color:#fff;font-size:13px;width:180px;font-family:inherit}
+  .search input::placeholder{color:rgba(255,255,255,.8)}
+  .sourcebar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:11}
+  .sourcebar-in{max-width:1060px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:8px;overflow-x:auto}
+  .tabs{display:flex;background:#f1f3f7;border-radius:10px;padding:3px;gap:2px;flex:none}
+  .tab{border:0;background:transparent;font-family:inherit;font-size:13px;color:#5b6675;padding:6px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:.18s;display:flex;align-items:center;gap:5px}
+  .tab:hover{color:var(--blue)}
+  .tab.on{background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+  .hint{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+  .wrap{max-width:1060px;margin:0 auto;padding:16px 16px 20px}
+  .crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;flex-wrap:wrap;margin-bottom:11px}
+  .crumb a{color:#5b6675}
+  .crumb a:hover{color:var(--blue)}
+  .crumb .sep{color:#c6cdd6}
+  .crumb .cur{color:var(--txt);font-weight:600}
+  .panel{background:#fff;border-radius:12px;border:1px solid #eaeef4;box-shadow:0 2px 10px rgba(16,24,40,.045);overflow:hidden}
+  .toolbar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .btn{border:1px solid #dde2ea;background:#fff;border-radius:8px;padding:6px 13px;font-family:inherit;font-size:13px;color:#3c4655;cursor:pointer;transition:.16s;white-space:nowrap}
+  .btn:hover:not([disabled]){border-color:var(--blue);color:var(--blue)}
+  .btn.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+  .btn.primary:hover:not([disabled]){background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+  .btn[disabled]{opacity:.42;cursor:not-allowed}
+  .count{margin-left:auto;font-size:12.5px;color:var(--sub);white-space:nowrap}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead th{font-size:12.5px;font-weight:500;color:var(--sub);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th.c-chk{width:44px;padding-left:16px}
+  thead th.c-size{width:104px}
+  tbody tr{border-bottom:1px solid #f5f7fa;transition:background .12s}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover{background:#f8faff}
+  tbody tr.picked{background:var(--soft)}
+  tbody tr.picked:hover{background:#e4eeff}
+  td{padding:9px 12px;font-size:13.8px;vertical-align:middle}
+  td.c-chk{padding-left:16px}
+  .fname{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;user-select:none}
+  .fname img{width:25px;height:25px;object-fit:contain;flex:none}
+  .fname .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .isdir .fname:hover .nm{color:var(--blue)}
+  .isfile .fname:hover .nm{color:var(--blue)}
+  .tag{margin-left:7px;font-size:11px;color:#a2aab6;border:1px solid #e7ebf1;border-radius:9px;padding:1px 6px;flex:none}
+  .size{color:var(--sub);font-size:12.8px;white-space:nowrap}
+  .empty{padding:46px 0;text-align:center;color:#a6aebb;font-size:14px}
+  .foot{text-align:center;color:#a6aebb;font-size:12px;margin-top:18px;line-height:1.9;padding:0 8px}
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:20}
+  .back-tools{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e3e8ef;border-radius:22px;padding:9px 19px;font-size:13px;color:#4a5563;box-shadow:0 4px 16px rgba(16,24,40,.12);transition:.18s}
+  .back-tools:hover{color:var(--blue);border-color:#c9dcff;box-shadow:0 8px 20px rgba(47,124,246,.2);transform:translateY(-1px)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;background:rgba(27,31,38,.92);color:#fff;font-size:12.8px;padding:8px 16px;border-radius:18px;opacity:0;pointer-events:none;transition:.24s;z-index:30;max-width:84vw;text-align:center;line-height:1.6}
+  .toast.show{opacity:1;bottom:82px}
+  input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;vertical-align:middle}
+  input[type=checkbox]:disabled{cursor:not-allowed;opacity:.34}
+  @media(max-width:720px){
+    .search{display:none}
+    thead th.c-size,.size{display:none}
+    .logo-txt{font-size:15.5px}
+    td{padding:9px 8px}
+    td.c-chk{padding-left:10px}
+    thead th.c-chk{padding-left:10px;width:36px}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <span class="logo-badge"><img src="https://imgoss.qijieya.cn/imgoss/99/6b129da9eba1a.png" alt=""></span>
+      <span class="logo-txt">Windows ISO 镜像</span>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="搜索当前目录文件"></div>
+  </div>
+
+  <div class="sourcebar">
+    <div class="sourcebar-in">
+      <div class="tabs">
+        <button class="tab" data-src="wps">WPS 云盘下载</button>
+        <button class="tab" data-src="free">普通免登录慢速下载</button>
+      </div>
+      <span class="hint" id="srcHint"></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="crumb" id="crumb"></div>
+    <div class="panel">
+      <div class="toolbar">
+        <button class="btn" id="back">返回上级</button>
+        <button class="btn" id="home">全部文件</button>
+        <button class="btn primary" id="batch" disabled>批量打开</button>
+        <button class="btn" id="clear" disabled>清空选择</button>
+        <span class="count" id="count"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="c-chk"><input type="checkbox" id="all" title="全选当前目录文件"></th>
+            <th>文件名</th>
+            <th class="c-size">大小</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+    <div class="foot">双击文件夹进入下一级 · 双击文件在所选下载源打开 · 勾选多个文件可批量打开</div>
+  </div>
+
+  <div class="dock"><a class="back-tools" id="backTools" href="https://sweetwatermelons.github.io/tools.html">返回小工具</a></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"folders": ["服务器", "Windows 10", "Windows 11", "Windows 2000"], "tree": [{"folder": "root", "items": [{"name": "Windows 8.iso", "wps": "https://www.kdocs.cn/l/cfvmKbR1SOcu", "free": "https://pan.huang1111.cn/s/mVVL3i1", "size": "3.4GB", "type": "iso"}, {"name": "Windows 8.1.iso", "wps": "https://www.kdocs.cn/l/cpc2yl8Axtlk", "free": "https://pan.huang1111.cn/s/7kk8Etg", "size": "3.9GB", "type": "iso"}, {"name": "Windows 95 英语版.iso", "wps": "https://www.kdocs.cn/l/ciWbYWvNQq8s", "free": "https://pan.huang1111.cn/s/lAAGZCL", "size": "597.3MB", "type": "iso"}, {"name": "Windows 98 繁体中文版.iso", "wps": "https://www.kdocs.cn/l/ckcZwTOh3YbM", "free": "https://pan.huang1111.cn/s/NBBVQI1", "size": "280.2MB", "type": "iso"}, {"name": "Windows Me 英语版.iso", "wps": "https://www.kdocs.cn/l/cjGj9z6P2us8", "free": "https://pan.huang1111.cn/s/8xxGqUQ", "size": "498.8MB", "type": "iso"}, {"name": "Windows Vista.iso", "wps": "https://www.kdocs.cn/l/cktle6iHYQlE", "free": "https://pan.huang1111.cn/s/Gdd9KsW", "size": "3.3GB", "type": "iso"}, {"name": "Windows XP.iso", "wps": "https://www.kdocs.cn/l/cmKoGXWtUrsI", "free": "https://pan.huang1111.cn/s/LkkZeI6", "size": "601.0MB", "type": "iso"}, {"name": "Windows 7.iso", "wps": "https://www.kdocs.cn/l/coY4hihqNLgA", "free": "https://pan.huang1111.cn/s/PaaMoFm", "size": "3.2GB", "type": "iso"}]}, {"folder": "服务器", "items": [{"name": "Windows Server 2025.iso", "wps": "https://www.kdocs.cn/l/cnt9Lm4rTrNn", "free": "https://pan.huang1111.cn/s/d88wMUV", "size": "8.3GB", "type": "iso"}, {"name": "Windows Server 2022.iso", "wps": "https://www.kdocs.cn/l/cqqr0U6yhjU3", "free": "https://pan.huang1111.cn/s/2EEZyCN", "size": "5.7GB", "type": "iso"}, {"name": "Windows Server 2003.iso", "wps": "https://www.kdocs.cn/l/cfyRk7cLrs0U", "free": "https://pan.huang1111.cn/s/znn1GuM", "size": "607.0MB", "type": "iso"}]}, {"folder": "Windows 10", "items": [{"name": "Windows 10 媒体创建工具.exe", "wps": "", "free": "https://pan.huang1111.cn/s/9ddmzSd", "size": "18.6MB", "type": "tool"}, {"name": "Windows 10 商业版.iso", "wps": "https://www.kdocs.cn/l/csrfspKzN0Vz", "free": "https://pan.huang1111.cn/s/Q11gYIm", "size": "3.9GB", "type": "iso"}, {"name": "Windows 10.iso", "wps": "https://www.kdocs.cn/l/coeGCtmbO8eI", "free": "https://pan.huang1111.cn/s/w44GkTK", "size": "4.6GB", "type": "iso"}, {"name": "微PE Windows 10 PE系统镜像.iso", "wps": "https://www.kdocs.cn/l/crQ9ZRqgYKrN", "free": "https://pan.huang1111.cn/s/kaaXouB", "size": "217.0MB", "type": "iso"}]}, {"folder": "Windows 11", "items": [{"name": "Windows 11.iso", "wps": "https://www.kdocs.cn/l/cgEnRLmywvW0", "free": "https://pan.huang1111.cn/s/BvvDjH6", "size": "8.5GB", "type": "iso"}, {"name": "HotPE Windows 11 PE系统镜像.iso", "wps": "", "free": "https://pan.huang1111.cn/s/MnnDoSx", "size": "1.0GB", "type": "iso"}, {"name": "Windows 11 媒体创建工具.exe", "wps": "", "free": "https://pan.huang1111.cn/s/qeemAf3", "size": "20.6MB", "type": "tool"}, {"name": "Windows 11 安装助手.exe", "wps": "", "free": "https://pan.huang1111.cn/s/OqqDlTL", "size": "4.0MB", "type": "assist"}]}, {"folder": "Windows 2000", "items": [{"name": "Windows 2000.iso", "wps": "https://www.kdocs.cn/l/cg9YqwSn9kfF", "free": "https://pan.huang1111.cn/s/388yOim", "size": "384.0MB", "type": "iso"}, {"name": "Windows 2000 虚拟机补丁.iso", "wps": "https://www.kdocs.cn/l/csvGvG4X4lDJ", "free": "https://pan.huang1111.cn/s/exxyZIg", "size": "6.6MB", "type": "iso"}]}], "icons": {"folder": "https://imgoss.qijieya.cn/imgoss/99/6b25d43a13495.png", "iso": "https://imgoss.qijieya.cn/imgoss/99/6b25d43919922.png", "tool": "https://imgoss.qijieya.cn/imgoss/99/6b25d43aca73c.ico", "assist": "https://imgoss.qijieya.cn/imgoss/99/6b25d43bbe711.ico"}, "logo": "https://imgoss.qijieya.cn/imgoss/99/6b129da9eba1a.png", "back": "https://sweetwatermelons.github.io/tools.html"};
+const ICONS = DATA.icons;
+const ROOT = "root";
+const SRC_KEY = "windowsiso_source_v1";
+/* 版本先后映射：按数组顺序匹配，靠前的优先（8.1 必须排在 8 之前） */
+const VER_MAP = [
+  ["windows 95", 1995],
+  ["windows 98", 1998],
+  ["windows me", 1999],
+  ["windows 2000", 2000],
+  ["windows xp", 2001],
+  ["windows server 2003", 2003],
+  ["windows vista", 2006],
+  ["windows 7", 2009],
+  ["windows 8.1", 2013],
+  ["windows 8", 2012],
+  ["windows 10", 2015],
+  ["windows 11", 2021],
+  ["windows server 2022", 2022],
+  ["windows server 2025", 2025]
+];
+const NAME_COLLATOR = new Intl.Collator("zh-Hans-CN", {numeric: true, sensitivity: "base"});
+function verRank(name){
+  const s = String(name || "").toLowerCase();
+  for(let i = 0; i < VER_MAP.length; i++){
+    if(s.indexOf(VER_MAP[i][0]) > -1) return VER_MAP[i][1];
+  }
+  return Infinity;
+}
+/* 文件排序：先按版本先后，同版本按文件名自然排序，未识别版本排最后 */
+function fileCompare(a, b){
+  const ra = verRank(a.name), rb = verRank(b.name);
+  if(ra !== rb) return ra < rb ? -1 : 1;
+  return NAME_COLLATOR.compare(a.name, b.name);
+}
+const picked = new Set();
+let cur = ROOT;
+let source = "wps";
+
+try{
+  const s = localStorage.getItem(SRC_KEY);
+  if(s === "wps" || s === "free") source = s;
+}catch(e){}
+
+function dirItems(name){
+  const t = DATA.tree.find(x => x.folder === name);
+  return t ? t.items : [];
+}
+function entries(folder){
+  const dirs = (folder === ROOT) ? DATA.folders.map(f => ({name:f, type:"folder", size:"", wps:"", free:""})) : [];
+  return dirs.concat(dirItems(folder));
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function iconOf(item){
+  if(item.type === "folder") return ICONS.folder;
+  if(item.type === "tool") return ICONS.tool;
+  if(item.type === "assist") return ICONS.assist;
+  return ICONS.iso;
+}
+function urlOf(item){ return source === "wps" ? item.wps : item.free; }
+function srcLabel(){ return source === "wps" ? "WPS 云盘" : "普通免登录"; }
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove("show"), 2400);
+}
+function renderSource(){
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.classList.toggle("on", t.getAttribute("data-src") === source);
+  });
+  document.getElementById("srcHint").textContent =
+    source === "wps" ? "当前：WPS 云盘（可直接在线预览、保存后下载）" : "当前：普通免登录（不限速来源，速度取决于网络）";
+}
+function renderCrumb(){
+  const el = document.getElementById("crumb");
+  const parts = ['<a href="#" data-go="'+ROOT+'">主分支</a>'];
+  if(cur !== ROOT){
+    parts.push('<span class="sep">/</span><span class="cur">'+esc(cur)+'</span>');
+  } else {
+    parts.push('<span class="sep">/</span><span class="cur">全部文件</span>');
+  }
+  el.innerHTML = parts.join("");
+  el.querySelectorAll('a[data-go]').forEach(a=>{
+    a.addEventListener("click", e=>{ e.preventDefault(); go(ROOT); });
+  });
+}
+function syncBar(){
+  const n = picked.size;
+  const b = document.getElementById("batch");
+  b.disabled = n === 0;
+  b.textContent = n ? ("批量打开 (" + n + ")") : "批量打开";
+  document.getElementById("clear").disabled = n === 0;
+  const files = entries(cur).filter(i=>i.type !== "folder");
+  const sel = files.filter(i=>picked.has(i.name)).length;
+  const all = document.getElementById("all");
+  all.disabled = files.length === 0;
+  all.checked = files.length > 0 && sel === files.length;
+  all.indeterminate = sel > 0 && sel < files.length;
+}
+function render(){
+  renderSource();
+  renderCrumb();
+  const kw = (document.getElementById("q").value || "").trim().toLowerCase();
+  let items = entries(cur);
+  if(kw) items = items.filter(i => i.name.toLowerCase().indexOf(kw) > -1);
+  const dirs = items.filter(i=>i.type === "folder");
+  const files = items.filter(i=>i.type !== "folder").slice().sort(fileCompare);
+  const all = dirs.concat(files);
+  document.getElementById("count").textContent = "共 " + all.length + " 项";
+  document.getElementById("back").disabled = (cur === ROOT);
+  const tb = document.getElementById("list");
+  if(!all.length){
+    tb.innerHTML = '<tr><td colspan="3"><div class="empty">该目录暂无文件</div></td></tr>';
+    syncBar();
+    return;
+  }
+  tb.innerHTML = all.map(i=>{
+    const isDir = i.type === "folder";
+    const chk = isDir
+      ? '<input type="checkbox" disabled title="文件夹不支持选择">'
+      : '<input type="checkbox" data-name="'+esc(i.name)+'"'+(picked.has(i.name)?' checked':'')+'>';
+    const missing = !isDir && !urlOf(i);
+    const tag = missing ? '<span class="tag">该源暂无</span>' : '';
+    const name = '<div class="fname" title="'+esc(i.name)+'" data-'+(isDir?'enter':'open')+'="'+esc(i.name)+'">'
+      + '<img src="'+iconOf(i)+'" alt=""><span class="nm">'+esc(i.name)+'</span>'+tag+'</div>';
+    const size = '<td class="size">'+(isDir ? '—' : esc(i.size))+'</td>';
+    return '<tr class="'+(isDir?'isdir':'isfile')+(picked.has(i.name)?' picked':'')+'">'
+      + '<td class="c-chk">'+chk+'</td><td>'+name+'</td>'+size+'</tr>';
+  }).join("");
+
+  tb.querySelectorAll('[data-enter]').forEach(el=>{
+    const act = ()=>go(el.getAttribute("data-enter"));
+    el.addEventListener("dblclick", act);
+    el.addEventListener("click", e=>{ if(e.pointerType === "touch") act(); });
+  });
+  tb.querySelectorAll('[data-open]').forEach(el=>{
+    const act = ()=>{
+      const name = el.getAttribute("data-open");
+      const item = dirItems(cur).find(x=>x.name === name) || {};
+      const u = urlOf(item);
+      if(!u){ toast("「"+name+"」在"+srcLabel()+"暂无链接，请切换下载源"); return; }
+      window.open(u, "_blank", "noopener");
+    };
+    el.addEventListener("dblclick", act);
+    el.addEventListener("click", e=>{ if(e.pointerType === "touch") act(); });
+  });
+  tb.querySelectorAll('input[data-name]').forEach(el=>{
+    el.addEventListener("change", ()=>{
+      const n = el.getAttribute("data-name");
+      if(el.checked) picked.add(n); else picked.delete(n);
+      el.closest("tr").classList.toggle("picked", el.checked);
+      syncBar();
+    });
+  });
+  syncBar();
+}
+function go(folder){
+  cur = folder;
+  document.getElementById("q").value = "";
+  try{
+    if(folder === ROOT) history.replaceState(null, "", location.pathname);
+    else history.replaceState(null, "", "#" + encodeURIComponent(folder));
+  }catch(e){}
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function setSource(s){
+  source = s;
+  try{ localStorage.setItem(SRC_KEY, s); }catch(e){}
+  render();
+}
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>setSource(t.getAttribute("data-src")));
+});
+document.getElementById("back").addEventListener("click", ()=>{ if(cur !== ROOT) go(ROOT); });
+document.getElementById("home").addEventListener("click", ()=>go(ROOT));
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("all").addEventListener("change", e=>{
+  const files = entries(cur).filter(i=>i.type !== "folder");
+  files.forEach(i=>{ if(e.target.checked) picked.add(i.name); else picked.delete(i.name); });
+  render();
+});
+document.getElementById("clear").addEventListener("click", ()=>{ picked.clear(); render(); });
+document.getElementById("batch").addEventListener("click", ()=>{
+  if(!picked.size) return;
+  const pool = [];
+  const seen = new Set();
+  DATA.tree.forEach(t=>t.items.forEach(i=>{
+    if(!picked.has(i.name) || seen.has(i.name)) return;
+    seen.add(i.name);
+    pool.push(i);
+  }));
+  pool.sort(fileCompare);
+  const hit = pool.filter(i=>urlOf(i));
+  const miss = pool.length - hit.length;
+  if(!hit.length){ toast("所选文件在"+srcLabel()+"均无链接，请切换下载源"); return; }
+  hit.forEach(i=>window.open(urlOf(i), "_blank", "noopener"));
+  toast("已尝试打开 " + hit.length + " 个链接" + (miss ? "，另 " + miss + " 个在该源暂无链接已跳过" : "") + "；如被拦截请允许本站弹窗");
+});
+(function init(){
+  const h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  if(h && DATA.folders.indexOf(h) > -1){ cur = h; }
+  const bt = document.getElementById("backTools");
+  if(DATA.back) bt.href = DATA.back;
+  render();
+})();
+</script>
+</body>
+</html>
