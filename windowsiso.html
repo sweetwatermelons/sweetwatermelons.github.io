@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Windows ISO 镜像</title>
+<title>Windows ISO 镜像 · sweet🍉的小站</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{--blue:#2f7cf6;--blue-d:#1f6ae0;--soft:#eef4ff;--line:#ecf0f5;--txt:#1b1f26;--sub:#8a94a3}
@@ -38,6 +38,14 @@
   .btn.primary{border-color:var(--blue);background:var(--blue);color:#fff}
   .btn.primary:hover:not([disabled]){background:var(--blue-d);border-color:var(--blue-d);color:#fff}
   .btn[disabled]{opacity:.42;cursor:not-allowed}
+  .dl-tip{position:fixed;right:16px;bottom:16px;z-index:26;max-width:min(320px,80vw)}
+  .dl-tip a{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1b2634;
+    font-family:"KaiTi","STKaiti","楷体","Songti SC","SimSun","宋体",serif;
+    font-size:15px;font-weight:700;line-height:1.45;padding:11px 17px;border-radius:18px;
+    border:1px solid #e3e8ef;box-shadow:0 8px 24px rgba(16,24,40,.16);text-decoration:none;transition:.18s}
+  .dl-tip a:hover{color:#1f6ae0;border-color:#c9dcff;box-shadow:0 12px 28px rgba(47,124,246,.24);transform:translateY(-1px)}
+  .dl-tip img{width:30px;height:30px;border-radius:8px;flex:none;display:block;object-fit:contain}
+  .dl-tip span{display:block}
   .count{margin-left:auto;font-size:12.5px;color:var(--sub);white-space:nowrap}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   thead th{font-size:12.5px;font-weight:500;color:var(--sub);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -74,7 +82,7 @@
     td.c-chk{padding-left:10px}
     thead th.c-chk{padding-left:10px;width:36px}
     .hint{display:none}
-  }
+      }
 </style>
 </head>
 <body>
@@ -119,6 +127,8 @@
     </div>
     <div class="foot">双击文件夹进入下一级 · 双击文件在所选下载源打开 · 勾选多个文件可批量打开</div>
   </div>
+
+  <div class="dl-tip"><a href="https://sweetwatermelons.github.io/neatdownloadmanager.html" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="NeatDownloadManager"><span>建议配合 NeatDownloadManager<br>等下载工具下载</span></a></div>
 
   <div class="dock"><a class="back-tools" id="backTools" href="https://sweetwatermelons.github.io/tools.html">返回小工具</a></div>
   <div class="toast" id="toast"></div>
