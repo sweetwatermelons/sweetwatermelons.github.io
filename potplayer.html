@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PotPlayer 下载与使用指南</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px), linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    background-size: 40px 40px, 100% 100%;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    padding: 20px; padding-top: 40px; overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 900px; width: 100%;
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 50px;
+  }
+
+  /* 标题区 */
+  .title-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; margin-bottom: 30px; }
+  .title { font-size: 3.2rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 15px; text-shadow: 0 4px 15px rgba(255, 255, 255, 0.8); }
+  .title .emoji { font-size: 3.2rem; display: inline-block; }
+  .title .zh { font-size: 2.2rem; font-weight: 700; color: #0284c7; }
+  .underline { width: 50%; height: 4px; background: linear-gradient(90deg, transparent 0%, #ffb6c1 50%, transparent 100%); border-radius: 2px; margin-top: 15px; box-shadow: 0 0 12px rgba(255, 182, 193, 0.5); }
+
+  .subtitle {
+    margin-top: 16px; color: #0369a1; font-size: 1.02rem; text-align: center; line-height: 1.9; max-width: 640px;
+  }
+  .subtitle b { color: #0f172a; }
+
+  /* 主内容卡片 */
+  .main-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    margin-bottom: 30px;
+  }
+
+  /* 选项卡 */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 30px;
+  }
+
+  .tab-btn {
+    padding: 14px 28px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #64748b;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: -2px;
+  }
+
+  .tab-btn:hover { color: #38bdf8; }
+
+  .tab-btn.active {
+    color: #0284c7;
+    border-bottom-color: #38bdf8;
+  }
+
+  /* 选项卡内容 */
+  .tab-content {
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+    color: #334155;
+    line-height: 1.8;
+  }
+
+  .tab-content.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Markdown 渲染风格 */
+  .tab-content p { margin-bottom: 16px; font-size: 1.05rem; }
+  .tab-content ol, .tab-content ul { margin-left: 20px; margin-bottom: 20px; }
+  .tab-content li { margin-bottom: 10px; font-size: 1.05rem; }
+  .tab-content h4 {
+    font-size: 1.12rem; font-weight: 800; color: #0f172a;
+    margin: 26px 0 12px; padding-left: 12px; border-left: 4px solid #7dd3fc; line-height: 1.4;
+  }
+  .tab-content h4:first-child { margin-top: 0; }
+
+  .tab-content a { color: #0284c7; text-decoration: none; font-weight: 600; transition: color 0.2s; }
+  .tab-content a:hover { color: #38bdf8; text-decoration: underline; }
+
+  code {
+    background: #f1f5f9;
+    color: #0c4a6e;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.94em;
+    word-break: break-all;
+  }
+
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .code-block code { font-family: inherit; white-space: pre; background: none; color: inherit; padding: 0; }
+
+  .code-lang {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-family: 'PingFang SC', sans-serif;
+    user-select: none;
+  }
+
+  /* 提示框 */
+  .alert-box {
+    background: #f0f9ff;
+    border-left: 4px solid #38bdf8;
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 20px;
+    color: #0c4a6e;
+  }
+  .alert-box p:last-child { margin-bottom: 0; }
+  .alert-box.warn { background: #fff7ed; border-left-color: #fb923c; color: #7c2d12; }
+  .alert-box.danger { background: #fef2f2; border-left-color: #ef4444; color: #7f1d1d; }
+  .alert-box .tag { font-weight: 800; margin-right: 6px; }
+
+  /* 分割线 */
+  .divider {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+    margin: 40px 0;
+  }
+
+  /* 通用部分标题 */
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    width: 5px;
+    height: 24px;
+    background: #38bdf8;
+    border-radius: 3px;
+  }
+
+  /* 表格 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  th, td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 1rem;
+    color: #334155;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f1f5f9; }
+
+  /* 三步速览 */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .step-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 16px;
+    transition: all 0.3s;
+  }
+  .step-card:hover { border-color: #7dd3fc; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.15); transform: translateY(-2px); }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #38bdf8; color: #fff; font-weight: 800; font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .step-card h5 { font-size: 1.02rem; color: #0f172a; margin-bottom: 6px; font-weight: 800; }
+  .step-card p { font-size: 0.92rem; color: #64748b; line-height: 1.6; margin: 0; }
+
+  /* 翻译/终端风格容器 */
+  .translation-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #1e293b;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .translation-box .highlight {
+    color: #16a34a;
+    font-weight: bold;
+  }
+
+  /* 返回按钮 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0284c7;
+    text-decoration: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(3, 105, 161, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    margin-top: 20px;
+  }
+
+  .back-link:hover {
+    color: #ffffff;
+    background: #38bdf8;
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .back-link svg {
+    width: 18px;
+    height: 18px;
+    fill: #38bdf8;
+    transition: fill 0.3s;
+  }
+
+  .back-link:hover svg { fill: #ffffff; }
+
+  .btn-row { display: flex; flex-wrap: wrap; justify-content: center; }
+
+  .footer-text { color: #64748b; font-size: 13px; margin-top: 40px; text-align: center; line-height: 1.9; }
+  .footer-text a { color: #0284c7; text-decoration: none; font-weight: 600; }
+  .footer-text a:hover { color: #38bdf8; text-decoration: underline; }
+
+  /* 下载区块 */
+  .download-card {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    margin-bottom: 26px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(3, 105, 161, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    position: relative;
+    overflow: hidden;
+  }
+  .download-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #38bdf8, #0284c7, #38bdf8);
+  }
+
+  .dl-status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.05rem; font-weight: 800; color: #16a34a;
+    background: #f0fdf4; border: 1px solid #bbf7d0;
+    padding: 7px 18px; border-radius: 30px; margin-bottom: 18px;
+  }
+  .dl-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: dlPulse 2s infinite;
+  }
+  @keyframes dlPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+    70%  { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  .dl-title { font-size: 1.35rem; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+  .dl-meta { font-size: 0.92rem; color: #64748b; margin-bottom: 22px; letter-spacing: 0.2px; }
+  .dl-meta b { color: #0284c7; }
+
+  .dl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 1.15rem; font-weight: 800; color: #ffffff;
+    text-decoration: none;
+    padding: 15px 46px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.32);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .dl-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(2, 132, 199, 0.42);
+  }
+  .dl-btn:active { transform: translateY(-1px); }
+  .dl-btn svg { width: 20px; height: 20px; fill: #ffffff; }
+
+  /* 可自主选择加速代理线路 */
+  .dl-line-label {
+    font-size: 0.86rem; color: #64748b; font-weight: 700;
+    margin: 0 auto 10px; max-width: 660px; text-align: left;
+  }
+  .dl-line-label b { color: #0284c7; }
+  .dl-lines {
+    display: flex; flex-direction: column; gap: 10px;
+    max-width: 660px; margin: 0 auto 22px; text-align: left;
+  }
+  .dl-line {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px;
+    background: #f8fafc; cursor: pointer; transition: all 0.25s;
+  }
+  .dl-line:hover { border-color: #7dd3fc; background: #f0f9ff; }
+  .dl-line.active { border-color: #38bdf8; background: #f0f9ff; box-shadow: 0 6px 16px rgba(56, 189, 248, 0.15); }
+  .dl-radio {
+    width: 16px; height: 16px; border-radius: 50%; border: 2px solid #cbd5e1;
+    flex: 0 0 auto; position: relative; transition: border-color 0.25s;
+  }
+  .dl-line.active .dl-radio { border-color: #0284c7; }
+  .dl-line.active .dl-radio::after {
+    content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #0284c7;
+  }
+  .dl-line-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .dl-line-name { font-size: 0.95rem; font-weight: 800; color: #0f172a; }
+  .dl-line-name em { font-style: normal; font-size: 0.74rem; font-weight: 700; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1px 7px; border-radius: 8px; margin-left: 6px; }
+  .dl-line-url {
+    font-family: 'Courier New', monospace; font-size: 0.78rem; color: #64748b;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dl-copy {
+    border: 1px solid #bae6fd; background: #fff; color: #0284c7;
+    font-weight: 700; font-size: 0.82rem; padding: 6px 14px; border-radius: 20px;
+    cursor: pointer; flex: 0 0 auto; transition: all 0.2s; font-family: inherit;
+  }
+  .dl-copy:hover { background: #38bdf8; color: #fff; border-color: #38bdf8; }
+  .dl-copy.ok { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+  .dl-sub { font-size: 0.84rem; color: #94a3b8; margin-top: 16px; }
+  .dl-sub a { color: #0284c7; text-decoration: none; font-weight: 600; }
+  .dl-sub a:hover { text-decoration: underline; }
+
+
+  /* 免责声明弹窗 */
+  .disc-mask {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999;
+  }
+  .disc-mask.show { display: flex; }
+
+  .disc-modal {
+    background: #ffffff; width: 100%; max-width: 560px; max-height: 86vh;
+    border-radius: 20px; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+    animation: discIn 0.28s ease-out;
+  }
+  @keyframes discIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .disc-head {
+    padding: 22px 58px 14px 24px; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center;
+  }
+  .disc-head h3 { font-size: 1.15rem; color: #7f1d1d; font-weight: 900; }
+
+  .disc-close {
+    position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+    border: none; border-radius: 50%; background: #f1f5f9; color: #64748b;
+    font-size: 1.25rem; line-height: 1; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'PingFang SC', sans-serif;
+  }
+  .disc-close:hover { background: #fee2e2; color: #dc2626; }
+
+  .disc-body {
+    padding: 20px 24px; overflow-y: auto; color: #334155;
+    font-size: 0.96rem; line-height: 1.85;
+  }
+  .disc-body p { margin-bottom: 10px; }
+  .disc-body ol { margin: 0 0 10px 20px; }
+  .disc-body li { margin-bottom: 8px; }
+  .disc-body .em { color: #b91c1c; font-weight: 800; }
+
+  .disc-foot { padding: 16px 24px 20px; border-top: 1px solid #e2e8f0; }
+  .disc-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  .disc-next {
+    width: 100%; padding: 14px 18px; border: none; border-radius: 14px;
+    font-size: 1.02rem; font-weight: 800; cursor: pointer; transition: all 0.25s;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    font-family: inherit;
+  }
+  .disc-next:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(2, 132, 199, 0.36); }
+  .disc-next:disabled {
+    background: #e2e8f0; color: #94a3b8; cursor: not-allowed; box-shadow: none;
+  }
+
+  .disc-cancel {
+    width: 100%; padding: 12px 18px; border-radius: 14px; cursor: pointer;
+    background: #ffffff; border: 1px solid #e2e8f0; color: #64748b;
+    font-size: 0.98rem; font-weight: 700; transition: all 0.2s; font-family: inherit;
+  }
+  .disc-cancel:hover { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+
+  /* 手机端适配 */
+  @media (max-width: 860px) {
+    .download-card { padding: 26px 18px 24px; border-radius: 20px; }
+    .dl-title { font-size: 1.15rem; }
+    .dl-btn { width: 100%; font-size: 1.05rem; padding: 14px 20px; }
+    .title { font-size: 2.2rem; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .title .emoji { font-size: 2.2rem; }
+    .title .zh { font-size: 1.6rem; }
+    .main-card { padding: 24px 20px; }
+    .tab-btn { padding: 12px 20px; font-size: 1rem; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    th, td { padding: 12px 14px; font-size: 0.9rem; }
+    .translation-box { font-size: 0.85rem; padding: 16px; }
+    .steps-grid { grid-template-columns: 1fr; }
+  }
+.shot { margin: 10px 0 16px; }
+.screenshot-img { display: block; width: auto; max-width: 400px; max-height: 300px; height: auto; object-fit: contain; margin: 0 auto; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08); }
+@media (max-width: 560px) { .screenshot-img { max-width: 100%; max-height: none; } }
+.shot figcaption { font-size: 0.82rem; color: #64748b; margin-top: 6px; text-align: center; line-height: 1.5; }
+
+.title .title-logo { width: 46px; height: 46px; object-fit: contain; vertical-align: -9px; margin-right: 10px; display: inline-block; border: 0; box-shadow: none; background: transparent; }
+@media (max-width: 560px) { .title .title-logo { width: 34px; height: 34px; vertical-align: -6px; margin-right: 6px; } }
+
+/* ===== 排版增强（统一覆盖） ===== */
+.container { max-width: 940px; padding: 0 24px; }
+.title-wrap { margin-bottom: 34px; }
+.title { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.title .zh, .title { font-size: 2.35rem; letter-spacing: -0.5px; line-height: 1.25; }
+.underline { margin: 12px auto 0; }
+.subtitle { font-size: 1rem; line-height: 1.95; color: #64748b; max-width: 720px; margin: 14px auto 0; }
+
+.main-card { padding: 40px 44px; border-radius: 18px; }
+.main-card > p { font-size: 0.97rem; line-height: 1.95; color: #334155; margin: 0 0 15px; }
+
+.section-title { font-size: 1.18rem; font-weight: 700; color: #0f172a; letter-spacing: 0.2px;
+  margin: 38px 0 16px; padding-left: 13px; border-left: 4px solid #3b82f6; line-height: 1.5; }
+.main-card > .section-title:first-child { margin-top: 0; }
+
+.main-card table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 6px 0 20px;
+  font-size: 0.92rem; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.main-card thead th { background: #0f172a; color: #f8fafc; font-weight: 600; text-align: left;
+  padding: 13px 16px; font-size: 0.9rem; letter-spacing: 0.3px; border: 0; }
+.main-card tbody td { padding: 12px 16px; line-height: 1.85; color: #374151; border-top: 1px solid #eef2f7; vertical-align: top; }
+.main-card tbody tr:nth-child(even) td { background: #f8fafc; }
+.main-card tbody tr:hover td { background: #eff6ff; }
+.main-card tbody td:first-child { color: #0f172a; font-weight: 600; width: 1%; white-space: nowrap; }
+
+.main-card ol, .main-card ul { margin: 4px 0 20px; padding-left: 26px; }
+.main-card ol li, .main-card ul li { font-size: 0.97rem; line-height: 2.05; color: #374151; margin-bottom: 4px; }
+.main-card ol li::marker, .main-card ul li::marker { color: #3b82f6; font-weight: 700; }
+
+.main-card code { font-family: Consolas, "Courier New", monospace; font-size: 0.87em;
+  background: #f1f5f9; color: #be123c; padding: 1px 6px; border-radius: 5px; border: 1px solid #e2e8f0; }
+
+.highlight, .alert-box { border-radius: 10px; padding: 14px 18px; line-height: 1.9;
+  font-size: 0.94rem; margin: 14px 0 18px; }
+.alert-box.warn, .warn { border: 1px solid #fde68a; border-left-width: 4px; background: #fffbeb; color: #78350f; }
+.alert-box.danger, .danger { border: 1px solid #fecaca; border-left-width: 4px; background: #fef2f2; color: #7f1d1d; }
+.alert-box.ok, .ok { border: 1px solid #bbf7d0; border-left-width: 4px; background: #f0fdf4; color: #14532d; }
+
+.figure, .shot { display: flex; flex-direction: column; align-items: center; margin: 6px 0 18px; }
+.screenshot-img { max-width: 320px; max-height: 130px; width: auto; height: auto; object-fit: contain;
+  padding: 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e8eef7;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.07); }
+.shot figcaption { font-size: 0.8rem; color: #94a3b8; margin-top: 8px; letter-spacing: 0.3px; }
+
+.download-card { padding: 30px 32px; border-radius: 18px; }
+.dl-status { font-size: 0.82rem; }
+.dl-title { font-size: 1.16rem; font-weight: 700; margin: 8px 0 6px; letter-spacing: 0.2px; }
+.dl-meta { font-size: 0.88rem; color: #64748b; line-height: 1.85; }
+.dl-line-label { font-size: 0.84rem; color: #64748b; margin: 18px 0 10px; }
+.dl-lines { display: flex; flex-direction: column; gap: 10px; }
+.dl-line { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 11px;
+  border: 1px solid #e2e8f0; background: #fff; cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s; }
+.dl-line:hover { border-color: #93c5fd; box-shadow: 0 2px 10px rgba(59, 130, 246, .09); }
+.dl-line.active { border-color: #3b82f6; background: #f5f9ff; }
+.dl-line-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.dl-line-name { font-size: 0.92rem; font-weight: 600; color: #0f172a; }
+.dl-line-name em { font-style: normal; font-size: 0.72rem; color: #fff; background: #3b82f6;
+  border-radius: 5px; padding: 1px 7px; margin-left: 8px; vertical-align: 1px; }
+.dl-line-url { font-family: Consolas, monospace; font-size: 0.76rem; color: #7c8ba1;
+  word-break: break-all; line-height: 1.6; }
+.dl-copy { flex: 0 0 auto; font-size: 0.8rem; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe;
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: all .18s; }
+.dl-copy:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 50px; padding: 0 34px; margin: 20px auto 0; border-radius: 999px; font-size: 1rem; font-weight: 600;
+  color: #fff; background: linear-gradient(135deg, #2563eb, #1d4ed8); text-decoration: none;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .28); transition: transform .18s, box-shadow .18s; }
+.dl-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(37, 99, 235, .34); }
+.dl-btn svg { width: 19px; height: 19px; fill: #fff; }
+.dl-sub { font-size: 0.83rem; color: #94a3b8; line-height: 1.85; margin: 14px auto 0; max-width: 700px; }
+
+.btn-row { margin-top: 34px; gap: 12px; }
+.btn-row .back-link { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 22px;
+  border-radius: 999px; font-size: 0.92rem; font-weight: 500; color: #2563eb; background: #eff6ff;
+  border: 1px solid #bfdbfe; text-decoration: none; transition: all .18s; }
+.btn-row .back-link:hover { background: #2563eb; color: #fff; border-color: #2563eb; transform: translateY(-2px); }
+.footer-text { margin-top: 26px; padding-top: 20px; border-top: 1px solid #eef2f7;
+  font-size: 0.8rem; color: #94a3b8; line-height: 1.9; text-align: center; }
+
+@media (max-width: 720px) {
+  .container { padding: 0 14px; }
+  .main-card { padding: 24px 18px; border-radius: 14px; }
+  .download-card { padding: 22px 16px; }
+  .title .zh, .title { font-size: 1.55rem; }
+  .main-card table { font-size: 0.85rem; }
+  .main-card thead th, .main-card tbody td { padding: 10px 11px; }
+  .main-card tbody td:first-child { white-space: normal; width: auto; }
+  .title .title-logo { width: 32px; height: 32px; vertical-align: 0; }
+}
+
+</style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="title-wrap">
+      <h1 class="title">
+        <img class="title-logo" src="https://imgoss.qijieya.cn/imgoss/99/6b266e937fc62.png" alt="PotPlayer">
+        <span class="zh">PotPlayer 下载与使用指南</span>
+      </h1>
+      <div class="underline"></div>
+      <p class="subtitle">韩国 Kakao（原 Daum）出品的<b>免费全能视频播放器</b>：自带解码器，MKV / HEVC / 4K 无需另装解码包。<br>本页含<b>官方下载直链</b>、<b>安装步骤</b>、<b>建议修改的设置</b>与<b>常用快捷键</b>。</p>
+    </div>
+
+    <div class="download-card" id="download">
+      <div class="dl-status"><span class="dl-dot"></span>官方直链已核验</div>
+      <div class="dl-title">PotPlayer 安装包 · Windows</div>
+      <div class="dl-meta">版本 <b>官方最新版</b> · 大小 <b>约 48.9 MB</b> · 官方 daumcdn 分发节点</div>
+
+      <div class="dl-line-label">两条均为官方原地址（点选切换，<b>复制</b>即可粘到浏览器或下载器）</div>
+      <div class="dl-lines" id="dl-lines">
+        <div class="dl-line active" data-on="1">
+          <span class="dl-radio"></span>
+          <span class="dl-line-main">
+            <span class="dl-line-name">64 位安装包<em>推荐</em></span>
+            <span class="dl-line-url">https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe</span>
+          </span>
+          <button class="dl-copy" type="button">复制</button>
+        </div>
+        <div class="dl-line" data-on="0">
+          <span class="dl-radio"></span>
+          <span class="dl-line-main">
+            <span class="dl-line-name">32 位安装包（老机器 / 32 位系统）</span>
+            <span class="dl-line-url">https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup.exe</span>
+          </span>
+          <button class="dl-copy" type="button">复制</button>
+        </div>
+      </div>
+
+      <a class="dl-btn" id="dl-btn" href="https://t1.daumcdn.net/potplayer/PotPlayer/Version/Latest/PotPlayerSetup64.exe" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+        下载 PotPlayer（64 位）
+      </a>
+      <div class="dl-sub">64 位系统一律选 64 位安装包；若下载缓慢或无法打开，可到 <a href="https://potplayer.daum.net/" target="_blank" rel="noopener">官网首页</a> 点击 Download 手动下载。安装过程中如出现附加组件或推荐项，按需取消勾选即可。</div>
+    </div>
+
+    <div class="main-card">
+
+      <div class="section-title">&#128250; 软件概览</div>
+      <figure class="shot">
+        <img class="screenshot-img" src="https://imgoss.qijieya.cn/imgoss/99/6b266e937fc62.png" alt="PotPlayer 图标">
+        <figcaption>PotPlayer 官方图标</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>项目</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>开发者</td><td>Kakao（原 Daum），韩国</td></tr>
+          <tr><td>价格</td><td>个人使用免费；商业用途请先查阅官网许可说明</td></tr>
+          <tr><td>官网</td><td><a href="https://potplayer.daum.net/" target="_blank" rel="noopener">potplayer.daum.net</a></td></tr>
+          <tr><td>平台</td><td>仅 Windows（32 位 / 64 位）</td></tr>
+          <tr><td>体积</td><td>安装包约 49 MB，安装后占用约 200 MB</td></tr>
+          <tr><td>核心能力</td><td>内置解码器、硬件加速、字幕样式丰富、支持 3D 与 360&deg; 视频、可播放网络流与直播源</td></tr>
+        </tbody>
+      </table>
+      <p>概括而言，这是「装上即用、无需折腾」的一类播放器。系统自带播放器在遇到 HEVC、MKV 多音轨或 ASS 特效字幕时往往需要另装解码包，PotPlayer 基本开箱可用，这也是它长期被作为默认播放器的原因。</p>
+
+    <div class="section-title">&#9881;&#65039; 安装步骤</div>
+      <ol>
+        <li><b>关闭旧播放器</b>：安装前先退出正在运行的播放器，避免文件占用导致安装失败。</li>
+        <li><b>运行安装包</b>：双击 <code>PotPlayerSetup64.exe</code>，若弹出用户账户控制窗口点「是」。</li>
+        <li><b>选择语言</b>：安装向导默认简体中文，直接点「确定」。</li>
+        <li><b>接受协议</b>：勾选同意后点「下一步」。</li>
+        <li><b>选择安装位置</b>：建议修改到非系统盘（如 <code>D:\Program Files\DAUM\PotPlayer</code>），路径不要含中文或空格以外的特殊字符。</li>
+        <li><b>取消附加项</b>：若出现推荐组件、工具栏或「安装额外解码包」的勾选项，按需取消；纯播放用途不需要这些。</li>
+        <li><b>完成安装</b>：点「安装」等待进度条结束，再点「完成」。</li>
+      </ol>
+      <div class="highlight">安装完成后，右键任意视频文件 → 「打开方式」→ 「选择其他应用」→ 选 PotPlayer 并勾选「始终使用此应用打开 .mp4 文件」，即可设为默认播放器。</div>
+
+      <div class="section-title">&#128295; 装了建议先改的 6 项设置</div>
+      <p>默认配置可用，但以下 6 项调整后体验会明显更好。按 <code>F5</code> 打开设置窗口，在左侧逐项定位。</p>
+      <table>
+        <thead><tr><th>位置</th><th>推荐设置</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>播放 → 时间跨度</td><td>左右方向键 = 5 秒，上下方向键 = 30 秒</td><td>快进快退更符合习惯，默认值偏小</td></tr>
+          <tr><td>播放 → 播放时</td><td>勾选「记忆播放位置」</td><td>看长视频中断后再打开能续播</td></tr>
+          <tr><td>字幕 → 字幕样式</td><td>字体改为「微软雅黑」，字号 40&ndash;48，加轻微描边</td><td>默认字体在 1080p 下偏小偏细</td></tr>
+          <tr><td>字幕 → 字幕处理</td><td>勾选「优先使用外挂字幕」</td><td>外挂 SRT / ASS 优先于内嵌字幕</td></tr>
+          <tr><td>视频 → 视频渲染器</td><td>独显机器选 <code>EVR(CP) 自定义呈现</code>，核显机器可试 <code>Direct3D11</code></td><td>画质与流畅度更稳，可解决部分花屏</td></tr>
+          <tr><td>声音 → 音量</td><td>勾选「音量标准化」，目标音量 -14 LUFS 左右</td><td>不同片源音量差异过大时自动拉平</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">&#9000;&#65039; 常用快捷键</div>
+      <table>
+        <thead><tr><th>按键</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><code>空格</code> / <code>Enter</code></td><td>播放 / 暂停</td></tr>
+          <tr><td><code>&larr;</code> / <code>&rarr;</code></td><td>快退 / 快进（默认 5 秒，可在设置中改）</td></tr>
+          <tr><td><code>&uarr;</code> / <code>&darr;</code></td><td>音量增大 / 减小</td></tr>
+          <tr><td><code>C</code></td><td>载入字幕文件</td></tr>
+          <tr><td><code>D</code></td><td>切换音轨 / 关闭字幕</td></tr>
+          <tr><td><code>F</code></td><td>全屏切换</td></tr>
+          <tr><td><code>Enter</code>（窗口态）</td><td>全屏；全屏下双击画面同样退出全屏</td></tr>
+          <tr><td><code>Ctrl</code> + <code>鼠标滚轮</code></td><td>画面放大 / 缩小</td></tr>
+          <tr><td><code>[</code> / <code>]</code></td><td>调整字幕延迟（配合外挂字幕对齐用）</td></tr>
+          <tr><td><code>Ctrl</code> + <code>A</code></td><td>打开/关闭音频设置面板</td></tr>
+          <tr><td><code>F5</code></td><td>打开设置窗口</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">&#10067; 常见问题</div>
+      <table>
+        <thead><tr><th>现象</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>安装到一半报错 / 回滚</td><td>多为旧版本进程未退出。到任务管理器结束 <code>PotPlayerMini64.exe</code> 后重新安装；仍失败则先卸载旧版再装。</td></tr>
+          <tr><td>播放 4K 视频卡顿、CPU 占用高</td><td>按 <code>F5</code> → 视频 → 视频渲染器，切换为 <code>EVR(CP)</code> 或 <code>Direct3D11</code>；同时在「视频处理」中确认已启用硬件加速，并更新显卡驱动。</td></tr>
+          <tr><td>有画面没声音 / 声音异常</td><td><code>D</code> 键切换音轨；若为多声道片源，在声音设置中把输出改为「立体声」，或启用音量标准化。</td></tr>
+          <tr><td>字幕不显示或乱码</td><td>按 <code>C</code> 手动载入字幕；乱码时在字幕设置里把编码由「自动」改为 <code>UTF-8</code> 或 <code>GBK</code>。</td></tr>
+          <tr><td>画面花屏、绿块</td><td>多为解码器与显卡兼容问题。视频 → 视频解码器，把对应编码（如 HEVC）切到「内置解码器」或「DXVA」再试。</td></tr>
+          <tr><td>打开直播源 / 网络地址失败</td><td>按 <code>Ctrl</code> + <code>U</code> 打开 URL 窗口粘贴地址；若仍失败，多为源本身失效，换源验证。</td></tr>
+          <tr><td>提示有新版本</td><td>菜单「帮助」→「检查更新」即可；也可直接回本页重新下载覆盖安装，设置会保留。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">&#9888;&#65039; 下载与安装注意事项</div>
+      <div class="alert-box warn">
+        <b>只从官方渠道获取安装包。</b>本页两条链接均指向官方分发节点（<code>t1.daumcdn.net</code>），文件名为 <code>PotPlayerSetup64.exe</code>。搜索引擎结果中大量「XX软件园」「高速下载器」版本被二次打包，体积明显偏大（常见 60MB 以上），可能捆绑广告程序，不建议使用。
+      </div>
+      <div class="alert-box danger">
+        <b>安装向导中的附加项要看清。</b>部分版本会推荐安装额外解码包或其他组件。若只是播放常见格式，取消勾选即可；一旦勾选，后续卸载需单独处理。
+      </div>
+      <div class="alert-box ok">
+        <b>升级不必卸载旧版。</b>直接运行新版安装包覆盖安装，个人设置、播放记忆与字幕样式都会保留；只有出现异常时才建议先卸载再装。
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <a class="back-link" href="tools.html">&larr; 返回小工具</a>
+      </div>
+
+      <div class="footer-text">PotPlayer 相关商标归 Kakao 所有；本页仅作下载指引与使用说明，不提供任何安装包镜像。</div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var lines = document.querySelectorAll('#dl-lines .dl-line');
+    var btn = document.getElementById('dl-btn');
+    var btnLabel = btn.querySelector('span') ? null : null;
+    function activate(el) {
+      lines.forEach(function (l) {
+        l.classList.remove('active');
+        l.setAttribute('data-on', '0');
+        var r = l.querySelector('.dl-radio');
+        if (r) r.classList.remove('checked');
+      });
+      el.classList.add('active');
+      el.setAttribute('data-on', '1');
+      var r2 = el.querySelector('.dl-radio');
+      if (r2) r2.classList.add('checked');
+      var url = el.querySelector('.dl-line-url').textContent.trim();
+      btn.setAttribute('href', url);
+      btn.innerHTML = btn.innerHTML.replace(/下载 PotPlayer（.*?）/, url.indexOf('64') > -1 ? '下载 PotPlayer（64 位）' : '下载 PotPlayer（32 位）');
+    }
+    lines.forEach(function (l) {
+      l.addEventListener('click', function (e) {
+        if (e.target.classList.contains('dl-copy')) return;
+        activate(l);
+      });
+      var cp = l.querySelector('.dl-copy');
+      if (cp) cp.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var url = l.querySelector('.dl-line-url').textContent.trim();
+        var ok = function () {
+          var old = cp.textContent;
+          cp.textContent = '已复制';
+          setTimeout(function () { cp.textContent = old; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(ok, function () {
+            var t = document.createElement('textarea');
+            t.value = url; document.body.appendChild(t); t.select();
+            try { document.execCommand('copy'); ok(); } catch (err) {}
+            document.body.removeChild(t);
+          });
+        } else {
+          var t2 = document.createElement('textarea');
+          t2.value = url; document.body.appendChild(t2); t2.select();
+          try { document.execCommand('copy'); ok(); } catch (err) {}
+          document.body.removeChild(t2);
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
