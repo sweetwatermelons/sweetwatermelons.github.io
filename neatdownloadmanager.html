@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
+<!-- saved from url=(0059)https://sweetwatermelons.github.io/neatdownloadmanager.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NeatDownloadManager · sweet🍉的小站</title>
 <style>
@@ -144,6 +144,130 @@
     transform: translateY(0);
   }
 
+  /* 使用说明 */
+  .guide-card {
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(3, 105, 161, 0.1);
+    backdrop-filter: blur(10px);
+  }
+
+  .guide-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .guide-note {
+    font-size: 0.92rem;
+    color: #64748b;
+    margin-bottom: 20px;
+  }
+
+  .guide-step {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+    border-top: 1px solid #e2e8f0;
+  }
+  .guide-step:first-of-type { border-top: none; padding-top: 4px; }
+
+  .step-num {
+    flex: 0 0 32px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3);
+  }
+
+  .step-body { flex: 1; min-width: 0; }
+
+  .step-heading {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+
+  .step-body p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+  .step-body p:last-child { margin-bottom: 0; }
+
+  code {
+    display: inline-block;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.86em;
+    background: #e0f2fe;
+    color: #075985;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #bae6fd;
+    word-break: break-all;
+  }
+
+  .guide-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(3, 105, 161, 0.12);
+  }
+
+  .guide-tip {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0f9ff;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: #0c4a6e;
+  }
+
+  /* 表格样式（界面含义） */
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .guide-table th,
+  .guide-table td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .guide-table th {
+    background: #f0f9ff;
+    color: #075985;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .guide-table tr:last-child td { border-bottom: none; }
+  .guide-table td:first-child {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
   /* 返回按钮 */
   .back-link {
     display: inline-flex;
@@ -185,16 +309,20 @@
     .subtitle { font-size: 0.9rem; }
     .intro-card { padding: 22px 20px; }
     .intro-card p { font-size: 0.95rem; }
+    .guide-card { padding: 22px 20px; }
+    .guide-title { font-size: 1.2rem; }
     .btn-windows { padding: 24px 20px; font-size: 1.4rem; border-radius: 16px; }
     .btn-mac { padding: 16px 20px; font-size: 1.05rem; }
     .app-icon { font-size: 4rem; }
+    .guide-table { font-size: 0.84rem; }
+    .guide-table th, .guide-table td { padding: 7px 8px; }
   }
 </style>
-</head>
+<input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://odphnbhiddhdpoccbialllejaajemdio/scripts/inspector.js"></script></head>
 <body>
 
   <div class="container">
-    <img src="https://imgoss.qijieya.cn/imgoss/99/6b12a3c95fa37.ico" class="app-icon" alt="IconGroup101.ico">
+    <img src="./NeatDownloadManager · sweet🍉的小站_files/6b12a3c95fa37.ico" class="app-icon" alt="IconGroup101.ico">
 
     <div class="title-wrap">
       <h1 class="title">NeatDownloadManager</h1>
@@ -204,7 +332,7 @@
 
     <div class="intro-card">
       <p>
-        <span class="highlight">NeatDownloadManager (NDM)</span> 是一款免费、轻量且极其高效的下载管理器。它支持多线程加速、断点续传，并兼容所有主流浏览器，能显著提升你的文件下载速度。
+        <span class="highlight">NeatDownloadManager</span> 是一款免费、轻量且极其高效的下载管理器。它支持多线程加速、断点续传，并兼容所有主流浏览器，能显著提升你的文件下载速度。
       </p>
       <p>
         界面干净清爽，占用资源少，是替代传统重型下载工具的绝佳选择。
@@ -217,22 +345,268 @@
     <div class="btn-group">
       <!-- 最大的 Windows 下载按钮 -->
       <a href="https://neatdownloadmanager.com/file/NeatDM_setup.exe" class="btn-windows">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="margin-top: -2px;"><path d="M0 3.449L9.75 2.1v9.451H0V3.449zM0 12.45h9.75v9.45L0 20.551v-8.101zM10.95 1.95L24 0v11.55H10.95V1.95zM10.95 12.45H24v11.55l-13.05-1.95v-9.6z"/></svg> 下载 Windows 版
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="margin-top: -2px;"><path d="M0 3.449L9.75 2.1v9.451H0V3.449zM0 12.45h9.75v9.45L0 20.551v-8.101zM10.95 1.95L24 0v11.55H10.95V1.95zM10.95 12.45H24v11.55l-13.05-1.95v-9.6z"></path></svg> 下载 Windows 版
       </a>
 
       <!-- 较小的 Mac 下载按钮 -->
       <a href="https://neatdownloadmanager.com/file/NeatDMInstaller.dmg" class="btn-mac">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="margin-top: -2px;"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg> 下载 Mac 版
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="margin-top: -2px;"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"></path></svg> 下载 Mac 版
       </a>
     </div>
 
+    <!-- 使用说明 -->
+    <div class="guide-card">
+      <div class="guide-title">使用说明</div>
+      <div class="guide-note">该软件为英文界面，以下按步骤说明安装、下载与常用操作。</div>
+
+      <div class="guide-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-heading">安装</div>
+          <p>下载后得到 <code>NeatDM_setup.exe</code>（Windows）或 <code>NeatDMInstaller.dmg</code>（Mac）。</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-heading">一路点 Next &gt;</div>
+          <p><code>Create a desktop shortcut</code> 为创建桌面快捷方式选项，勾选代表创建桌面快捷方式。</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-heading">主界面</div>
+          <p>如图 1 所示，顶部为常用操作按钮，左侧为分类目录，右侧为下载列表。</p>
+          <img class="guide-img" src="https://imgoss.qijieya.cn/imgoss/99/6b25f2e32b7de.png" alt="主界面 图1">
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-heading">Quit 退出界面</div>
+          <p>点击 Quit 后会弹出确认窗口，如图 2 所示。可选择 <code>Hide in Notification Area</code>（隐藏到通知区域）或 <code>Quit Application Totally</code>（彻底退出）。</p>
+          <img class="guide-img" src="https://imgoss.qijieya.cn/imgoss/99/6b25f32bd8f60.png" alt="Quit 退出界面 图2">
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-heading">Settings 界面</div>
+          <p>如图 3 所示，若网络环境好，建议在第一个复选框选择 <code>32</code>，代表 32 线程下载。</p>
+          <img class="guide-img" src="https://imgoss.qijieya.cn/imgoss/99/6b25f36d67b9b.png" alt="Settings 界面 图3">
+          <div class="guide-tip">
+            默认下载到 <code>下载</code> 文件夹里。
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-heading">如何下载：手动添加任务</div>
+          <p>如果浏览器没有自动接管，或网站屏蔽了下载工具，可以手动添加：</p>
+          <p>① 在网页中右键点击下载链接，选择「复制链接地址」。</p>
+          <p>② 回到 NeatDownloadManager 主界面，点击左上角的 <code>New URL</code>（或按 <code>Ctrl+V</code> / <code>Cmd+V</code>）。</p>
+          <p>③ 粘贴链接，选择保存路径，点击 <code>Download</code> 即可开始。</p>
+          <div class="guide-tip">
+            NeatDownloadManager 通常会自动检测剪贴板内容并弹出下载窗口；如果没有弹出，再手动粘贴即可。
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <div class="step-heading">下载界面的各项含义</div>
+          <p>主界面右侧列表的列标题含义如下：</p>
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>列名</th>
+                <th>含义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>File Name</td>
+                <td>文件名，即正在下载或已下载的文件名称</td>
+              </tr>
+              <tr>
+                <td>Size</td>
+                <td>文件总大小</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td>当前状态，如 <code>Downloading</code>（下载中）、<code>Paused</code>（已暂停）、<code>Complete</code>（已完成）等</td>
+              </tr>
+              <tr>
+                <td>Bandwidth</td>
+                <td>当前下载速度（带宽占用）</td>
+              </tr>
+              <tr>
+                <td>Remaining Time</td>
+                <td>预计剩余下载时间</td>
+              </tr>
+              <tr>
+                <td>Last Try (z-a)</td>
+                <td>最后一次尝试下载的时间</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>双击某个任务或右键查看详情，还可以看到更细的信息：已下载百分比、分段数（Segments）、是否可恢复（Resumable）等。</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <div class="step-heading">暂停、恢复、停止与删除</div>
+          <p>主界面顶部工具栏对应四个核心操作按钮：</p>
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>按钮</th>
+                <th>作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Resume</td>
+                <td>恢复下载。选中已暂停的任务，点击 <code>Resume</code> 从断点继续</td>
+              </tr>
+              <tr>
+                <td>Stop</td>
+                <td>暂停/停止当前下载。任务会保留在列表中，之后可继续</td>
+              </tr>
+              <tr>
+                <td>Delete</td>
+                <td>删除任务。从列表中移除该下载项</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="guide-tip">
+            下载中断后，重新打开 NeatDownloadManager，在任务列表中右键未完成的任务，选择「继续」即可从断点处接续下载，不必从头开始。
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">9</div>
+        <div class="step-body">
+          <div class="step-heading">如何复制下载链接</div>
+          <p>如果你需要把链接发给别人，或手动粘贴到 NeatDownloadManager 中，可以这样复制：</p>
+          <p>① 在浏览器中开始下载某个文件后，按 <code>Ctrl+J</code> 打开浏览器的「下载记录」。</p>
+          <p>② 在下载记录中找到该文件，右键点击，选择「复制下载链接」或「复制链接地址」。</p>
+          <p>③ 复制到的链接即可粘贴到 NeatDownloadManager 的 <code>New URL</code> 窗口中。</p>
+          <div class="guide-tip">
+            如果网页的下载按钮本身带有链接，也可以直接在该按钮上右键，选择「复制链接地址」，然后到 NeatDownloadManager 中按 <code>Ctrl+V</code> 粘贴。<br>
+            但有些网页的下载按钮是动态生成临时链接的，右键可能没有「复制链接地址」；此时请先让浏览器开始下载，再到浏览器的下载记录里复制真实链接。
+          </div>
+        </div>
+      </div>
+    </div>
+
     <a href="https://sweetwatermelons.github.io/tools.html" class="back-link">
-      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg>
       返回小工具
     </a>
 
     <div class="footer-text">sweet🍉的小站 · NeatDownloadManager</div>
   </div>
 
-</body>
-</html>
+
+
+<style id="__SP_COPY_STYLE__">*, html body * :not(input):not(textarea){user-select: auto !important;-webkit-user-select: auto !important;} :not(input):not(textarea)::selection {  color: inherit !important;  background-color: #BEDAFF !important;  background-color: highlight !important;} :not(input):not(textarea)::-moz-selection {  color: inherit !important;  background-color: #BEDAFF !important;  background-color: highlight !important;} </style><style id="app_mabcpcjgknpldkaeihcplbglipadmlom_style">html,
+body,
+body *,
+html body *,
+html body.ds *,
+html body div *,
+html body span *,
+html body p *,
+html body h1 *,
+html body h2 *,
+html body h3 *,
+html body h4 *,
+html body h5 *,
+html body h5 *,
+html body h5 *,
+html
+  body
+  *:not(input):not(textarea):not([contenteditable=""]):not(
+    [contenteditable="true"]
+  ) {
+  user-select: text !important;
+ }
+html body *:not(input):not(textarea)::selection,
+body *:not(input):not(textarea)::selection,
+html body div *:not(input):not(textarea)::selection,
+html body span *:not(input):not(textarea)::selection,
+html body p *:not(input):not(textarea)::selection,
+html body h1 *:not(input):not(textarea)::selection,
+html body h2 *:not(input):not(textarea)::selection,
+html body h3 *:not(input):not(textarea)::selection,
+html body h4 *:not(input):not(textarea)::selection,
+html body h5 *:not(input):not(textarea)::selection {
+  background-color: #4C98F7 !important;
+  color: #ffffff !important;
+}
+
+/* linkedin */
+/* squize */
+.www_linkedin_com
+  .sa-assessment-flow__card.sa-assessment-quiz
+  .sa-assessment-quiz__scroll-content
+  .sa-assessment-quiz__response
+  .sa-question-multichoice__item.sa-question-basic-multichoice__item
+  .sa-question-multichoice__input.sa-question-basic-multichoice__input.ember-checkbox.ember-view {
+  width: 40px;
+}
+/*linkedin*/
+
+/*instagram*/
+/*wall*/
+.www_instagram_com ._aagw {
+  display: none;
+}
+
+/*developer.box.com*/
+.bp-doc .pdfViewer .page:not(.bp-is-invisible):before {
+  display: none;
+}
+
+/*telegram*/
+.web_telegram_org .emoji-animation-container {
+  display: none;
+}
+
+/*ladno_ru*/
+.ladno_ru [style*="position: absolute; left: 0; right: 0; top: 0; bottom: 0;"] {
+  display: none !important;
+}
+
+/*mycomfyshoes.fr */
+.mycomfyshoes_fr #fader.fade-out {
+  display: none !important;
+}
+
+/*www_mindmeister_com*/
+.www_mindmeister_com .kr-view {
+  z-index: -1 !important;
+}
+
+/*www_newvision_co_ug*/
+.www_newvision_co_ug .v-snack:not(.v-snack--absolute) {
+  z-index: -1 !important;
+}
+
+/*derstarih_com*/
+.derstarih_com .bs-sks {
+  z-index: -1;
+}
+</style></body></html>
